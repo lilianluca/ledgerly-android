@@ -33,7 +33,11 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun Greeting(name: String, modifier: Modifier = Modifier) {
     Text(
-        text = "Hello $name!",
+        text = "Ledgerly — hello, $name!",
+        modifier = modifier
+    )
+    Text(
+        text = "Test second line",
         modifier = modifier
     )
 }
@@ -42,6 +46,6 @@ fun Greeting(name: String, modifier: Modifier = Modifier) {
 @Composable
 fun GreetingPreview() {
     LedgerlyTheme {
-        Greeting("Android")
+        Greeting("Androi")
     }
 }
