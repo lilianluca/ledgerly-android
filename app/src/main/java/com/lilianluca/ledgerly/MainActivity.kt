@@ -7,10 +7,8 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import com.lilianluca.ledgerly.ui.expenses.ExpensesScreen
 import com.lilianluca.ledgerly.ui.theme.LedgerlyTheme
 
 class MainActivity : ComponentActivity() {
@@ -20,32 +18,9 @@ class MainActivity : ComponentActivity() {
         setContent {
             LedgerlyTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
+                    ExpensesScreen(modifier = Modifier.padding(innerPadding))
                 }
             }
         }
-    }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Ledgerly — hello, $name!",
-        modifier = modifier
-    )
-    Text(
-        text = "Test second line",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    LedgerlyTheme {
-        Greeting("Androi")
     }
 }
