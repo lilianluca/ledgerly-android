@@ -55,13 +55,15 @@ fun ExpenseRow(expense: Expense, modifier: Modifier = Modifier) {
 @Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun ExpenseRowPreview() {
+    val longDescription =
+        "Potraviny - velmi dlouhý popis přesahující jeden řádek, měli by se zobrazit tři tečky"
     LedgerlyTheme {
         Surface {
             ExpenseRow(
                 expense = Expense(
                     id = 1,
                     amount = 2259.99,
-                    description = "Potraviny - velmi dlouhý popis přesahující jeden řádek, měli by se zobrazit tři tečky",
+                    description = longDescription,
                     category = Category.FOOD,
                     date = LocalDate.of(2026, 1, 1)
                 )
