@@ -23,14 +23,11 @@ import java.time.LocalDate
 
 @Composable
 fun ExpensesContent(
-    expenses: List<Expense>,
+    uiState: ExpensesUiState,
     onAddClick: () -> Unit,
-    onDelete: (Expense) -> Unit,
+    onDelete: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val sortedExpenses =
-        expenses.sortedWith(compareByDescending<Expense> { it.date }.thenByDescending { it.id })
-
     LazyColumn(
         modifier = modifier,
         contentPadding = PaddingValues(horizontal = 16.dp)
@@ -45,13 +42,13 @@ fun ExpensesContent(
                     style = MaterialTheme.typography.headlineMedium,
                     color = MaterialTheme.colorScheme.primary
                 )
-                TotalSpentCard(totalSpent = sortedExpenses.sumOf { it.amount })
+                TotalSpentCard(totalSpent = uiState.totalSpent)
                 Button(onClick = onAddClick) {
                     Text(text = "Add test expense")
                 }
             }
         }
-        if (sortedExpenses.isEmpty()) {
+        if (uiState.sortedExpenses.isEmpty()) {
             item {
                 Text(
                     text = "No expenses yet",
@@ -59,9 +56,12 @@ fun ExpensesContent(
                 )
             }
         } else {
-            itemsIndexed(sortedExpenses, key = { _, expense -> expense.id }) { index, expense ->
-                ExpenseItem(expense = expense, onDelete = { onDelete(expense) })
-                if (index < sortedExpenses.lastIndex) {
+            itemsIndexed(
+                uiState.sortedExpenses,
+                key = { _, expense -> expense.id }
+            ) { index, expense ->
+                ExpenseItem(expense = expense, onDelete = { onDelete(expense.id) })
+                if (index < uiState.sortedExpenses.lastIndex) {
                     HorizontalDivider()
                 }
             }
@@ -76,7 +76,7 @@ private fun ExpensesContentEmptyPreview() {
     LedgerlyTheme {
         Surface {
             ExpensesContent(
-                expenses = emptyList(),
+                uiState = ExpensesUiState(),
                 onAddClick = {},
                 onDelete = {}
             )
@@ -91,20 +91,22 @@ private fun ExpensesContentPreview() {
     LedgerlyTheme {
         Surface {
             ExpensesContent(
-                expenses = listOf(
-                    Expense(
-                        id = 1,
-                        amount = 1858.13,
-                        description = "Food",
-                        category = Category.FOOD,
-                        date = LocalDate.of(2026, 12, 2)
-                    ),
-                    Expense(
-                        id = 2,
-                        amount = 5871.51,
-                        description = "Present",
-                        category = Category.ENTERTAINMENT,
-                        date = LocalDate.of(2026, 12, 3)
+                uiState = ExpensesUiState(
+                    expenses = listOf(
+                        Expense(
+                            id = 1,
+                            amount = 1858.13,
+                            description = "Food",
+                            category = Category.FOOD,
+                            date = LocalDate.of(2026, 12, 2)
+                        ),
+                        Expense(
+                            id = 2,
+                            amount = 5871.51,
+                            description = "Present",
+                            category = Category.ENTERTAINMENT,
+                            date = LocalDate.of(2026, 12, 3)
+                        )
                     )
                 ),
                 onAddClick = {},
