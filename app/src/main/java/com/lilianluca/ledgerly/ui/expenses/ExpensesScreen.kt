@@ -16,7 +16,6 @@ fun ExpensesScreen(
 
     ExpensesContent(
         uiState = uiState,
-        onAddClick = viewModel::addExpense,
         onNavigateToAdd = onNavigateToAdd,
         onDelete = viewModel::deleteExpense,
         modifier = modifier

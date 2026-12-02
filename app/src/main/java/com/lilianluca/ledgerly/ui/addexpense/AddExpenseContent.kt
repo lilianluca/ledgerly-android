@@ -77,7 +77,7 @@ fun AddExpenseContent(
                 )
             }
         }
-        Button(onClick = onSave) {
+        Button(onClick = onSave, enabled = !uiState.isSaving) {
             Text(text = "Save")
         }
     }

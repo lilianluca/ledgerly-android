@@ -24,7 +24,8 @@ fun LedgerlyNavHost(modifier: Modifier = Modifier) {
         }
         composable<AddExpense> {
             AddExpenseScreen(
-                onBack = { navController.popBackStack() }
+                onBack = { navController.popBackStack() },
+                onSaved = { navController.popBackStack() }
             )
         }
     }

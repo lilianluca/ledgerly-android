@@ -24,7 +24,6 @@ import java.time.LocalDate
 @Composable
 fun ExpensesContent(
     uiState: ExpensesUiState,
-    onAddClick: () -> Unit,
     onNavigateToAdd: () -> Unit,
     onDelete: (Int) -> Unit,
     modifier: Modifier = Modifier
@@ -44,9 +43,6 @@ fun ExpensesContent(
                     color = MaterialTheme.colorScheme.primary
                 )
                 TotalSpentCard(totalSpent = uiState.totalSpent)
-                Button(onClick = onAddClick) {
-                    Text(text = "Add test expense")
-                }
                 Button(onClick = onNavigateToAdd) {
                     Text(text = "Add expense")
                 }
@@ -81,7 +77,6 @@ private fun ExpensesContentEmptyPreview() {
         Surface {
             ExpensesContent(
                 uiState = ExpensesUiState(),
-                onAddClick = {},
                 onNavigateToAdd = {},
                 onDelete = {}
             )
@@ -114,7 +109,6 @@ private fun ExpensesContentPreview() {
                         )
                     )
                 ),
-                onAddClick = {},
                 onNavigateToAdd = {},
                 onDelete = {}
             )
