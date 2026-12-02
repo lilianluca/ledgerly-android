@@ -1,0 +1,31 @@
+package com.lilianluca.ledgerly.ui.navigation
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import com.lilianluca.ledgerly.ui.addexpense.AddExpenseScreen
+import com.lilianluca.ledgerly.ui.expenses.ExpensesScreen
+
+@Composable
+fun LedgerlyNavHost(modifier: Modifier = Modifier) {
+    val navController = rememberNavController()
+
+    NavHost(
+        navController = navController,
+        startDestination = ExpenseList,
+        modifier = modifier
+    ) {
+        composable<ExpenseList> {
+            ExpensesScreen(
+                onNavigateToAdd = { navController.navigate(AddExpense) }
+            )
+        }
+        composable<AddExpense> {
+            AddExpenseScreen(
+                onBack = { navController.popBackStack() }
+            )
+        }
+    }
+}
