@@ -1,35 +1,48 @@
 package com.lilianluca.ledgerly.ui.expenses
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.lilianluca.ledgerly.data.ExpenseRepository
+import com.lilianluca.ledgerly.data.InMemoryExpenseRepository
 import com.lilianluca.ledgerly.model.Category
-import com.lilianluca.ledgerly.model.Expense
 import java.time.LocalDate
-import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
-class ExpensesViewModel : ViewModel() {
-    private val _uiState = MutableStateFlow(ExpensesUiState())
-    val uiState: StateFlow<ExpensesUiState> = _uiState.asStateFlow()
-
-    private var nextId = 1
+class ExpensesViewModel(private val repository: ExpenseRepository) : ViewModel() {
+    val uiState: StateFlow<ExpensesUiState> = repository.observeAll()
+        .map { expenses -> ExpensesUiState(expenses = expenses) }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = ExpensesUiState()
+        )
 
     fun addExpense() {
-        val expense = Expense(
-            id = nextId,
-            amount = 159.81,
-            description = "Test expense",
-            category = Category.entries.random(),
-            date = LocalDate.now()
-        )
-        _uiState.update { it.copy(expenses = it.expenses + expense) }
-        nextId++
+        viewModelScope.launch {
+            repository.add(
+                amount = 159.81,
+                description = "Test expense",
+                category = Category.entries.random(),
+                date = LocalDate.now()
+            )
+        }
     }
 
     fun deleteExpense(id: Int) {
-        _uiState.update { state ->
-            state.copy(expenses = state.expenses.filterNot { it.id == id })
+        viewModelScope.launch {
+            repository.delete(id)
+        }
+    }
+
+    companion object {
+        val Factory = viewModelFactory {
+            initializer { ExpensesViewModel(InMemoryExpenseRepository()) }
         }
     }
 }
