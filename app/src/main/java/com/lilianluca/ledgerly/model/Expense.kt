@@ -4,7 +4,7 @@ import java.time.LocalDate
 
 data class Expense(
     val id: Long,
-    val amount: Double,
+    val amount: Long,
     val description: String,
     val category: Category,
     val date: LocalDate

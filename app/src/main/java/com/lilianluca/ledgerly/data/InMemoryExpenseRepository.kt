@@ -16,7 +16,7 @@ class InMemoryExpenseRepository : ExpenseRepository {
     override fun observeAll(): Flow<List<Expense>> = expenses.asStateFlow()
 
     override suspend fun add(
-        amount: Double,
+        amount: Long,
         description: String,
         category: Category,
         date: LocalDate

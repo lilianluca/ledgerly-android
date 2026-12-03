@@ -2,7 +2,7 @@ package com.lilianluca.ledgerly.data.local
 
 import com.lilianluca.ledgerly.model.Expense
 
-fun ExpenseEntity.toModel(): Expense = Expense(
+fun TransactionEntity.toModel(): Expense = Expense(
     id = id,
     amount = amount,
     description = description,

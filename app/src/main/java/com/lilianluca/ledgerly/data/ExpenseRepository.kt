@@ -9,7 +9,7 @@ interface ExpenseRepository {
     fun observeAll(): Flow<List<Expense>>
 
     suspend fun add(
-        amount: Double,
+        amount: Long,
         description: String,
         category: Category,
         date: LocalDate = LocalDate.now()

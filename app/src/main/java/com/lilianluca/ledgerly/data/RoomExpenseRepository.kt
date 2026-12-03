@@ -1,7 +1,7 @@
 package com.lilianluca.ledgerly.data
 
 import com.lilianluca.ledgerly.data.local.ExpenseDao
-import com.lilianluca.ledgerly.data.local.ExpenseEntity
+import com.lilianluca.ledgerly.data.local.TransactionEntity
 import com.lilianluca.ledgerly.data.local.toModel
 import com.lilianluca.ledgerly.model.Category
 import com.lilianluca.ledgerly.model.Expense
@@ -15,12 +15,12 @@ class RoomExpenseRepository(private val dao: ExpenseDao) : ExpenseRepository {
     }
 
     override suspend fun add(
-        amount: Double,
+        amount: Long,
         description: String,
         category: Category,
         date: LocalDate
     ): Expense {
-        val entity = ExpenseEntity(
+        val entity = TransactionEntity(
             amount = amount,
             description = description,
             category = category,

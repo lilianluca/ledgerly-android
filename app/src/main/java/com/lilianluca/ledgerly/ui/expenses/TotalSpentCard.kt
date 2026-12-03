@@ -19,7 +19,7 @@ import com.lilianluca.ledgerly.ui.theme.LedgerlyTheme
 import com.lilianluca.ledgerly.util.toCzk
 
 @Composable
-fun TotalSpentCard(totalSpent: Double, modifier: Modifier = Modifier) {
+fun TotalSpentCard(totalSpent: Long, modifier: Modifier = Modifier) {
     Card(
         modifier = modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
@@ -45,7 +45,7 @@ fun TotalSpentCard(totalSpent: Double, modifier: Modifier = Modifier) {
 private fun TotalSpentCardPreview() {
     LedgerlyTheme {
         Surface {
-            TotalSpentCard(totalSpent = 16798.81)
+            TotalSpentCard(totalSpent = 1679881)
         }
     }
 }

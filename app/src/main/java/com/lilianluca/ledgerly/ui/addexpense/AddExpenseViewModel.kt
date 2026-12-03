@@ -10,6 +10,7 @@ import com.lilianluca.ledgerly.R
 import com.lilianluca.ledgerly.data.ExpenseRepository
 import com.lilianluca.ledgerly.data.UserPreferencesRepository
 import com.lilianluca.ledgerly.model.Category
+import com.lilianluca.ledgerly.util.toCentsOrNull
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -50,13 +51,10 @@ class AddExpenseViewModel(
 
         if (state.isSaving || state.isSaved) return
 
-        val amount = state.amount
-            .trim()
-            .replace(",", ".")
-            .toDoubleOrNull()
+        val amount = state.amount.toCentsOrNull()
 
         val amountError = when {
-            amount == null || !amount.isFinite() -> R.string.error_amount_invalid
+            amount == null -> R.string.error_amount_invalid
             amount <= 0 -> R.string.error_amount_not_positive
             else -> null
         }

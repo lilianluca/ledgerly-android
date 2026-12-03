@@ -90,7 +90,7 @@ private fun ExpenseItemPreview() {
             ExpenseItem(
                 expense = Expense(
                     id = 1,
-                    amount = 2259.99,
+                    amount = 225999,
                     description = longDescription,
                     category = Category.FOOD,
                     date = LocalDate.of(2026, 1, 1)

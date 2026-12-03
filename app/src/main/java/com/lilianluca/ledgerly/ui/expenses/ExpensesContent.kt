@@ -97,14 +97,14 @@ private fun ExpensesContentPreview() {
                     expenses = listOf(
                         Expense(
                             id = 1,
-                            amount = 1858.13,
+                            amount = 185813,
                             description = "Food",
                             category = Category.FOOD,
                             date = LocalDate.of(2026, 12, 2)
                         ),
                         Expense(
                             id = 2,
-                            amount = 5871.51,
+                            amount = 587151,
                             description = "Present",
                             category = Category.ENTERTAINMENT,
                             date = LocalDate.of(2026, 12, 3)
