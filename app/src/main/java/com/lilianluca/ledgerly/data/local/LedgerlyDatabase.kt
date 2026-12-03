@@ -4,7 +4,7 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 
-@Database(entities = [TransactionEntity::class], version = 2)
+@Database(entities = [TransactionEntity::class, AccountEntity::class], version = 3)
 @TypeConverters(Converters::class)
 abstract class LedgerlyDatabase : RoomDatabase() {
     abstract fun expenseDao(): ExpenseDao

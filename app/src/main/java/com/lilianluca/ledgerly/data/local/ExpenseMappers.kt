@@ -6,6 +6,6 @@ fun TransactionEntity.toModel(): Expense = Expense(
     id = id,
     amount = amount,
     description = description,
-    category = category,
+    category = requireNotNull(category),
     date = date
 )

@@ -1,15 +1,39 @@
 package com.lilianluca.ledgerly.data.local
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.lilianluca.ledgerly.model.Category
+import com.lilianluca.ledgerly.model.TransactionType
 import java.time.LocalDate
 
-@Entity(tableName = "transactions")
+@Entity(
+    tableName = "transactions",
+    foreignKeys = [
+        ForeignKey(
+            entity = AccountEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["account_id"],
+            onDelete = ForeignKey.RESTRICT
+        ),
+        ForeignKey(
+            entity = AccountEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["to_account_id"],
+            onDelete = ForeignKey.RESTRICT
+        )
+    ],
+    indices = [Index("account_id"), Index("to_account_id")]
+)
 data class TransactionEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val amount: Long,
     val description: String,
-    val category: Category,
-    val date: LocalDate
+    val category: Category?,
+    val date: LocalDate,
+    val type: TransactionType,
+    @ColumnInfo(name = "account_id") val accountId: Long,
+    @ColumnInfo(name = "to_account_id") val toAccountId: Long? = null
 )

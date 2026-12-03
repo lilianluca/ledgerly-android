@@ -1,10 +1,12 @@
 package com.lilianluca.ledgerly.data
 
+import com.lilianluca.ledgerly.data.local.DEFAULT_ACCOUNT_ID
 import com.lilianluca.ledgerly.data.local.ExpenseDao
 import com.lilianluca.ledgerly.data.local.TransactionEntity
 import com.lilianluca.ledgerly.data.local.toModel
 import com.lilianluca.ledgerly.model.Category
 import com.lilianluca.ledgerly.model.Expense
+import com.lilianluca.ledgerly.model.TransactionType
 import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -24,7 +26,9 @@ class RoomExpenseRepository(private val dao: ExpenseDao) : ExpenseRepository {
             amount = amount,
             description = description,
             category = category,
-            date = date
+            date = date,
+            type = TransactionType.EXPENSE,
+            accountId = DEFAULT_ACCOUNT_ID
         )
         val newId = dao.insert(entity)
         return entity.copy(id = newId).toModel()

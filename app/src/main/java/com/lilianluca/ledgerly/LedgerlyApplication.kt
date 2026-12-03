@@ -6,8 +6,10 @@ import com.lilianluca.ledgerly.data.DataStoreUserPreferencesRepository
 import com.lilianluca.ledgerly.data.ExpenseRepository
 import com.lilianluca.ledgerly.data.RoomExpenseRepository
 import com.lilianluca.ledgerly.data.UserPreferencesRepository
+import com.lilianluca.ledgerly.data.local.CREATE_DEFAULT_ACCOUNT
 import com.lilianluca.ledgerly.data.local.LedgerlyDatabase
 import com.lilianluca.ledgerly.data.local.MIGRATION_1_2
+import com.lilianluca.ledgerly.data.local.MIGRATION_2_3
 
 class LedgerlyApplication : Application() {
     private val database: LedgerlyDatabase by lazy {
@@ -16,7 +18,8 @@ class LedgerlyApplication : Application() {
             klass = LedgerlyDatabase::class.java,
             name = "ledgerly.db"
         )
-            .addMigrations(MIGRATION_1_2)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+            .addCallback(CREATE_DEFAULT_ACCOUNT)
             .build()
     }
 

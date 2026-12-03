@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface ExpenseDao {
-    @Query("SELECT * FROM transactions ORDER BY date DESC, id DESC")
+    @Query("SELECT * FROM transactions WHERE type = 'EXPENSE' ORDER BY date DESC, id DESC")
     fun observeAll(): Flow<List<TransactionEntity>>
 
     @Insert
