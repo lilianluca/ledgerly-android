@@ -25,7 +25,7 @@ import java.time.LocalDate
 fun ExpensesContent(
     uiState: ExpensesUiState,
     onNavigateToAdd: () -> Unit,
-    onDelete: (Int) -> Unit,
+    onDelete: (Long) -> Unit,
     modifier: Modifier = Modifier
 ) {
     LazyColumn(

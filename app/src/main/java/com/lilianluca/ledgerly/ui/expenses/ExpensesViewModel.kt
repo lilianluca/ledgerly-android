@@ -22,7 +22,7 @@ class ExpensesViewModel(private val repository: ExpenseRepository) : ViewModel()
             initialValue = ExpensesUiState()
         )
 
-    fun deleteExpense(id: Int) {
+    fun deleteExpense(id: Long) {
         viewModelScope.launch {
             repository.delete(id)
         }

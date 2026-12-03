@@ -1,9 +1,21 @@
 package com.lilianluca.ledgerly
 
 import android.app.Application
+import androidx.room.Room
 import com.lilianluca.ledgerly.data.ExpenseRepository
-import com.lilianluca.ledgerly.data.InMemoryExpenseRepository
+import com.lilianluca.ledgerly.data.RoomExpenseRepository
+import com.lilianluca.ledgerly.data.local.LedgerlyDatabase
 
 class LedgerlyApplication : Application() {
-    val expenseRepository: ExpenseRepository by lazy { InMemoryExpenseRepository() }
+    private val database: LedgerlyDatabase by lazy {
+        Room.databaseBuilder(
+            context = this,
+            klass = LedgerlyDatabase::class.java,
+            name = "ledgerly.db"
+        ).build()
+    }
+
+    val expenseRepository: ExpenseRepository by lazy {
+        RoomExpenseRepository(database.expenseDao())
+    }
 }

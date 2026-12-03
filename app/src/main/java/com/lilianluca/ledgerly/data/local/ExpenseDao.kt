@@ -14,5 +14,5 @@ interface ExpenseDao {
     suspend fun insert(expense: ExpenseEntity): Long
 
     @Query("DELETE FROM expenses WHERE id = :id")
-    suspend fun deleteById(id: Int): Int
+    suspend fun deleteById(id: Long): Int
 }

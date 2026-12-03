@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.update
 
 class InMemoryExpenseRepository : ExpenseRepository {
     private val expenses = MutableStateFlow<List<Expense>>(emptyList())
-    private var nextId = 1
+    private var nextId = 1L
 
     override fun observeAll(): Flow<List<Expense>> = expenses.asStateFlow()
 
@@ -32,7 +32,7 @@ class InMemoryExpenseRepository : ExpenseRepository {
         return expense
     }
 
-    override suspend fun delete(id: Int): Boolean {
+    override suspend fun delete(id: Long): Boolean {
         val before = expenses.getAndUpdate { list -> list.filterNot { it.id == id } }
         return before.any { it.id == id }
     }

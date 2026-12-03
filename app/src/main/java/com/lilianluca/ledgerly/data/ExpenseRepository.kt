@@ -15,5 +15,5 @@ interface ExpenseRepository {
         date: LocalDate = LocalDate.now()
     ): Expense
 
-    suspend fun delete(id: Int): Boolean
+    suspend fun delete(id: Long): Boolean
 }

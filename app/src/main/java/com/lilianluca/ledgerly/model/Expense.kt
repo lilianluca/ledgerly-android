@@ -3,7 +3,7 @@ package com.lilianluca.ledgerly.model
 import java.time.LocalDate
 
 data class Expense(
-    val id: Int,
+    val id: Long,
     val amount: Double,
     val description: String,
     val category: Category,

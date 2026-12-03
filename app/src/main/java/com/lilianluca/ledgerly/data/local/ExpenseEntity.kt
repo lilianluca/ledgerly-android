@@ -7,7 +7,7 @@ import java.time.LocalDate
 
 @Entity(tableName = "expenses")
 data class ExpenseEntity(
-    @PrimaryKey(autoGenerate = true) val id: Int = 0,
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val amount: Double,
     val description: String,
     val category: Category,
