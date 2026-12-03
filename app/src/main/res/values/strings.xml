@@ -1,3 +1,31 @@
 <resources>
-    <string name="app_name">Ledgerly</string>
+    <string name="app_name" translatable="false">Ledgerly</string>
+
+    <!-- Actions -->
+    <string name="action_back">Back</string>
+    <string name="action_save">Save</string>
+    <string name="action_delete">Delete</string>
+
+    <!-- Expenses -->
+    <string name="expenses_add">Add expense</string>
+    <string name="expenses_empty">No expenses yet</string>
+    <string name="expenses_total_spent">Total spent</string>
+    <string name="expense_meta">%1$s · %2$s</string>
+
+    <!-- Add expense -->
+    <string name="add_expense_title">Add expense</string>
+    <string name="add_expense_amount">Amount</string>
+    <string name="add_expense_description">Description</string>
+
+    <!-- Errors -->
+    <string name="error_amount_invalid">Enter a valid number</string>
+    <string name="error_amount_not_positive">Enter a positive number</string>
+    <string name="error_description_empty">Enter a description</string>
+
+    <!-- Categories -->
+    <string name="category_food">Food</string>
+    <string name="category_transport">Transport</string>
+    <string name="category_housing">Housing</string>
+    <string name="category_entertainment">Entertainment</string>
+    <string name="category_other">Other</string>
 </resources>

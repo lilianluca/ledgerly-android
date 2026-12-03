@@ -1,0 +1,29 @@
+<resources>
+    <!-- Actions -->
+    <string name="action_back">Zpět</string>
+    <string name="action_save">Uložit</string>
+    <string name="action_delete">Smazat</string>
+
+    <!-- Expenses -->
+    <string name="expenses_add">Přidat výdaj</string>
+    <string name="expenses_empty">Zatím žádné výdaje</string>
+    <string name="expenses_total_spent">Celkem utraceno</string>
+    <string name="expense_meta">%1$s · %2$s</string>
+
+    <!-- Add expense -->
+    <string name="add_expense_title">Přidat výdaj</string>
+    <string name="add_expense_amount">Částka</string>
+    <string name="add_expense_description">Popis</string>
+
+    <!-- Errors -->
+    <string name="error_amount_invalid">Zadejte platné číslo</string>
+    <string name="error_amount_not_positive">Zadejte kladné číslo</string>
+    <string name="error_description_empty">Zadejte popis</string>
+
+    <!-- Categories -->
+    <string name="category_food">Jídlo</string>
+    <string name="category_transport">Doprava</string>
+    <string name="category_housing">Bydlení</string>
+    <string name="category_entertainment">Zábava</string>
+    <string name="category_other">Jiné</string>
+</resources>

@@ -18,10 +18,13 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.lilianluca.ledgerly.R
 import com.lilianluca.ledgerly.model.Category
+import com.lilianluca.ledgerly.ui.labelRes
 import com.lilianluca.ledgerly.ui.theme.LedgerlyTheme
 
 @Composable
@@ -42,30 +45,32 @@ fun AddExpenseContent(
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text(
-            text = "Add expense",
+            text = stringResource(R.string.add_expense_title),
             style = MaterialTheme.typography.headlineMedium,
             color = MaterialTheme.colorScheme.primary
         )
         Button(onClick = onBack) {
-            Text(text = "Back")
+            Text(text = stringResource(R.string.action_back))
         }
         OutlinedTextField(
             value = uiState.amount,
             onValueChange = onAmountChange,
-            label = { Text("Amount") },
+            label = { Text(stringResource(R.string.add_expense_amount)) },
             singleLine = true,
             isError = uiState.amountError != null,
-            supportingText = uiState.amountError?.let { error -> { Text(error) } },
+            supportingText = uiState.amountError?.let { error -> { Text(stringResource(error)) } },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             modifier = Modifier.fillMaxWidth()
         )
         OutlinedTextField(
             value = uiState.description,
             onValueChange = onDescriptionChange,
-            label = { Text("Description") },
+            label = { Text(stringResource(R.string.add_expense_description)) },
             singleLine = true,
             isError = uiState.descriptionError != null,
-            supportingText = uiState.descriptionError?.let { error -> { Text(error) } },
+            supportingText = uiState.descriptionError?.let { error ->
+                { Text(stringResource(error)) }
+            },
             modifier = Modifier.fillMaxWidth()
         )
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -73,12 +78,12 @@ fun AddExpenseContent(
                 FilterChip(
                     selected = category == uiState.category,
                     onClick = { onCategoryChange(category) },
-                    label = { Text(category.label) }
+                    label = { Text(stringResource(category.labelRes)) }
                 )
             }
         }
         Button(onClick = onSave, enabled = !uiState.isSaving) {
-            Text(text = "Save")
+            Text(text = stringResource(R.string.action_save))
         }
     }
 }
@@ -92,8 +97,8 @@ private fun AddExpenseContentPreview() {
             AddExpenseContent(
                 uiState = AddExpenseUiState(
                     amount = "abc",
-                    amountError = "Enter a valid number",
-                    descriptionError = "Enter description"
+                    amountError = R.string.error_amount_invalid,
+                    descriptionError = R.string.error_description_empty
                 ),
                 onBack = {},
                 onAmountChange = {},

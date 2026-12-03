@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.lilianluca.ledgerly.LedgerlyApplication
+import com.lilianluca.ledgerly.R
 import com.lilianluca.ledgerly.data.ExpenseRepository
 import com.lilianluca.ledgerly.data.UserPreferencesRepository
 import com.lilianluca.ledgerly.model.Category
@@ -55,11 +56,12 @@ class AddExpenseViewModel(
             .toDoubleOrNull()
 
         val amountError = when {
-            amount == null || !amount.isFinite() -> "Enter a valid number"
-            amount <= 0 -> "Enter a positive number"
+            amount == null || !amount.isFinite() -> R.string.error_amount_invalid
+            amount <= 0 -> R.string.error_amount_not_positive
             else -> null
         }
-        val descriptionError = if (state.description.isBlank()) "Enter description" else null
+        val descriptionError =
+            if (state.description.isBlank()) R.string.error_description_empty else null
 
         _uiState.update { it.copy(amountError = amountError, descriptionError = descriptionError) }
         if (amount == null || amountError != null || descriptionError != null) return

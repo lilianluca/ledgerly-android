@@ -19,11 +19,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.lilianluca.ledgerly.R
 import com.lilianluca.ledgerly.model.Category
 import com.lilianluca.ledgerly.model.Expense
+import com.lilianluca.ledgerly.ui.labelRes
 import com.lilianluca.ledgerly.ui.theme.LedgerlyTheme
 import com.lilianluca.ledgerly.util.toCzk
 import com.lilianluca.ledgerly.util.toDisplayString
@@ -51,7 +54,11 @@ fun ExpenseItem(expense: Expense, onDelete: () -> Unit, modifier: Modifier = Mod
                     style = MaterialTheme.typography.bodyLarge
                 )
                 Text(
-                    text = "${expense.category.label} · ${expense.date.toDisplayString()}",
+                    text = stringResource(
+                        R.string.expense_meta,
+                        stringResource(expense.category.labelRes),
+                        expense.date.toDisplayString()
+                    ),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyMedium
                 )
@@ -66,7 +73,7 @@ fun ExpenseItem(expense: Expense, onDelete: () -> Unit, modifier: Modifier = Mod
                 onClick = onDelete,
                 modifier = Modifier.padding(top = 8.dp)
             ) {
-                Text(text = "Delete")
+                Text(text = stringResource(R.string.action_delete))
             }
         }
     }
@@ -77,7 +84,7 @@ fun ExpenseItem(expense: Expense, onDelete: () -> Unit, modifier: Modifier = Mod
 @Composable
 private fun ExpenseItemPreview() {
     val longDescription =
-        "Potraviny - velmi dlouhý popis přesahující jeden řádek, měli by se zobrazit tři tečky"
+        "Food - this is a very long description - it should show three dots"
     LedgerlyTheme {
         Surface {
             ExpenseItem(
