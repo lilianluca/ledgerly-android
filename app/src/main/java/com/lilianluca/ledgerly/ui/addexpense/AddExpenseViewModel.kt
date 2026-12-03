@@ -7,16 +7,30 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.lilianluca.ledgerly.LedgerlyApplication
 import com.lilianluca.ledgerly.data.ExpenseRepository
+import com.lilianluca.ledgerly.data.UserPreferencesRepository
 import com.lilianluca.ledgerly.model.Category
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class AddExpenseViewModel(private val repository: ExpenseRepository) : ViewModel() {
+class AddExpenseViewModel(
+    private val repository: ExpenseRepository,
+    private val preferencesRepository: UserPreferencesRepository
+) : ViewModel() {
     private val _uiState = MutableStateFlow(AddExpenseUiState())
     val uiState: StateFlow<AddExpenseUiState> = _uiState.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            val category = preferencesRepository.lastCategory.first()
+            if (category != null) {
+                _uiState.update { it.copy(category = category) }
+            }
+        }
+    }
 
     fun onAmountChange(value: String) {
         _uiState.update { it.copy(amount = value, amountError = null) }
@@ -57,6 +71,7 @@ class AddExpenseViewModel(private val repository: ExpenseRepository) : ViewModel
                 description = state.description.trim(),
                 category = state.category
             )
+            preferencesRepository.setLastCategory(category = state.category)
             _uiState.update { it.copy(isSaving = false, isSaved = true) }
         }
     }
@@ -65,7 +80,7 @@ class AddExpenseViewModel(private val repository: ExpenseRepository) : ViewModel
         val Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as LedgerlyApplication
-                AddExpenseViewModel(app.expenseRepository)
+                AddExpenseViewModel(app.expenseRepository, app.userPreferencesRepository)
             }
         }
     }
