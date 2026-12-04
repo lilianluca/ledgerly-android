@@ -23,7 +23,12 @@ import com.lilianluca.ledgerly.model.AccountType
 import com.lilianluca.ledgerly.ui.theme.LedgerlyTheme
 
 @Composable
-fun AccountsContent(uiState: AccountsUiState, onBack: () -> Unit, modifier: Modifier = Modifier) {
+fun AccountsContent(
+    uiState: AccountsUiState,
+    onBack: () -> Unit,
+    onNavigateToAdd: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     LazyColumn(
         modifier = modifier,
         contentPadding = PaddingValues(horizontal = 16.dp)
@@ -39,6 +44,11 @@ fun AccountsContent(uiState: AccountsUiState, onBack: () -> Unit, modifier: Modi
                     color = MaterialTheme.colorScheme.primary
                 )
                 TotalBalanceCard(totalBalance = uiState.totalBalance)
+                Button(onClick = onNavigateToAdd) {
+                    Text(
+                        text = stringResource(R.string.accounts_add)
+                    )
+                }
             }
         }
         if (uiState.accounts.isEmpty()) {
@@ -75,7 +85,8 @@ private fun AccountsContentEmptyPreview() {
         Surface {
             AccountsContent(
                 uiState = AccountsUiState(),
-                onBack = {}
+                onBack = {},
+                onNavigateToAdd = {}
             )
         }
     }
@@ -110,7 +121,8 @@ private fun AccountsContentPreview() {
                         )
                     )
                 ),
-                onBack = {}
+                onBack = {},
+                onNavigateToAdd = {}
             )
         }
     }

@@ -1,6 +1,7 @@
 package com.lilianluca.ledgerly.data.local
 
 import androidx.room.Dao
+import androidx.room.Insert
 import androidx.room.Query
 import kotlinx.coroutines.flow.Flow
 
@@ -24,4 +25,7 @@ interface AccountDao {
     """
     )
     fun observeWithBalance(): Flow<List<AccountWithBalance>>
+
+    @Insert
+    suspend fun insert(account: AccountEntity): Long
 }

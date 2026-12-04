@@ -17,14 +17,23 @@
     <string name="add_expense_description">Popis</string>
 
     <!-- Accounts -->
+    <string name="accounts_add">Přidat účet</string>
     <string name="accounts_title">Účty</string>
     <string name="accounts_total">Celkem</string>
     <string name="accounts_empty">Žádné účty</string>
+
+    <!-- Add account -->
+    <string name="add_account_title">Přidat účet</string>
+    <string name="add_account_name">Název</string>
+    <string name="add_account_initial_balance">Počáteční zůstatek</string>
+    <string name="add_account_initial_balance_hint">Nepovinné, může být záporný</string>
 
     <!-- Errors -->
     <string name="error_amount_invalid">Zadejte platné číslo</string>
     <string name="error_amount_not_positive">Zadejte kladné číslo</string>
     <string name="error_description_empty">Zadejte popis</string>
+    <string name="error_name_too_long">Maximálně %1$d znaků</string>
+    <string name="error_name_empty">Zadejte název</string>
 
     <!-- Categories -->
     <string name="category_food">Jídlo</string>

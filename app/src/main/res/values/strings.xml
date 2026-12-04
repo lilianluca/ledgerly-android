@@ -19,14 +19,23 @@
     <string name="add_expense_description">Description</string>
 
     <!-- Accounts -->
+    <string name="accounts_add">Add account</string>
     <string name="accounts_title">Accounts</string>
     <string name="accounts_total">Total</string>
     <string name="accounts_empty">No accounts</string>
+
+    <!-- Add account -->
+    <string name="add_account_title">Add account</string>
+    <string name="add_account_name">Name</string>
+    <string name="add_account_initial_balance">Initial balance</string>
+    <string name="add_account_initial_balance_hint">Optional, can be negative</string>
 
     <!-- Errors -->
     <string name="error_amount_invalid">Enter a valid number</string>
     <string name="error_amount_not_positive">Enter a positive number</string>
     <string name="error_description_empty">Enter a description</string>
+    <string name="error_name_too_long">Maximum %1$d characters</string>
+    <string name="error_name_empty">Enter a name</string>
 
     <!-- Categories -->
     <string name="category_food">Food</string>

@@ -9,6 +9,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 @Composable
 fun AccountsScreen(
     onBack: () -> Unit,
+    onNavigateToAdd: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: AccountsViewModel = viewModel(factory = AccountsViewModel.Factory)
 ) {
@@ -17,6 +18,7 @@ fun AccountsScreen(
     AccountsContent(
         uiState = uiState,
         onBack = onBack,
+        onNavigateToAdd = onNavigateToAdd,
         modifier = modifier
     )
 }
