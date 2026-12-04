@@ -6,6 +6,7 @@
 
     <!-- Expenses -->
     <string name="expenses_add">Přidat výdaj</string>
+    <string name="expenses_accounts">Účty</string>
     <string name="expenses_empty">Zatím žádné výdaje</string>
     <string name="expenses_total_spent">Celkem utraceno</string>
     <string name="expense_meta">%1$s · %2$s</string>
@@ -14,6 +15,11 @@
     <string name="add_expense_title">Přidat výdaj</string>
     <string name="add_expense_amount">Částka</string>
     <string name="add_expense_description">Popis</string>
+
+    <!-- Accounts -->
+    <string name="accounts_title">Účty</string>
+    <string name="accounts_total">Celkem</string>
+    <string name="accounts_empty">Žádné účty</string>
 
     <!-- Errors -->
     <string name="error_amount_invalid">Zadejte platné číslo</string>
@@ -26,4 +32,9 @@
     <string name="category_housing">Bydlení</string>
     <string name="category_entertainment">Zábava</string>
     <string name="category_other">Jiné</string>
+
+    <!-- Account types -->
+    <string name="account_type_cash">Hotovost</string>
+    <string name="account_type_checking">Běžný účet</string>
+    <string name="account_type_savings">Spořicí účet</string>
 </resources>

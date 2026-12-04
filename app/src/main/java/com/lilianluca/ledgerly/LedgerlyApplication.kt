@@ -2,8 +2,10 @@ package com.lilianluca.ledgerly
 
 import android.app.Application
 import androidx.room.Room
+import com.lilianluca.ledgerly.data.AccountRepository
 import com.lilianluca.ledgerly.data.DataStoreUserPreferencesRepository
 import com.lilianluca.ledgerly.data.ExpenseRepository
+import com.lilianluca.ledgerly.data.RoomAccountRepository
 import com.lilianluca.ledgerly.data.RoomExpenseRepository
 import com.lilianluca.ledgerly.data.UserPreferencesRepository
 import com.lilianluca.ledgerly.data.local.CREATE_DEFAULT_ACCOUNT
@@ -25,6 +27,10 @@ class LedgerlyApplication : Application() {
 
     val expenseRepository: ExpenseRepository by lazy {
         RoomExpenseRepository(database.expenseDao())
+    }
+
+    val accountRepository: AccountRepository by lazy {
+        RoomAccountRepository(database.accountDao())
     }
 
     val userPreferencesRepository: UserPreferencesRepository by lazy {

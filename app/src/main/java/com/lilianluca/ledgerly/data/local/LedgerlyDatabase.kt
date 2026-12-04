@@ -8,4 +8,5 @@ import androidx.room.TypeConverters
 @TypeConverters(Converters::class)
 abstract class LedgerlyDatabase : RoomDatabase() {
     abstract fun expenseDao(): ExpenseDao
+    abstract fun accountDao(): AccountDao
 }

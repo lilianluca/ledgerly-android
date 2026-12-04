@@ -1,0 +1,27 @@
+package com.lilianluca.ledgerly.data.local
+
+import androidx.room.Dao
+import androidx.room.Query
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface AccountDao {
+    @Query(
+        """
+        SELECT accounts.*,
+        accounts.initial_balance + COALESCE(SUM(
+            CASE
+                WHEN transactions.type = 'EXPENSE' THEN -transactions.amount
+                WHEN transactions.type = 'INCOME' THEN transactions.amount
+                WHEN transactions.type = 'TRANSFER' THEN 0
+            END
+        ), 0) AS balance
+        FROM accounts
+        LEFT JOIN transactions ON transactions.account_id = accounts.id
+        WHERE accounts.is_archived = 0
+        GROUP BY accounts.id
+        ORDER BY accounts.id
+    """
+    )
+    fun observeWithBalance(): Flow<List<AccountWithBalance>>
+}

@@ -8,6 +8,7 @@
 
     <!-- Expenses -->
     <string name="expenses_add">Add expense</string>
+    <string name="expenses_accounts">Accounts</string>
     <string name="expenses_empty">No expenses yet</string>
     <string name="expenses_total_spent">Total spent</string>
     <string name="expense_meta">%1$s · %2$s</string>
@@ -16,6 +17,11 @@
     <string name="add_expense_title">Add expense</string>
     <string name="add_expense_amount">Amount</string>
     <string name="add_expense_description">Description</string>
+
+    <!-- Accounts -->
+    <string name="accounts_title">Accounts</string>
+    <string name="accounts_total">Total</string>
+    <string name="accounts_empty">No accounts</string>
 
     <!-- Errors -->
     <string name="error_amount_invalid">Enter a valid number</string>
@@ -28,4 +34,9 @@
     <string name="category_housing">Housing</string>
     <string name="category_entertainment">Entertainment</string>
     <string name="category_other">Other</string>
+
+    <!-- Account types -->
+    <string name="account_type_cash">Cash</string>
+    <string name="account_type_checking">Checking</string>
+    <string name="account_type_savings">Savings</string>
 </resources>

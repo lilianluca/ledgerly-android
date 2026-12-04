@@ -9,6 +9,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 @Composable
 fun ExpensesScreen(
     onNavigateToAdd: () -> Unit,
+    onNavigateToAccounts: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ExpensesViewModel = viewModel(factory = ExpensesViewModel.Factory)
 ) {
@@ -17,6 +18,7 @@ fun ExpensesScreen(
     ExpensesContent(
         uiState = uiState,
         onNavigateToAdd = onNavigateToAdd,
+        onNavigateToAccounts = onNavigateToAccounts,
         onDelete = viewModel::deleteExpense,
         modifier = modifier
     )

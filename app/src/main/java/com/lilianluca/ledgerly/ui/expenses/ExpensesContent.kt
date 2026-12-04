@@ -4,6 +4,7 @@ import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -27,6 +28,7 @@ import java.time.LocalDate
 fun ExpensesContent(
     uiState: ExpensesUiState,
     onNavigateToAdd: () -> Unit,
+    onNavigateToAccounts: () -> Unit,
     onDelete: (Long) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -45,8 +47,15 @@ fun ExpensesContent(
                     color = MaterialTheme.colorScheme.primary
                 )
                 TotalSpentCard(totalSpent = uiState.totalSpent)
-                Button(onClick = onNavigateToAdd) {
-                    Text(text = stringResource(R.string.expenses_add))
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Button(onClick = onNavigateToAdd) {
+                        Text(text = stringResource(R.string.expenses_add))
+                    }
+                    Button(onClick = onNavigateToAccounts) {
+                        Text(text = stringResource(R.string.expenses_accounts))
+                    }
                 }
             }
         }
@@ -80,6 +89,7 @@ private fun ExpensesContentEmptyPreview() {
             ExpensesContent(
                 uiState = ExpensesUiState(),
                 onNavigateToAdd = {},
+                onNavigateToAccounts = {},
                 onDelete = {}
             )
         }
@@ -112,6 +122,7 @@ private fun ExpensesContentPreview() {
                     )
                 ),
                 onNavigateToAdd = {},
+                onNavigateToAccounts = {},
                 onDelete = {}
             )
         }
