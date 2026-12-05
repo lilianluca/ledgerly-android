@@ -97,7 +97,7 @@ fun LedgerlyNavHost(
 
         composable<Statistics> {
             Screen {
-                StatisticsScreen()
+                StatisticsScreen(contentPadding = PaddingValues(bottom = listBottomPadding))
             }
         }
         composable<Profile> {

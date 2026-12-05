@@ -29,3 +29,7 @@ fun YearMonth.toDisplayString(): String {
     return format(DateTimeFormatter.ofPattern("LLLL yyyy", locale))
         .replaceFirstChar { it.titlecase(locale) }
 }
+
+// Just the month, e.g. "November" ("listopad" in Czech, stand-alone and lowercase as Czech writes it).
+fun YearMonth.toMonthName(): String =
+    format(DateTimeFormatter.ofPattern("LLLL", Locale.getDefault()))

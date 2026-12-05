@@ -85,4 +85,14 @@
     <string name="account_type_savings">Spořicí účet</string>
     <string name="transaction_deleted">Transakce smazána</string>
     <string name="account_deleted">Účet smazán</string>
+    <string name="statistics_expenses">Výdaje</string>
+    <string name="statistics_income">Příjmy</string>
+    <string name="statistics_remaining">Zůstalo</string>
+    <string name="statistics_previous_month">Předchozí měsíc</string>
+    <string name="statistics_next_month">Další měsíc</string>
+    <string name="statistics_percent">%1$d %%</string>
+    <string name="statistics_change_vs">%1$s vs. %2$s</string>
+    <string name="statistics_change_up_description">Nárůst o %1$s, srovnání s měsícem %2$s</string>
+    <string name="statistics_change_down_description">Pokles o %1$s, srovnání s měsícem %2$s</string>
+    <string name="statistics_change_none_description">Beze změny, srovnání s měsícem %1$s</string>
 </resources>

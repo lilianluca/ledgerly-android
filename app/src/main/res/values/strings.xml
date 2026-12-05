@@ -85,4 +85,14 @@
     <string name="account_type_savings">Savings</string>
     <string name="transaction_deleted">Transaction deleted</string>
     <string name="account_deleted">Account deleted</string>
+    <string name="statistics_expenses">Expenses</string>
+    <string name="statistics_income">Income</string>
+    <string name="statistics_remaining">Left over</string>
+    <string name="statistics_previous_month">Previous month</string>
+    <string name="statistics_next_month">Next month</string>
+    <string name="statistics_percent">%1$d%%</string>
+    <string name="statistics_change_vs">%1$s vs. %2$s</string>
+    <string name="statistics_change_up_description">Up %1$s compared with %2$s</string>
+    <string name="statistics_change_down_description">Down %1$s compared with %2$s</string>
+    <string name="statistics_change_none_description">No change compared with %1$s</string>
 </resources>
