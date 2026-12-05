@@ -15,6 +15,7 @@ interface TransactionRepository {
         description: String,
         category: Category?,
         accountId: Long,
+        toAccountId: Long? = null,
         date: LocalDate = LocalDate.now()
     )
 

@@ -17,6 +17,8 @@
     <string name="add_transaction_amount">Amount</string>
     <string name="add_transaction_description">Description</string>
     <string name="add_transaction_account">Account</string>
+    <string name="add_transaction_from_account">From account</string>
+    <string name="add_transaction_to_account">To account</string>
     <string name="add_transaction_category">Category</string>
 
     <!-- Accounts -->
@@ -38,6 +40,7 @@
     <string name="error_name_too_long">Maximum %1$d characters</string>
     <string name="error_name_empty">Enter a name</string>
     <string name="error_account_required">Select an account</string>
+    <string name="error_transfer_same_account">Choose a different account</string>
 
     <!-- Categories -->
     <string name="category_food">Food</string>

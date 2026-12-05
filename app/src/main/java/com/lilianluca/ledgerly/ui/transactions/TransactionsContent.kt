@@ -75,6 +75,7 @@ fun TransactionsContent(
                 TransactionItem(
                     transaction = transaction,
                     accountName = uiState.accountNames[transaction.accountId],
+                    toAccountName = transaction.toAccountId?.let { uiState.accountNames[it] },
                     onDelete = { onDelete(transaction.id) }
                 )
                 if (index < uiState.transactions.lastIndex) {

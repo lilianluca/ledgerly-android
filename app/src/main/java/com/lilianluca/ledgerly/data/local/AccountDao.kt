@@ -14,11 +14,16 @@ interface AccountDao {
             CASE
                 WHEN transactions.type = 'EXPENSE' THEN -transactions.amount
                 WHEN transactions.type = 'INCOME' THEN transactions.amount
-                WHEN transactions.type = 'TRANSFER' THEN 0
+                WHEN transactions.type = 'TRANSFER'
+                    AND transactions.account_id = accounts.id THEN -transactions.amount
+                WHEN transactions.type = 'TRANSFER'
+                    AND transactions.to_account_id = accounts.id THEN transactions.amount
             END
         ), 0) AS balance
         FROM accounts
-        LEFT JOIN transactions ON transactions.account_id = accounts.id
+        LEFT JOIN transactions
+            ON transactions.account_id = accounts.id
+            OR transactions.to_account_id = accounts.id
         WHERE accounts.is_archived = 0
         GROUP BY accounts.id
         ORDER BY accounts.id

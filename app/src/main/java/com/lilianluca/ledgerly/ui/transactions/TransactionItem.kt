@@ -38,19 +38,30 @@ import java.time.LocalDate
 fun TransactionItem(
     transaction: Transaction,
     accountName: String?,
+    toAccountName: String?,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var isExpanded by rememberSaveable { mutableStateOf(false) }
     val isIncome = transaction.type == TransactionType.INCOME
+    val isTransfer = transaction.type == TransactionType.TRANSFER
 
     // An expense shows its category; an income has none, so it shows its type instead.
     val label = transaction.category?.labelRes ?: transaction.type.labelRes
-    val amountText =
-        if (isIncome) "+${transaction.amount.toCzk()}" else (-transaction.amount).toCzk()
+    // A transfer only moves money between accounts, so it has no sign: the total stays the same.
+    val amountText = when (transaction.type) {
+        TransactionType.INCOME -> "+${transaction.amount.toCzk()}"
+        TransactionType.EXPENSE -> (-transaction.amount).toCzk()
+        TransactionType.TRANSFER -> transaction.amount.toCzk()
+    }
+    val accounts = if (isTransfer) {
+        "${accountName.orEmpty()} → ${toAccountName.orEmpty()}"
+    } else {
+        accountName
+    }
     val meta = listOfNotNull(
         stringResource(label),
-        accountName,
+        accounts,
         transaction.date.toDisplayString()
     ).joinToString(separator = " · ")
 
@@ -117,6 +128,7 @@ private fun TransactionItemExpensePreview() {
                     accountId = 1
                 ),
                 accountName = "Cash",
+                toAccountName = null,
                 onDelete = {}
             )
         }
@@ -140,6 +152,32 @@ private fun TransactionItemIncomePreview() {
                     accountId = 2
                 ),
                 accountName = "Air Bank",
+                toAccountName = null,
+                onDelete = {}
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun TransactionItemTransferPreview() {
+    LedgerlyTheme {
+        Surface {
+            TransactionItem(
+                transaction = Transaction(
+                    id = 3,
+                    amount = 200000,
+                    description = "ATM withdrawal",
+                    category = null,
+                    date = LocalDate.of(2026, 12, 4),
+                    type = TransactionType.TRANSFER,
+                    accountId = 2,
+                    toAccountId = 1
+                ),
+                accountName = "Air Bank",
+                toAccountName = "Cash",
                 onDelete = {}
             )
         }

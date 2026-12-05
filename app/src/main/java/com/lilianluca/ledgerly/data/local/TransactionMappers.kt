@@ -9,5 +9,6 @@ fun TransactionEntity.toModel(): Transaction = Transaction(
     category = category,
     date = date,
     type = type,
-    accountId = accountId
+    accountId = accountId,
+    toAccountId = toAccountId
 )

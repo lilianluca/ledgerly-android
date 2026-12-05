@@ -21,9 +21,14 @@ class RoomTransactionRepository(private val dao: TransactionDao) : TransactionRe
         description: String,
         category: Category?,
         accountId: Long,
+        toAccountId: Long?,
         date: LocalDate
     ) {
-        require(type != TransactionType.TRANSFER) { "Transfers are not supported yet" }
+        // The entity skips the model's checks, so the same rules are enforced here before saving.
+        require((type == TransactionType.TRANSFER) == (toAccountId != null)) {
+            "Only a transfer has a target account, and every transfer needs one"
+        }
+        require(toAccountId != accountId) { "Transfer must go to a different account" }
 
         val entity = TransactionEntity(
             amount = amount,
@@ -31,7 +36,8 @@ class RoomTransactionRepository(private val dao: TransactionDao) : TransactionRe
             category = category,
             date = date,
             type = type,
-            accountId = accountId
+            accountId = accountId,
+            toAccountId = toAccountId
         )
         dao.insert(entity)
     }

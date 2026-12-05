@@ -52,6 +52,7 @@ fun AddTransactionContent(
     onDescriptionChange: (String) -> Unit,
     onCategoryChange: (Category) -> Unit,
     onAccountChange: (Long) -> Unit,
+    onToAccountChange: (Long) -> Unit,
     onSave: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -96,13 +97,30 @@ fun AddTransactionContent(
             },
             modifier = Modifier.fillMaxWidth()
         )
+        val isTransfer = uiState.type == TransactionType.TRANSFER
+        val accountLabel = if (isTransfer) {
+            R.string.add_transaction_from_account
+        } else {
+            R.string.add_transaction_account
+        }
         AccountDropdown(
+            label = stringResource(accountLabel),
             accounts = uiState.accounts,
             selectedAccountId = uiState.selectedAccountId,
             error = uiState.accountError,
             onAccountChange = onAccountChange,
             modifier = Modifier.fillMaxWidth()
         )
+        if (isTransfer) {
+            AccountDropdown(
+                label = stringResource(R.string.add_transaction_to_account),
+                accounts = uiState.accounts,
+                selectedAccountId = uiState.selectedToAccountId,
+                error = uiState.toAccountError,
+                onAccountChange = onToAccountChange,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
         if (uiState.type == TransactionType.EXPENSE) {
             Text(
                 text = stringResource(R.string.add_transaction_category),
@@ -125,9 +143,6 @@ fun AddTransactionContent(
     }
 }
 
-// Transfers get their own form later (S2d), so the selector offers only expense and income.
-private val selectableTypes = listOf(TransactionType.EXPENSE, TransactionType.INCOME)
-
 @Composable
 private fun TransactionTypeSelector(
     selected: TransactionType,
@@ -135,13 +150,13 @@ private fun TransactionTypeSelector(
     modifier: Modifier = Modifier
 ) {
     SingleChoiceSegmentedButtonRow(modifier = modifier) {
-        selectableTypes.forEachIndexed { index, type ->
+        TransactionType.entries.forEachIndexed { index, type ->
             SegmentedButton(
                 selected = type == selected,
                 onClick = { onTypeChange(type) },
                 shape = SegmentedButtonDefaults.itemShape(
                     index = index,
-                    count = selectableTypes.size
+                    count = TransactionType.entries.size
                 )
             ) {
                 Text(stringResource(type.labelRes))
@@ -153,6 +168,7 @@ private fun TransactionTypeSelector(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AccountDropdown(
+    label: String,
     accounts: List<Account>,
     selectedAccountId: Long?,
     @StringRes error: Int?,
@@ -171,7 +187,7 @@ private fun AccountDropdown(
             value = selectedName,
             onValueChange = {},
             readOnly = true,
-            label = { Text(stringResource(R.string.add_transaction_account)) },
+            label = { Text(label) },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
             isError = error != null,
             supportingText = error?.let { { Text(stringResource(it)) } },
@@ -220,6 +236,7 @@ private fun AddTransactionContentPreview() {
                 onDescriptionChange = {},
                 onCategoryChange = {},
                 onAccountChange = {},
+                onToAccountChange = {},
                 onSave = {}
             )
         }
@@ -246,6 +263,7 @@ private fun AddTransactionContentErrorsPreview() {
                 onDescriptionChange = {},
                 onCategoryChange = {},
                 onAccountChange = {},
+                onToAccountChange = {},
                 onSave = {}
             )
         }
@@ -272,6 +290,35 @@ private fun AddTransactionContentIncomePreview() {
                 onDescriptionChange = {},
                 onCategoryChange = {},
                 onAccountChange = {},
+                onToAccountChange = {},
+                onSave = {}
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun AddTransactionContentTransferPreview() {
+    LedgerlyTheme {
+        Surface {
+            AddTransactionContent(
+                uiState = AddTransactionUiState(
+                    type = TransactionType.TRANSFER,
+                    amount = "2000",
+                    description = "ATM withdrawal",
+                    accounts = previewAccounts,
+                    selectedAccountId = 2,
+                    selectedToAccountId = 1
+                ),
+                onBack = {},
+                onTypeChange = {},
+                onAmountChange = {},
+                onDescriptionChange = {},
+                onCategoryChange = {},
+                onAccountChange = {},
+                onToAccountChange = {},
                 onSave = {}
             )
         }

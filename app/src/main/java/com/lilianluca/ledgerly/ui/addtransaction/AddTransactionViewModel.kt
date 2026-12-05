@@ -38,8 +38,13 @@ class AddTransactionViewModel(
             val accounts = accountRepository.observeAll().first()
             val lastAccountId = preferencesRepository.lastAccountId.first()
             val selectedAccount = accounts.find { it.id == lastAccountId } ?: accounts.firstOrNull()
+            val toAccount = accounts.firstOrNull { it.id != selectedAccount?.id }
             _uiState.update {
-                it.copy(accounts = accounts, selectedAccountId = selectedAccount?.id)
+                it.copy(
+                    accounts = accounts,
+                    selectedAccountId = selectedAccount?.id,
+                    selectedToAccountId = toAccount?.id
+                )
             }
         }
     }
@@ -60,8 +65,32 @@ class AddTransactionViewModel(
         _uiState.update { it.copy(category = value) }
     }
 
+    // Picking the account that is already on the other side swaps them, so a transfer
+    // can never end up with the same account on both sides.
     fun onAccountChange(id: Long) {
-        _uiState.update { it.copy(selectedAccountId = id, accountError = null) }
+        _uiState.update { state ->
+            val oldFrom = state.selectedAccountId
+            val oldTo = state.selectedToAccountId
+            state.copy(
+                selectedAccountId = id,
+                selectedToAccountId = if (id == oldTo) oldFrom else oldTo,
+                accountError = null,
+                toAccountError = null
+            )
+        }
+    }
+
+    fun onToAccountChange(id: Long) {
+        _uiState.update { state ->
+            val oldFrom = state.selectedAccountId
+            val oldTo = state.selectedToAccountId
+            state.copy(
+                selectedAccountId = if (id == oldFrom) oldTo else oldFrom,
+                selectedToAccountId = id,
+                accountError = null,
+                toAccountError = null
+            )
+        }
     }
 
     fun save() {
@@ -80,16 +109,25 @@ class AddTransactionViewModel(
             if (state.description.isBlank()) R.string.error_description_empty else null
         val accountId = state.selectedAccountId
         val accountError = if (accountId == null) R.string.error_account_required else null
+        val isTransfer = state.type == TransactionType.TRANSFER
+        val toAccountId = state.selectedToAccountId
+        val toAccountError = when {
+            !isTransfer -> null
+            toAccountId == null -> R.string.error_account_required
+            toAccountId == accountId -> R.string.error_transfer_same_account
+            else -> null
+        }
 
         _uiState.update {
             it.copy(
                 amountError = amountError,
                 descriptionError = descriptionError,
-                accountError = accountError
+                accountError = accountError,
+                toAccountError = toAccountError
             )
         }
         if (amount == null || accountId == null) return
-        if (amountError != null || descriptionError != null) return
+        if (amountError != null || descriptionError != null || toAccountError != null) return
 
         val isExpense = state.type == TransactionType.EXPENSE
 
@@ -100,7 +138,8 @@ class AddTransactionViewModel(
                 amount = amount,
                 description = state.description.trim(),
                 category = if (isExpense) state.category else null,
-                accountId = accountId
+                accountId = accountId,
+                toAccountId = if (isTransfer) toAccountId else null
             )
             if (isExpense) {
                 preferencesRepository.setLastCategory(category = state.category)

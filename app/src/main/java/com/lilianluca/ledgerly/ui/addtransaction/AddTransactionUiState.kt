@@ -12,9 +12,11 @@ data class AddTransactionUiState(
     val category: Category = Category.FOOD,
     val accounts: List<Account> = emptyList(),
     val selectedAccountId: Long? = null,
+    val selectedToAccountId: Long? = null,
     @param:StringRes val amountError: Int? = null,
     @param:StringRes val descriptionError: Int? = null,
     @param:StringRes val accountError: Int? = null,
+    @param:StringRes val toAccountError: Int? = null,
 
     val isSaving: Boolean = false,
     val isSaved: Boolean = false

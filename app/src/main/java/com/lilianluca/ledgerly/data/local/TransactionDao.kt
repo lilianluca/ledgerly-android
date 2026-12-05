@@ -10,7 +10,6 @@ interface TransactionDao {
     @Query(
         """
         SELECT * FROM transactions
-        WHERE type IN ('EXPENSE', 'INCOME')
         ORDER BY date DESC, id DESC
         """
     )

@@ -15,6 +15,8 @@
     <string name="add_transaction_amount">Částka</string>
     <string name="add_transaction_description">Popis</string>
     <string name="add_transaction_account">Účet</string>
+    <string name="add_transaction_from_account">Z účtu</string>
+    <string name="add_transaction_to_account">Na účet</string>
     <string name="add_transaction_category">Kategorie</string>
 
     <!-- Accounts -->
@@ -36,6 +38,7 @@
     <string name="error_name_too_long">Maximálně %1$d znaků</string>
     <string name="error_name_empty">Zadejte název</string>
     <string name="error_account_required">Vyberte účet</string>
+    <string name="error_transfer_same_account">Vyberte jiný účet</string>
 
     <!-- Categories -->
     <string name="category_food">Jídlo</string>
