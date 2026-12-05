@@ -33,7 +33,6 @@ import com.lilianluca.ledgerly.ui.labelRes
 import com.lilianluca.ledgerly.ui.theme.LedgerlyTheme
 import com.lilianluca.ledgerly.ui.theme.income
 import com.lilianluca.ledgerly.util.toCzk
-import com.lilianluca.ledgerly.util.toDisplayString
 import java.time.LocalDate
 
 @Composable
@@ -61,11 +60,8 @@ fun TransactionItem(
     } else {
         accountName
     }
-    val meta = listOfNotNull(
-        stringResource(label),
-        accounts,
-        transaction.date.toDisplayString()
-    ).joinToString(separator = " · ")
+    // The date is not here: the list shows it once above each day.
+    val meta = listOfNotNull(stringResource(label), accounts).joinToString(separator = " · ")
 
     Column(
         modifier = modifier

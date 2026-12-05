@@ -11,6 +11,8 @@
     <string name="nav_overview">Overview</string>
     <string name="transactions_empty">No transactions yet</string>
     <string name="transactions_total_spent">Total spent</string>
+    <string name="transactions_today">Today</string>
+    <string name="transactions_yesterday">Yesterday</string>
 
     <!-- Add transaction -->
     <string name="add_transaction_title">New transaction</string>

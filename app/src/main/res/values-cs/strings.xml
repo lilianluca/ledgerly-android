@@ -9,6 +9,8 @@
     <string name="nav_overview">Přehled</string>
     <string name="transactions_empty">Zatím žádné transakce</string>
     <string name="transactions_total_spent">Celkem utraceno</string>
+    <string name="transactions_today">Dnes</string>
+    <string name="transactions_yesterday">Včera</string>
 
     <!-- Add transaction -->
     <string name="add_transaction_title">Nová transakce</string>

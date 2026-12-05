@@ -24,6 +24,7 @@ import com.lilianluca.ledgerly.model.Category
 import com.lilianluca.ledgerly.model.Transaction
 import com.lilianluca.ledgerly.model.TransactionType
 import com.lilianluca.ledgerly.ui.theme.LedgerlyTheme
+import com.lilianluca.ledgerly.util.toLongDisplayString
 import java.time.LocalDate
 
 @Composable
@@ -33,6 +34,8 @@ fun TransactionsContent(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues()
 ) {
+    val today = LocalDate.now()
+
     LazyColumn(
         modifier = modifier,
         contentPadding = PaddingValues(
@@ -62,22 +65,43 @@ fun TransactionsContent(
                 )
             }
         } else {
-            itemsIndexed(
-                uiState.transactions,
-                key = { _, transaction -> transaction.id }
-            ) { index, transaction ->
-                TransactionItem(
-                    transaction = transaction,
-                    accountName = uiState.accountNames[transaction.accountId],
-                    toAccountName = transaction.toAccountId?.let { uiState.accountNames[it] },
-                    onDelete = { onDelete(transaction.id) },
-                    modifier = Modifier
-                        .clip(cardItemShape(index, uiState.transactions.lastIndex))
-                        .background(MaterialTheme.colorScheme.surfaceContainerLow)
-                )
+            // Each day is a header followed by its own card of transactions.
+            uiState.transactionsByDay.forEach { (date, transactions) ->
+                item(key = "day-$date") {
+                    DayHeader(date = date, today = today)
+                }
+                itemsIndexed(
+                    transactions,
+                    key = { _, transaction -> transaction.id }
+                ) { index, transaction ->
+                    TransactionItem(
+                        transaction = transaction,
+                        accountName = uiState.accountNames[transaction.accountId],
+                        toAccountName = transaction.toAccountId?.let { uiState.accountNames[it] },
+                        onDelete = { onDelete(transaction.id) },
+                        modifier = Modifier
+                            .clip(cardItemShape(index, transactions.lastIndex))
+                            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                    )
+                }
             }
         }
     }
+}
+
+@Composable
+private fun DayHeader(date: LocalDate, today: LocalDate, modifier: Modifier = Modifier) {
+    val text = when (date) {
+        today -> stringResource(R.string.transactions_today)
+        today.minusDays(1) -> stringResource(R.string.transactions_yesterday)
+        else -> date.toLongDisplayString()
+    }
+    Text(
+        text = text,
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier.padding(start = 4.dp, top = 16.dp, bottom = 8.dp)
+    )
 }
 
 // The rows together look like one card: only the first and the last row have rounded corners.
@@ -122,7 +146,7 @@ private fun TransactionsContentPreview() {
                             amount = 185813,
                             description = "Food",
                             category = Category.FOOD,
-                            date = LocalDate.of(2026, 12, 2),
+                            date = LocalDate.now(),
                             type = TransactionType.EXPENSE,
                             accountId = 1
                         ),
@@ -131,7 +155,7 @@ private fun TransactionsContentPreview() {
                             amount = 587151,
                             description = "Present",
                             category = Category.ENTERTAINMENT,
-                            date = LocalDate.of(2026, 12, 3),
+                            date = LocalDate.now(),
                             type = TransactionType.EXPENSE,
                             accountId = 1
                         ),
@@ -140,7 +164,7 @@ private fun TransactionsContentPreview() {
                             amount = 4500000,
                             description = "Salary",
                             category = null,
-                            date = LocalDate.of(2026, 12, 1),
+                            date = LocalDate.now().minusDays(1),
                             type = TransactionType.INCOME,
                             accountId = 2
                         )
