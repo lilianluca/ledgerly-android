@@ -9,14 +9,17 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.lilianluca.ledgerly.LedgerlyApplication
 import com.lilianluca.ledgerly.data.TransactionRepository
+import com.lilianluca.ledgerly.data.UserPreferencesRepository
 import java.time.YearMonth
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 class StatisticsViewModel(
     repository: TransactionRepository,
+    private val preferencesRepository: UserPreferencesRepository,
     private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
     // The selected month lives in the SavedStateHandle, so it survives Android killing the app
@@ -28,9 +31,14 @@ class StatisticsViewModel(
 
     val uiState: StateFlow<StatisticsUiState> = combine(
         repository.observeAll(),
-        selectedMonth
-    ) { transactions, month ->
-        StatisticsUiState(transactions = transactions, selectedMonth = YearMonth.parse(month))
+        selectedMonth,
+        preferencesRepository.changesInCrowns
+    ) { transactions, month, inCrowns ->
+        StatisticsUiState(
+            transactions = transactions,
+            selectedMonth = YearMonth.parse(month),
+            changesInCrowns = inCrowns
+        )
     }
         .stateIn(
             scope = viewModelScope,
@@ -41,6 +49,11 @@ class StatisticsViewModel(
     fun onPreviousMonth() = shiftMonth(-1)
 
     fun onNextMonth() = shiftMonth(1)
+
+    // Saved in DataStore, so the next start of the app shows the same unit.
+    fun onChangesInCrownsChange(value: Boolean) {
+        viewModelScope.launch { preferencesRepository.setChangesInCrowns(value) }
+    }
 
     private fun shiftMonth(months: Long) {
         val shifted = YearMonth.parse(selectedMonth.value)
@@ -57,6 +70,7 @@ class StatisticsViewModel(
                 val app = this[APPLICATION_KEY] as LedgerlyApplication
                 StatisticsViewModel(
                     repository = app.transactionRepository,
+                    preferencesRepository = app.userPreferencesRepository,
                     savedStateHandle = createSavedStateHandle()
                 )
             }

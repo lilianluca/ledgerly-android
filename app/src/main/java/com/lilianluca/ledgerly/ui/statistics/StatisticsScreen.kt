@@ -3,12 +3,16 @@ package com.lilianluca.ledgerly.ui.statistics
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -19,6 +23,8 @@ import com.lilianluca.ledgerly.R
 import com.lilianluca.ledgerly.model.Category
 import com.lilianluca.ledgerly.model.Transaction
 import com.lilianluca.ledgerly.model.TransactionType
+import com.lilianluca.ledgerly.ui.SegmentedOption
+import com.lilianluca.ledgerly.ui.SegmentedToggle
 import com.lilianluca.ledgerly.ui.theme.LedgerlyTheme
 import java.time.YearMonth
 
@@ -34,17 +40,19 @@ fun StatisticsScreen(
         uiState = uiState,
         onPreviousMonth = viewModel::onPreviousMonth,
         onNextMonth = viewModel::onNextMonth,
+        onChangesInCrownsChange = viewModel::onChangesInCrownsChange,
         modifier = modifier,
         contentPadding = contentPadding
     )
 }
 
-// Categories, the six-month chart and the largest expenses come in the next steps.
+// The six-month chart and the largest expenses come in the next step.
 @Composable
 fun StatisticsContent(
     uiState: StatisticsUiState,
     onPreviousMonth: () -> Unit,
     onNextMonth: () -> Unit,
+    onChangesInCrownsChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues()
 ) {
@@ -59,11 +67,18 @@ fun StatisticsContent(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            Text(
-                text = stringResource(R.string.nav_statistics),
-                style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.primary
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = stringResource(R.string.nav_statistics),
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.weight(1f)
+                )
+                ChangeUnitToggle(
+                    inCrowns = uiState.changesInCrowns,
+                    onChange = onChangesInCrownsChange
+                )
+            }
         }
         item {
             MonthSwitcher(
@@ -79,7 +94,24 @@ fun StatisticsContent(
                 expenses = uiState.expenses,
                 income = uiState.income,
                 remaining = uiState.remaining,
+                expenseChange = uiState.expenseChange,
                 expenseChangePercent = uiState.expenseChangePercent,
+                changesInCrowns = uiState.changesInCrowns,
+                previousMonth = uiState.previousMonth
+            )
+        }
+        item {
+            Text(
+                text = stringResource(R.string.statistics_by_category),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(top = 8.dp)
+            )
+        }
+        item {
+            CategoryBreakdownCard(
+                categories = uiState.categories,
+                largestAmount = uiState.largestCategoryAmount,
+                changesInCrowns = uiState.changesInCrowns,
                 previousMonth = uiState.previousMonth
             )
         }
@@ -121,8 +153,27 @@ private fun StatisticsContentPreview() {
                     currentMonth = december
                 ),
                 onPreviousMonth = {},
-                onNextMonth = {}
+                onNextMonth = {},
+                onChangesInCrownsChange = {}
             )
         }
     }
+}
+
+// % | Kč: how all changes against the previous month on this screen are shown.
+@Composable
+private fun ChangeUnitToggle(inCrowns: Boolean, onChange: (Boolean) -> Unit) {
+    SegmentedToggle(
+        options = listOf(
+            SegmentedOption("%", stringResource(R.string.statistics_changes_in_percent)),
+            SegmentedOption(
+                stringResource(R.string.currency_czk),
+                stringResource(R.string.statistics_changes_in_crowns)
+            )
+        ),
+        selectedIndex = if (inCrowns) 1 else 0,
+        onSelect = { index -> onChange(index == 1) },
+        modifier = Modifier.height(40.dp),
+        textStyle = MaterialTheme.typography.titleSmall
+    )
 }

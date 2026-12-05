@@ -1,9 +1,7 @@
 package com.lilianluca.ledgerly.ui.accountform
 
 import android.content.res.Configuration
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -12,10 +10,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -23,12 +19,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
@@ -44,6 +36,8 @@ import com.lilianluca.ledgerly.ui.FormDeleteButton
 import com.lilianluca.ledgerly.ui.FormHeader
 import com.lilianluca.ledgerly.ui.FormTextField
 import com.lilianluca.ledgerly.ui.SectionLabel
+import com.lilianluca.ledgerly.ui.SegmentedOption
+import com.lilianluca.ledgerly.ui.SegmentedToggle
 import com.lilianluca.ledgerly.ui.SelectableTile
 import com.lilianluca.ledgerly.ui.colors
 import com.lilianluca.ledgerly.ui.iconTile
@@ -223,41 +217,16 @@ private fun AccountTypePicker(
 // that is already selected does nothing.
 @Composable
 private fun SignToggle(isNegative: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier) {
-    val colorScheme = MaterialTheme.colorScheme
-    Row(
+    SegmentedToggle(
+        options = listOf(
+            SegmentedOption("+", stringResource(R.string.account_form_sign_positive)),
+            SegmentedOption("−", stringResource(R.string.account_form_sign_negative))
+        ),
+        selectedIndex = if (isNegative) 1 else 0,
+        // There are only two options, so selecting the other one always flips the sign.
+        onSelect = { onToggle() },
         modifier = modifier
-            .background(colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp))
-            .padding(4.dp)
-            .selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(4.dp)
-    ) {
-        listOf(
-            Triple(false, "+", R.string.account_form_sign_positive),
-            Triple(true, "−", R.string.account_form_sign_negative)
-        ).forEach { (negative, symbol, description) ->
-            val isSelected = negative == isNegative
-            val descriptionText = stringResource(description)
-            Surface(
-                selected = isSelected,
-                onClick = { if (!isSelected) onToggle() },
-                shape = RoundedCornerShape(12.dp),
-                color = if (isSelected) colorScheme.surfaceContainerLow else Color.Transparent,
-                contentColor = if (isSelected) {
-                    colorScheme.onSurface
-                } else {
-                    colorScheme.onSurfaceVariant
-                },
-                modifier = Modifier
-                    .width(44.dp)
-                    .fillMaxHeight()
-                    .semantics { contentDescription = descriptionText }
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Text(text = symbol, style = MaterialTheme.typography.titleLarge)
-                }
-            }
-        }
-    }
+    )
 }
 
 @Preview(showBackground = true)

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -25,14 +26,13 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.lilianluca.ledgerly.R
 import com.lilianluca.ledgerly.ui.LabeledAmount
 import com.lilianluca.ledgerly.ui.theme.LedgerlyTheme
 import com.lilianluca.ledgerly.ui.theme.income
 import com.lilianluca.ledgerly.util.toCzk
-import com.lilianluca.ledgerly.util.toMonthName
 import java.time.YearMonth
-import kotlin.math.absoluteValue
 
 // The month in numbers: expenses with their change against the previous month, then income
 // and what is left of it.
@@ -41,7 +41,9 @@ fun StatisticsSummaryCard(
     expenses: Long,
     income: Long,
     remaining: Long,
+    expenseChange: Long,
     expenseChangePercent: Int?,
+    changesInCrowns: Boolean,
     previousMonth: YearMonth,
     modifier: Modifier = Modifier
 ) {
@@ -53,24 +55,42 @@ fun StatisticsSummaryCard(
         )
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
-            Text(
-                text = stringResource(R.string.statistics_expenses),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            // FlowRow puts the chip under a long amount instead of squeezing it.
+            // The chip sits on the label's line, where there is room; FlowRow moves it under
+            // the label when even that is too narrow (large system font, long month name).
             FlowRow(
-                modifier = Modifier.padding(top = 2.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalArrangement = Arrangement.spacedBy(4.dp),
                 itemVerticalAlignment = Alignment.CenterVertically
             ) {
-                Text(text = expenses.toCzk(), style = MaterialTheme.typography.headlineMedium)
+                Text(
+                    text = stringResource(R.string.statistics_expenses),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
                 // Without expenses in the previous month there is nothing to compare with.
                 if (expenseChangePercent != null) {
-                    ChangeChip(percent = expenseChangePercent, previousMonth = previousMonth)
+                    ChangeChip(
+                        changeLabel(
+                            change = expenseChange,
+                            percent = expenseChangePercent,
+                            inCrowns = changesInCrowns,
+                            previousMonth = previousMonth
+                        )
+                    )
                 }
             }
+            // A large amount shrinks to stay on one line, like the amounts below.
+            Text(
+                text = expenses.toCzk(),
+                style = MaterialTheme.typography.headlineMedium,
+                maxLines = 1,
+                autoSize = TextAutoSize.StepBased(
+                    minFontSize = 18.sp,
+                    maxFontSize = MaterialTheme.typography.headlineMedium.fontSize
+                ),
+                modifier = Modifier.padding(top = 4.dp)
+            )
             HorizontalDivider(
                 modifier = Modifier.padding(vertical = 14.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerHigh
@@ -93,36 +113,18 @@ fun StatisticsSummaryCard(
     }
 }
 
-// "▲ 12 % vs. November". More spending is red (bad news), less is green, no change is muted.
 @Composable
-private fun ChangeChip(percent: Int, previousMonth: YearMonth) {
-    val monthName = previousMonth.toMonthName()
-    val value = stringResource(R.string.statistics_percent, percent.absoluteValue)
-    val arrow = when {
-        percent > 0 -> "▲ "
-        percent < 0 -> "▼ "
-        else -> ""
-    }
-    val color = when {
-        percent > 0 -> MaterialTheme.colorScheme.error
-        percent < 0 -> MaterialTheme.colorScheme.income
-        else -> MaterialTheme.colorScheme.onSurfaceVariant
-    }
-    // TalkBack would read the arrow as "black up-pointing triangle", so it gets a sentence.
-    val description = when {
-        percent > 0 -> stringResource(R.string.statistics_change_up_description, value, monthName)
-        percent < 0 -> stringResource(R.string.statistics_change_down_description, value, monthName)
-        else -> stringResource(R.string.statistics_change_none_description, monthName)
-    }
+private fun ChangeChip(label: ChangeLabel) {
     Text(
-        text = stringResource(R.string.statistics_change_vs, arrow + value, monthName),
+        text = label.text,
         style = MaterialTheme.typography.labelMedium,
         fontWeight = FontWeight.Bold,
-        color = color,
+        color = label.color,
+        maxLines = 1,
         modifier = Modifier
-            .background(color.copy(alpha = 0.12f), CircleShape)
+            .background(label.color.copy(alpha = 0.12f), CircleShape)
             .padding(horizontal = 8.dp, vertical = 3.dp)
-            .clearAndSetSemantics { contentDescription = description }
+            .clearAndSetSemantics { contentDescription = label.description }
     )
 }
 
@@ -140,14 +142,18 @@ private fun StatisticsSummaryCardPreview() {
                     expenses = 1537190,
                     income = 4500000,
                     remaining = 2962810,
+                    expenseChange = 167190,
                     expenseChangePercent = 12,
+                    changesInCrowns = false,
                     previousMonth = YearMonth.of(2026, 11)
                 )
                 StatisticsSummaryCard(
                     expenses = 1200000,
                     income = 1000000,
                     remaining = -200000,
+                    expenseChange = -104348,
                     expenseChangePercent = -8,
+                    changesInCrowns = true,
                     previousMonth = YearMonth.of(2026, 11)
                 )
             }

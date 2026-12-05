@@ -95,4 +95,11 @@
     <string name="statistics_change_up_description">Nárůst o %1$s, srovnání s měsícem %2$s</string>
     <string name="statistics_change_down_description">Pokles o %1$s, srovnání s měsícem %2$s</string>
     <string name="statistics_change_none_description">Beze změny, srovnání s měsícem %1$s</string>
+    <string name="statistics_by_category">Výdaje podle kategorií</string>
+    <string name="statistics_share">%1$d %% výdajů</string>
+    <string name="statistics_no_expenses">Tento měsíc žádné výdaje</string>
+    <string name="statistics_no_change">Beze změny</string>
+    <string name="statistics_changes_in_percent">Změny v procentech</string>
+    <string name="statistics_changes_in_crowns">Změny v korunách</string>
+    <string name="statistics_share_below_one" formatted="false">Méně než 1 % výdajů</string>
 </resources>

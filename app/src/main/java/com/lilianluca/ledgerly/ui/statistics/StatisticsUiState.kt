@@ -1,5 +1,6 @@
 package com.lilianluca.ledgerly.ui.statistics
 
+import com.lilianluca.ledgerly.model.Category
 import com.lilianluca.ledgerly.model.Transaction
 import com.lilianluca.ledgerly.model.TransactionType
 import java.time.YearMonth
@@ -9,7 +10,9 @@ data class StatisticsUiState(
     val transactions: List<Transaction> = emptyList(),
     val selectedMonth: YearMonth = YearMonth.now(),
     // A parameter, not YearMonth.now() inside the properties, so tests can choose "today".
-    val currentMonth: YearMonth = YearMonth.now()
+    val currentMonth: YearMonth = YearMonth.now(),
+    // The % | Kč toggle: how changes against the previous month are shown.
+    val changesInCrowns: Boolean = false
 ) {
     val previousMonth: YearMonth = selectedMonth.minusMonths(1)
 
@@ -26,11 +29,24 @@ data class StatisticsUiState(
     val expenseChange: Long = expenses - previousExpenses
 
     // Null when the previous month has no expenses: a change from zero has no percentage.
-    val expenseChangePercent: Int? = if (previousExpenses > 0) {
-        (expenseChange * 100.0 / previousExpenses).roundToInt()
-    } else {
-        null
+    val expenseChangePercent: Int? = percentChange(expenses, previousExpenses)
+
+    // Expense categories of the month, the largest first; categories with no spending are left out.
+    val categories: List<CategoryStats> = run {
+        val current = categoryTotals(selectedMonth)
+        val previous = categoryTotals(previousMonth)
+        current.map { (category, amount) ->
+            CategoryStats(
+                category = category,
+                amount = amount,
+                sharePercent = (amount * 100.0 / expenses).roundToInt(),
+                previousAmount = previous[category] ?: 0
+            )
+        }.sortedByDescending { it.amount }
     }
+
+    // The bars are relative to the largest category, so it fills its row.
+    val largestCategoryAmount: Long = categories.maxOfOrNull { it.amount } ?: 0
 
     // There is nothing to see before the first transaction, nor after this month.
     private val firstMonth: YearMonth =
@@ -39,7 +55,28 @@ data class StatisticsUiState(
     val canGoToPrevious: Boolean = selectedMonth > firstMonth
     val canGoToNext: Boolean = selectedMonth < currentMonth
 
+    private fun categoryTotals(month: YearMonth): Map<Category, Long> = transactions
+        .filter { it.type == TransactionType.EXPENSE && YearMonth.from(it.date) == month }
+        .groupBy { it.category ?: Category.OTHER }
+        .mapValues { (_, items) -> items.sumOf { it.amount } }
+
     private fun total(month: YearMonth, type: TransactionType): Long = transactions
         .filter { it.type == type && YearMonth.from(it.date) == month }
         .sumOf { it.amount }
 }
+
+data class CategoryStats(
+    val category: Category,
+    val amount: Long,
+    // Part of the month's expenses, rounded; the parts may not add up to exactly 100.
+    val sharePercent: Int,
+    val previousAmount: Long
+) {
+    val change: Long = amount - previousAmount
+
+    // Null for a category with no spending in the previous month.
+    val changePercent: Int? = percentChange(amount, previousAmount)
+}
+
+private fun percentChange(current: Long, previous: Long): Int? =
+    if (previous > 0) ((current - previous) * 100.0 / previous).roundToInt() else null

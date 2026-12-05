@@ -3,6 +3,7 @@ package com.lilianluca.ledgerly.data
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -35,8 +36,20 @@ class DataStoreUserPreferencesRepository(private val context: Context) : UserPre
         }
     }
 
+    // Percent until the user picks crowns.
+    override val changesInCrowns: Flow<Boolean> = context.dataStore.data.map { preferences ->
+        preferences[CHANGES_IN_CROWNS] ?: false
+    }
+
+    override suspend fun setChangesInCrowns(value: Boolean) {
+        context.dataStore.edit { preferences ->
+            preferences[CHANGES_IN_CROWNS] = value
+        }
+    }
+
     private companion object {
         val LAST_CATEGORY = stringPreferencesKey("last_category")
         val LAST_ACCOUNT_ID = longPreferencesKey("last_account_id")
+        val CHANGES_IN_CROWNS = booleanPreferencesKey("changes_in_crowns")
     }
 }

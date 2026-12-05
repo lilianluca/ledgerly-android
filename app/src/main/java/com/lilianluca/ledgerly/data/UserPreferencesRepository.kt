@@ -11,4 +11,9 @@ interface UserPreferencesRepository {
     val lastAccountId: Flow<Long?>
 
     suspend fun setLastAccountId(id: Long)
+
+    // Statistics: show changes against the previous month in crowns (true) or percent (false).
+    val changesInCrowns: Flow<Boolean>
+
+    suspend fun setChangesInCrowns(value: Boolean)
 }

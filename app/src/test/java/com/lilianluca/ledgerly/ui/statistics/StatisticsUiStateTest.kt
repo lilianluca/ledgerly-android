@@ -27,8 +27,8 @@ class StatisticsUiStateTest {
         toAccountId = if (type == TransactionType.TRANSFER) 2 else null
     )
 
-    private fun expense(amount: Long, date: LocalDate) =
-        transaction(TransactionType.EXPENSE, amount, date)
+    private fun expense(amount: Long, date: LocalDate, category: Category = Category.FOOD) =
+        transaction(TransactionType.EXPENSE, amount, date).copy(category = category)
 
     private fun income(amount: Long, date: LocalDate) =
         transaction(TransactionType.INCOME, amount, date)
@@ -115,5 +115,47 @@ class StatisticsUiStateTest {
         assertFalse(state.canGoToNext)
         assertEquals(0, state.expenses)
         assertNull(state.expenseChangePercent)
+    }
+
+    @Test
+    fun categories_largestFirstWithShares() {
+        val state = state(
+            expense(2_000, december.atDay(1), Category.FOOD),
+            expense(6_000, december.atDay(2), Category.HOUSING),
+            expense(2_000, december.atDay(3), Category.FOOD),
+            income(50_000, december.atDay(1)),
+            transfer(9_000, december.atDay(1)),
+            expense(7_000, november.atDay(1), Category.TRANSPORT)
+        )
+
+        assertEquals(listOf(Category.HOUSING, Category.FOOD), state.categories.map { it.category })
+        assertEquals(listOf(6_000L, 4_000L), state.categories.map { it.amount })
+        assertEquals(listOf(60, 40), state.categories.map { it.sharePercent })
+        assertEquals(6_000, state.largestCategoryAmount)
+    }
+
+    @Test
+    fun categories_changeAgainstPreviousMonth() {
+        val state = state(
+            expense(10_800, december.atDay(1), Category.FOOD),
+            expense(10_000, november.atDay(1), Category.FOOD),
+            expense(500, december.atDay(1), Category.ENTERTAINMENT)
+        )
+        val food = state.categories.first { it.category == Category.FOOD }
+        val entertainment = state.categories.first { it.category == Category.ENTERTAINMENT }
+
+        assertEquals(800, food.change)
+        assertEquals(8, food.changePercent)
+        // Nothing in November: no percentage to show.
+        assertEquals(0, entertainment.previousAmount)
+        assertNull(entertainment.changePercent)
+    }
+
+    @Test
+    fun categories_emptyWithoutExpenses() {
+        val state = state(income(50_000, december.atDay(1)))
+
+        assertTrue(state.categories.isEmpty())
+        assertEquals(0, state.largestCategoryAmount)
     }
 }

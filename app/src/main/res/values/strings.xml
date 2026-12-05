@@ -95,4 +95,11 @@
     <string name="statistics_change_up_description">Up %1$s compared with %2$s</string>
     <string name="statistics_change_down_description">Down %1$s compared with %2$s</string>
     <string name="statistics_change_none_description">No change compared with %1$s</string>
+    <string name="statistics_by_category">Expenses by category</string>
+    <string name="statistics_share">%1$d%% of expenses</string>
+    <string name="statistics_no_expenses">No expenses this month</string>
+    <string name="statistics_no_change">No change</string>
+    <string name="statistics_changes_in_percent">Changes in percent</string>
+    <string name="statistics_changes_in_crowns">Changes in crowns</string>
+    <string name="statistics_share_below_one" formatted="false">Less than 1% of expenses</string>
 </resources>
