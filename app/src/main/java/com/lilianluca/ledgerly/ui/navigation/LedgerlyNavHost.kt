@@ -37,7 +37,9 @@ fun LedgerlyNavHost(
     navController: NavHostController,
     listBottomPadding: Dp,
     snackbarHostState: SnackbarHostState,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    // Called when the overview has its data, so the start screen can go away.
+    onOverviewReady: () -> Unit = {}
 ) {
     NavHost(
         navController = navController,
@@ -62,6 +64,7 @@ fun LedgerlyNavHost(
                     deleteRequest = deleteRequest,
                     onDeleteRequestHandled = { entry.savedStateHandle[DELETE_REQUEST_KEY] = null },
                     snackbarHostState = snackbarHostState,
+                    onLoaded = onOverviewReady,
                     contentPadding = PaddingValues(bottom = listBottomPadding)
                 )
             }

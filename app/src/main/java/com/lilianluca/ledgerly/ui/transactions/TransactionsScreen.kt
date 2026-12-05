@@ -21,11 +21,17 @@ fun TransactionsScreen(
     onDeleteRequestHandled: () -> Unit,
     snackbarHostState: SnackbarHostState,
     modifier: Modifier = Modifier,
+    onLoaded: () -> Unit = {},
     contentPadding: PaddingValues = PaddingValues(),
     viewModel: TransactionsViewModel = viewModel(factory = TransactionsViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val recentlyDeleted by viewModel.recentlyDeleted.collectAsStateWithLifecycle()
+
+    // Runs again whenever isLoading changes; only the change to false reports.
+    LaunchedEffect(uiState.isLoading) {
+        if (!uiState.isLoading) onLoaded()
+    }
 
     LaunchedEffect(deleteRequest) {
         if (deleteRequest != null) {

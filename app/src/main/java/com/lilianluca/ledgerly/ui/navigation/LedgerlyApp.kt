@@ -35,7 +35,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 
 @Composable
-fun LedgerlyApp() {
+fun LedgerlyApp(onOverviewReady: () -> Unit = {}) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     // null on forms, so the bar is shown only on the top-level screens
@@ -78,6 +78,7 @@ fun LedgerlyApp() {
                 // themselves, so the card is not cut off by a straight edge above the bar.
                 listBottomPadding = innerPadding.calculateBottomPadding(),
                 snackbarHostState = snackbarHostState,
+                onOverviewReady = onOverviewReady,
                 modifier = Modifier
                     .padding(
                         start = innerPadding.calculateStartPadding(layoutDirection),

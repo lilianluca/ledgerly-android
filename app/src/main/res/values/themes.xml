@@ -2,4 +2,13 @@
 <resources>
 
     <style name="Theme.Ledgerly" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <!-- Shown while the app starts: the launcher icon on the app's background color.
+         installSplashScreen() in MainActivity switches to Theme.Ledgerly afterwards. -->
+    <style name="Theme.Ledgerly.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/app_background</item>
+        <!-- The whole adaptive launcher icon (indigo background + cards), as on the home screen. -->
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="postSplashScreenTheme">@style/Theme.Ledgerly</item>
+    </style>
 </resources>

@@ -7,4 +7,7 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <!-- Same as BackgroundLight / BackgroundDark in Color.kt (values-night overrides it), so the
+         start screen has the color of the app behind it and dark mode does not flash white. -->
+    <color name="app_background">#FFF4F3FA</color>
 </resources>
