@@ -1,34 +1,53 @@
 package com.lilianluca.ledgerly.ui.addaccount
 
 import android.content.res.Configuration
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.lilianluca.ledgerly.R
+import com.lilianluca.ledgerly.model.Account
 import com.lilianluca.ledgerly.model.AccountType
 import com.lilianluca.ledgerly.model.MAX_ACCOUNT_NAME_LENGTH
+import com.lilianluca.ledgerly.ui.AccountCard
+import com.lilianluca.ledgerly.ui.AccountColors
+import com.lilianluca.ledgerly.ui.FieldError
+import com.lilianluca.ledgerly.ui.FormHeader
+import com.lilianluca.ledgerly.ui.FormTextField
+import com.lilianluca.ledgerly.ui.SectionLabel
+import com.lilianluca.ledgerly.ui.SelectableTile
+import com.lilianluca.ledgerly.ui.iconTile
 import com.lilianluca.ledgerly.ui.labelRes
 import com.lilianluca.ledgerly.ui.theme.LedgerlyTheme
+import com.lilianluca.ledgerly.util.toCentsOrNull
 
 @Composable
 fun AddAccountContent(
@@ -41,6 +60,9 @@ fun AddAccountContent(
     onSave: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    // The sign lives in the text ("-1500"), as before; the UI only shows it as the +/- toggle.
+    val isNegative = uiState.initialBalance.startsWith("-")
+
     Column(
         modifier = modifier
             .imePadding()
@@ -48,64 +70,170 @@ fun AddAccountContent(
             .padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Text(
-            text = stringResource(R.string.add_account_title),
-            style = MaterialTheme.typography.headlineMedium,
-            color = MaterialTheme.colorScheme.primary
-        )
-        Button(onClick = onBack) {
-            Text(
-                text = stringResource(R.string.action_back)
-            )
-        }
-        OutlinedTextField(
+        FormHeader(title = stringResource(R.string.add_account_title), onBack = onBack)
+        AccountPreview(uiState = uiState, modifier = Modifier.padding(top = 8.dp))
+
+        SectionLabel(text = stringResource(R.string.add_account_name))
+        FormTextField(
             value = uiState.name,
             onValueChange = onNameChange,
-            label = { Text(stringResource(R.string.add_account_name)) },
-            singleLine = true,
+            label = stringResource(R.string.add_account_name),
             isError = uiState.nameError != null,
-            supportingText = uiState.nameError?.let { error ->
-                { Text(stringResource(error, MAX_ACCOUNT_NAME_LENGTH)) }
-            },
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
             modifier = Modifier.fillMaxWidth()
         )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            AccountType.entries.forEach { accountType ->
-                FilterChip(
-                    selected = accountType == uiState.type,
-                    onClick = { onAccountTypeChange(accountType) },
-                    label = { Text(stringResource(accountType.labelRes)) }
-                )
-            }
+        FieldError(uiState.nameError, Modifier, MAX_ACCOUNT_NAME_LENGTH)
+
+        SectionLabel(text = stringResource(R.string.add_account_type))
+        AccountTypePicker(selected = uiState.type, onTypeChange = onAccountTypeChange)
+
+        SectionLabel(text = stringResource(R.string.add_account_initial_balance))
+        // IntrinsicSize.Min: the row is as tall as the field, so the toggle can fill that height.
+        Row(
+            modifier = Modifier.height(IntrinsicSize.Min),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            SignToggle(
+                isNegative = isNegative,
+                onToggle = onToggleInitialBalanceSign,
+                modifier = Modifier.fillMaxHeight()
+            )
+            FormTextField(
+                // The field shows the number only; the minus is the toggle's job.
+                value = uiState.initialBalance.removePrefix("-"),
+                onValueChange = { text ->
+                    onInitialBalanceChange(if (isNegative) "-$text" else text)
+                },
+                label = stringResource(R.string.add_account_initial_balance),
+                placeholder = "0",
+                isError = uiState.initialBalanceError != null,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                trailing = {
+                    Text(
+                        text = stringResource(R.string.currency_czk),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                },
+                modifier = Modifier.weight(1f)
+            )
         }
-        OutlinedTextField(
-            value = uiState.initialBalance,
-            onValueChange = onInitialBalanceChange,
-            label = { Text(stringResource(R.string.add_account_initial_balance)) },
-            singleLine = true,
-            isError = uiState.initialBalanceError != null,
-            supportingText = {
-                Text(
-                    if (uiState.initialBalanceError != null) {
-                        stringResource(uiState.initialBalanceError)
-                    } else {
-                        stringResource(R.string.add_account_initial_balance_hint)
-                    }
-                )
-            },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            trailingIcon = {
-                TextButton(onClick = onToggleInitialBalanceSign) {
-                    Text("±")
-                }
-            },
+        if (uiState.initialBalanceError != null) {
+            FieldError(error = uiState.initialBalanceError)
+        } else {
+            Text(
+                text = stringResource(R.string.add_account_initial_balance_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 4.dp)
+            )
+        }
+
+        Button(
+            onClick = onSave,
+            enabled = !uiState.isSaving,
+            modifier = Modifier
+                .padding(top = 16.dp, bottom = 16.dp)
+                .fillMaxWidth()
+                .height(56.dp)
+        ) {
+            Text(
+                text = stringResource(R.string.action_save),
+                style = MaterialTheme.typography.titleMedium
+            )
+        }
+    }
+}
+
+// The account as it will look in the list. It has no id yet and the color comes from the id,
+// so the preview uses the neutral primary color instead of guessing.
+@Composable
+private fun AccountPreview(uiState: AddAccountUiState, modifier: Modifier = Modifier) {
+    val account = Account(
+        id = 0,
+        name = uiState.name.ifBlank { stringResource(R.string.add_account_preview_name) },
+        type = uiState.type,
+        balance = uiState.initialBalance.toCentsOrNull() ?: 0
+    )
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        AccountCard(
+            account = account,
+            colors = AccountColors(
+                container = MaterialTheme.colorScheme.primary,
+                content = MaterialTheme.colorScheme.onPrimary
+            ),
             modifier = Modifier.fillMaxWidth()
         )
-        Button(onClick = onSave, enabled = !uiState.isSaving) {
-            Text(
-                text = stringResource(R.string.action_save)
+        Text(
+            text = stringResource(R.string.add_account_preview_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 4.dp)
+        )
+    }
+}
+
+@Composable
+private fun AccountTypePicker(
+    selected: AccountType,
+    onTypeChange: (AccountType) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        AccountType.entries.forEach { type ->
+            SelectableTile(
+                tile = type.iconTile,
+                label = stringResource(type.labelRes),
+                isSelected = type == selected,
+                onClick = { onTypeChange(type) },
+                modifier = Modifier.weight(1f)
             )
+        }
+    }
+}
+
+// Two segments, + and -. The ViewModel only knows "toggle", so a tap on the segment
+// that is already selected does nothing.
+@Composable
+private fun SignToggle(isNegative: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier) {
+    val colorScheme = MaterialTheme.colorScheme
+    Row(
+        modifier = modifier
+            .background(colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp))
+            .padding(4.dp)
+            .selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        listOf(
+            Triple(false, "+", R.string.add_account_sign_positive),
+            Triple(true, "−", R.string.add_account_sign_negative)
+        ).forEach { (negative, symbol, description) ->
+            val isSelected = negative == isNegative
+            val descriptionText = stringResource(description)
+            Surface(
+                selected = isSelected,
+                onClick = { if (!isSelected) onToggle() },
+                shape = RoundedCornerShape(12.dp),
+                color = if (isSelected) colorScheme.surfaceContainerLow else Color.Transparent,
+                contentColor = if (isSelected) {
+                    colorScheme.onSurface
+                } else {
+                    colorScheme.onSurfaceVariant
+                },
+                modifier = Modifier
+                    .width(44.dp)
+                    .fillMaxHeight()
+                    .semantics { contentDescription = descriptionText }
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Text(text = symbol, style = MaterialTheme.typography.titleLarge)
+                }
+            }
         }
     }
 }

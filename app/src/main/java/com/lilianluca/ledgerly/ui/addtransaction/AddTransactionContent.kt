@@ -1,30 +1,23 @@
 package com.lilianluca.ledgerly.ui.addtransaction
 
 import android.content.res.Configuration
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -34,6 +27,9 @@ import com.lilianluca.ledgerly.model.Account
 import com.lilianluca.ledgerly.model.AccountType
 import com.lilianluca.ledgerly.model.Category
 import com.lilianluca.ledgerly.model.TransactionType
+import com.lilianluca.ledgerly.ui.FieldError
+import com.lilianluca.ledgerly.ui.FormHeader
+import com.lilianluca.ledgerly.ui.SectionLabel
 import com.lilianluca.ledgerly.ui.labelRes
 import com.lilianluca.ledgerly.ui.theme.LedgerlyTheme
 
@@ -57,7 +53,7 @@ fun AddTransactionContent(
             .padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        FormHeader(onBack = onBack)
+        FormHeader(title = stringResource(R.string.add_transaction_title), onBack = onBack)
         TransactionTypeChips(
             selected = uiState.type,
             onTypeChange = onTypeChange,
@@ -113,48 +109,6 @@ fun AddTransactionContent(
                 style = MaterialTheme.typography.titleMedium
             )
         }
-    }
-}
-
-@Composable
-private fun SectionLabel(text: String, modifier: Modifier = Modifier) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = modifier.padding(top = 12.dp, start = 4.dp)
-    )
-}
-
-@Composable
-private fun FieldError(@StringRes error: Int?, modifier: Modifier = Modifier) {
-    if (error != null) {
-        Text(
-            text = stringResource(error),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.error,
-            modifier = modifier.padding(horizontal = 4.dp)
-        )
-    }
-}
-
-@Composable
-private fun FormHeader(onBack: () -> Unit, modifier: Modifier = Modifier) {
-    Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = onBack) {
-            Icon(
-                painter = painterResource(R.drawable.ic_arrow_back),
-                contentDescription = stringResource(R.string.action_back)
-            )
-        }
-        Text(
-            text = stringResource(R.string.add_transaction_title),
-            style = MaterialTheme.typography.titleLarge,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.weight(1f)
-        )
-        // Same width as the back button, so the title is centered on the screen.
-        Spacer(modifier = Modifier.size(48.dp))
     }
 }
 

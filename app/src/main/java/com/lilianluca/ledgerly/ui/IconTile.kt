@@ -20,6 +20,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.lilianluca.ledgerly.R
+import com.lilianluca.ledgerly.model.AccountType
 import com.lilianluca.ledgerly.model.Category
 import com.lilianluca.ledgerly.model.Transaction
 import com.lilianluca.ledgerly.model.TransactionType
@@ -82,8 +83,36 @@ enum class IconTile(
         Color(0xFF374151),
         Color(0xFF2A2A33),
         Color(0xFFD1D5DB)
+    ),
+    CASH(
+        R.drawable.ic_account_cash,
+        Color(0xFFFEF3C7),
+        Color(0xFFB45309),
+        Color(0xFF3A2E0F),
+        Color(0xFFFCD34D)
+    ),
+    CHECKING(
+        R.drawable.ic_accounts,
+        Color(0xFFDBEAFE),
+        Color(0xFF1D4ED8),
+        Color(0xFF13294A),
+        Color(0xFF93C5FD)
+    ),
+    SAVINGS(
+        R.drawable.ic_account_savings,
+        Color(0xFFCCFBF1),
+        Color(0xFF0F766E),
+        Color(0xFF0F2E2B),
+        Color(0xFF5EEAD4)
     )
 }
+
+val AccountType.iconTile: IconTile
+    get() = when (this) {
+        AccountType.CASH -> IconTile.CASH
+        AccountType.CHECKING -> IconTile.CHECKING
+        AccountType.SAVINGS -> IconTile.SAVINGS
+    }
 
 val Category.iconTile: IconTile
     get() = when (this) {

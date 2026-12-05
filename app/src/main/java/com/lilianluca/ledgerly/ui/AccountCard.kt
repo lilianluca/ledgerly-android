@@ -43,9 +43,13 @@ val Account.colors: AccountColors
     get() = AccountPalette[Math.floorMod(id - 1, AccountPalette.size.toLong()).toInt()]
 
 // Fixed height, width from the caller: a fixed width in a row, half of the screen in a grid.
+// colors can be overridden, e.g. for the preview of an account that has no id yet.
 @Composable
-fun AccountCard(account: Account, modifier: Modifier = Modifier) {
-    val colors = account.colors
+fun AccountCard(
+    account: Account,
+    modifier: Modifier = Modifier,
+    colors: AccountColors = account.colors
+) {
     Column(
         modifier = modifier
             .height(120.dp)
