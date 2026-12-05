@@ -29,13 +29,30 @@ import com.lilianluca.ledgerly.model.Transaction
 import com.lilianluca.ledgerly.model.TransactionType
 import com.lilianluca.ledgerly.ui.labelRes
 import com.lilianluca.ledgerly.ui.theme.LedgerlyTheme
+import com.lilianluca.ledgerly.ui.theme.income
 import com.lilianluca.ledgerly.util.toCzk
 import com.lilianluca.ledgerly.util.toDisplayString
 import java.time.LocalDate
 
 @Composable
-fun TransactionItem(transaction: Transaction, onDelete: () -> Unit, modifier: Modifier = Modifier) {
+fun TransactionItem(
+    transaction: Transaction,
+    accountName: String?,
+    onDelete: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     var isExpanded by rememberSaveable { mutableStateOf(false) }
+    val isIncome = transaction.type == TransactionType.INCOME
+
+    // An expense shows its category; an income has none, so it shows its type instead.
+    val label = transaction.category?.labelRes ?: transaction.type.labelRes
+    val amountText =
+        if (isIncome) "+${transaction.amount.toCzk()}" else (-transaction.amount).toCzk()
+    val meta = listOfNotNull(
+        stringResource(label),
+        accountName,
+        transaction.date.toDisplayString()
+    ).joinToString(separator = " · ")
 
     Column(
         modifier = modifier
@@ -55,17 +72,18 @@ fun TransactionItem(transaction: Transaction, onDelete: () -> Unit, modifier: Mo
                     style = MaterialTheme.typography.bodyLarge
                 )
                 Text(
-                    text = stringResource(
-                        R.string.transaction_meta,
-                        stringResource(transaction.category.labelRes),
-                        transaction.date.toDisplayString()
-                    ),
+                    text = meta,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
             Text(
-                text = transaction.amount.toCzk(),
+                text = amountText,
+                color = if (isIncome) {
+                    MaterialTheme.colorScheme.income
+                } else {
+                    MaterialTheme.colorScheme.onSurface
+                },
                 style = MaterialTheme.typography.titleMedium
             )
         }
@@ -83,7 +101,7 @@ fun TransactionItem(transaction: Transaction, onDelete: () -> Unit, modifier: Mo
 @Preview(showBackground = true)
 @Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
-private fun TransactionItemPreview() {
+private fun TransactionItemExpensePreview() {
     val longDescription =
         "Food - this is a very long description - it should show three dots"
     LedgerlyTheme {
@@ -98,6 +116,30 @@ private fun TransactionItemPreview() {
                     type = TransactionType.EXPENSE,
                     accountId = 1
                 ),
+                accountName = "Cash",
+                onDelete = {}
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun TransactionItemIncomePreview() {
+    LedgerlyTheme {
+        Surface {
+            TransactionItem(
+                transaction = Transaction(
+                    id = 2,
+                    amount = 4500000,
+                    description = "Salary",
+                    category = null,
+                    date = LocalDate.of(2026, 12, 1),
+                    type = TransactionType.INCOME,
+                    accountId = 2
+                ),
+                accountName = "Air Bank",
                 onDelete = {}
             )
         }

@@ -20,6 +20,9 @@ import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,6 +39,7 @@ import com.lilianluca.ledgerly.R
 import com.lilianluca.ledgerly.model.Account
 import com.lilianluca.ledgerly.model.AccountType
 import com.lilianluca.ledgerly.model.Category
+import com.lilianluca.ledgerly.model.TransactionType
 import com.lilianluca.ledgerly.ui.labelRes
 import com.lilianluca.ledgerly.ui.theme.LedgerlyTheme
 
@@ -43,6 +47,7 @@ import com.lilianluca.ledgerly.ui.theme.LedgerlyTheme
 fun AddTransactionContent(
     uiState: AddTransactionUiState,
     onBack: () -> Unit,
+    onTypeChange: (TransactionType) -> Unit,
     onAmountChange: (String) -> Unit,
     onDescriptionChange: (String) -> Unit,
     onCategoryChange: (Category) -> Unit,
@@ -65,6 +70,11 @@ fun AddTransactionContent(
         Button(onClick = onBack) {
             Text(text = stringResource(R.string.action_back))
         }
+        TransactionTypeSelector(
+            selected = uiState.type,
+            onTypeChange = onTypeChange,
+            modifier = Modifier.fillMaxWidth()
+        )
         OutlinedTextField(
             value = uiState.amount,
             onValueChange = onAmountChange,
@@ -93,22 +103,49 @@ fun AddTransactionContent(
             onAccountChange = onAccountChange,
             modifier = Modifier.fillMaxWidth()
         )
-        Text(
-            text = stringResource(R.string.add_transaction_category),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Category.entries.forEach { category ->
-                FilterChip(
-                    selected = category == uiState.category,
-                    onClick = { onCategoryChange(category) },
-                    label = { Text(stringResource(category.labelRes)) }
-                )
+        if (uiState.type == TransactionType.EXPENSE) {
+            Text(
+                text = stringResource(R.string.add_transaction_category),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Category.entries.forEach { category ->
+                    FilterChip(
+                        selected = category == uiState.category,
+                        onClick = { onCategoryChange(category) },
+                        label = { Text(stringResource(category.labelRes)) }
+                    )
+                }
             }
         }
         Button(onClick = onSave, enabled = !uiState.isSaving) {
             Text(text = stringResource(R.string.action_save))
+        }
+    }
+}
+
+// Transfers get their own form later (S2d), so the selector offers only expense and income.
+private val selectableTypes = listOf(TransactionType.EXPENSE, TransactionType.INCOME)
+
+@Composable
+private fun TransactionTypeSelector(
+    selected: TransactionType,
+    onTypeChange: (TransactionType) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    SingleChoiceSegmentedButtonRow(modifier = modifier) {
+        selectableTypes.forEachIndexed { index, type ->
+            SegmentedButton(
+                selected = type == selected,
+                onClick = { onTypeChange(type) },
+                shape = SegmentedButtonDefaults.itemShape(
+                    index = index,
+                    count = selectableTypes.size
+                )
+            ) {
+                Text(stringResource(type.labelRes))
+            }
         }
     }
 }
@@ -178,6 +215,7 @@ private fun AddTransactionContentPreview() {
                     selectedAccountId = 2
                 ),
                 onBack = {},
+                onTypeChange = {},
                 onAmountChange = {},
                 onDescriptionChange = {},
                 onCategoryChange = {},
@@ -203,6 +241,33 @@ private fun AddTransactionContentErrorsPreview() {
                     accountError = R.string.error_account_required
                 ),
                 onBack = {},
+                onTypeChange = {},
+                onAmountChange = {},
+                onDescriptionChange = {},
+                onCategoryChange = {},
+                onAccountChange = {},
+                onSave = {}
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun AddTransactionContentIncomePreview() {
+    LedgerlyTheme {
+        Surface {
+            AddTransactionContent(
+                uiState = AddTransactionUiState(
+                    type = TransactionType.INCOME,
+                    amount = "45000",
+                    description = "Salary",
+                    accounts = previewAccounts,
+                    selectedAccountId = 2
+                ),
+                onBack = {},
+                onTypeChange = {},
                 onAmountChange = {},
                 onDescriptionChange = {},
                 onCategoryChange = {},

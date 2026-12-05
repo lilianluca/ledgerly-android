@@ -16,18 +16,21 @@ class RoomTransactionRepository(private val dao: TransactionDao) : TransactionRe
     }
 
     override suspend fun add(
+        type: TransactionType,
         amount: Long,
         description: String,
-        category: Category,
+        category: Category?,
         accountId: Long,
         date: LocalDate
     ) {
+        require(type != TransactionType.TRANSFER) { "Transfers are not supported yet" }
+
         val entity = TransactionEntity(
             amount = amount,
             description = description,
             category = category,
             date = date,
-            type = TransactionType.EXPENSE,
+            type = type,
             accountId = accountId
         )
         dao.insert(entity)

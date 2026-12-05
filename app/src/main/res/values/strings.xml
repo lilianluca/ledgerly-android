@@ -7,14 +7,13 @@
     <string name="action_delete">Delete</string>
 
     <!-- Transactions -->
-    <string name="transactions_add">Add expense</string>
+    <string name="transactions_add">Add transaction</string>
     <string name="transactions_accounts">Accounts</string>
-    <string name="transactions_empty">No expenses yet</string>
+    <string name="transactions_empty">No transactions yet</string>
     <string name="transactions_total_spent">Total spent</string>
-    <string name="transaction_meta">%1$s · %2$s</string>
 
     <!-- Add transaction -->
-    <string name="add_transaction_title">Add expense</string>
+    <string name="add_transaction_title">New transaction</string>
     <string name="add_transaction_amount">Amount</string>
     <string name="add_transaction_description">Description</string>
     <string name="add_transaction_account">Account</string>
@@ -46,6 +45,11 @@
     <string name="category_housing">Housing</string>
     <string name="category_entertainment">Entertainment</string>
     <string name="category_other">Other</string>
+
+    <!-- Transaction types -->
+    <string name="transaction_type_expense">Expense</string>
+    <string name="transaction_type_income">Income</string>
+    <string name="transaction_type_transfer">Transfer</string>
 
     <!-- Account types -->
     <string name="account_type_cash">Cash</string>

@@ -5,14 +5,13 @@
     <string name="action_delete">Smazat</string>
 
     <!-- Transactions -->
-    <string name="transactions_add">Přidat výdaj</string>
+    <string name="transactions_add">Přidat transakci</string>
     <string name="transactions_accounts">Účty</string>
-    <string name="transactions_empty">Zatím žádné výdaje</string>
+    <string name="transactions_empty">Zatím žádné transakce</string>
     <string name="transactions_total_spent">Celkem utraceno</string>
-    <string name="transaction_meta">%1$s · %2$s</string>
 
     <!-- Add transaction -->
-    <string name="add_transaction_title">Přidat výdaj</string>
+    <string name="add_transaction_title">Nová transakce</string>
     <string name="add_transaction_amount">Částka</string>
     <string name="add_transaction_description">Popis</string>
     <string name="add_transaction_account">Účet</string>
@@ -44,6 +43,11 @@
     <string name="category_housing">Bydlení</string>
     <string name="category_entertainment">Zábava</string>
     <string name="category_other">Jiné</string>
+
+    <!-- Transaction types -->
+    <string name="transaction_type_expense">Výdaj</string>
+    <string name="transaction_type_income">Příjem</string>
+    <string name="transaction_type_transfer">Převod</string>
 
     <!-- Account types -->
     <string name="account_type_cash">Hotovost</string>

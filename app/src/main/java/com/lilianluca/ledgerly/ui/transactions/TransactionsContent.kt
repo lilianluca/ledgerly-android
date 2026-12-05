@@ -60,7 +60,7 @@ fun TransactionsContent(
                 }
             }
         }
-        if (uiState.sortedTransactions.isEmpty()) {
+        if (uiState.transactions.isEmpty()) {
             item {
                 Text(
                     text = stringResource(R.string.transactions_empty),
@@ -69,11 +69,15 @@ fun TransactionsContent(
             }
         } else {
             itemsIndexed(
-                uiState.sortedTransactions,
+                uiState.transactions,
                 key = { _, transaction -> transaction.id }
             ) { index, transaction ->
-                TransactionItem(transaction = transaction, onDelete = { onDelete(transaction.id) })
-                if (index < uiState.sortedTransactions.lastIndex) {
+                TransactionItem(
+                    transaction = transaction,
+                    accountName = uiState.accountNames[transaction.accountId],
+                    onDelete = { onDelete(transaction.id) }
+                )
+                if (index < uiState.transactions.lastIndex) {
                     HorizontalDivider()
                 }
             }
@@ -123,8 +127,18 @@ private fun TransactionsContentPreview() {
                             date = LocalDate.of(2026, 12, 3),
                             type = TransactionType.EXPENSE,
                             accountId = 1
+                        ),
+                        Transaction(
+                            id = 3,
+                            amount = 4500000,
+                            description = "Salary",
+                            category = null,
+                            date = LocalDate.of(2026, 12, 1),
+                            type = TransactionType.INCOME,
+                            accountId = 2
                         )
-                    )
+                    ),
+                    accountNames = mapOf(1L to "Cash", 2L to "Air Bank")
                 ),
                 onNavigateToAdd = {},
                 onNavigateToAccounts = {},

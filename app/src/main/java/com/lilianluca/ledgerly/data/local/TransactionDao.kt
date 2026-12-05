@@ -7,7 +7,13 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface TransactionDao {
-    @Query("SELECT * FROM transactions WHERE type = 'EXPENSE' ORDER BY date DESC, id DESC")
+    @Query(
+        """
+        SELECT * FROM transactions
+        WHERE type IN ('EXPENSE', 'INCOME')
+        ORDER BY date DESC, id DESC
+        """
+    )
     fun observeAll(): Flow<List<TransactionEntity>>
 
     @Insert

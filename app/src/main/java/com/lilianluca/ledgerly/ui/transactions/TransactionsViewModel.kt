@@ -6,16 +6,27 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.lilianluca.ledgerly.LedgerlyApplication
+import com.lilianluca.ledgerly.data.AccountRepository
 import com.lilianluca.ledgerly.data.TransactionRepository
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-class TransactionsViewModel(private val repository: TransactionRepository) : ViewModel() {
-    val uiState: StateFlow<TransactionsUiState> = repository.observeAll()
-        .map { transactions -> TransactionsUiState(transactions = transactions) }
+class TransactionsViewModel(
+    private val repository: TransactionRepository,
+    accountRepository: AccountRepository
+) : ViewModel() {
+    val uiState: StateFlow<TransactionsUiState> = combine(
+        repository.observeAll(),
+        accountRepository.observeAll()
+    ) { transactions, accounts ->
+        TransactionsUiState(
+            transactions = transactions,
+            accountNames = accounts.associate { it.id to it.name }
+        )
+    }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
@@ -32,7 +43,10 @@ class TransactionsViewModel(private val repository: TransactionRepository) : Vie
         val Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as LedgerlyApplication
-                TransactionsViewModel(app.transactionRepository)
+                TransactionsViewModel(
+                    repository = app.transactionRepository,
+                    accountRepository = app.accountRepository
+                )
             }
         }
     }

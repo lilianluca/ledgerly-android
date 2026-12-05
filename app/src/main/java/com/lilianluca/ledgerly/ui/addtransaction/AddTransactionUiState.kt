@@ -3,8 +3,10 @@ package com.lilianluca.ledgerly.ui.addtransaction
 import androidx.annotation.StringRes
 import com.lilianluca.ledgerly.model.Account
 import com.lilianluca.ledgerly.model.Category
+import com.lilianluca.ledgerly.model.TransactionType
 
 data class AddTransactionUiState(
+    val type: TransactionType = TransactionType.EXPENSE,
     val amount: String = "",
     val description: String = "",
     val category: Category = Category.FOOD,

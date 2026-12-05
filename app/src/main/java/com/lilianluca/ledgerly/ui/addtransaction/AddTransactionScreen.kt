@@ -23,6 +23,7 @@ fun AddTransactionScreen(
     AddTransactionContent(
         uiState = uiState,
         onBack = onBack,
+        onTypeChange = viewModel::onTypeChange,
         onAmountChange = viewModel::onAmountChange,
         onDescriptionChange = viewModel::onDescriptionChange,
         onCategoryChange = viewModel::onCategoryChange,

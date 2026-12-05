@@ -11,6 +11,7 @@ import com.lilianluca.ledgerly.data.AccountRepository
 import com.lilianluca.ledgerly.data.TransactionRepository
 import com.lilianluca.ledgerly.data.UserPreferencesRepository
 import com.lilianluca.ledgerly.model.Category
+import com.lilianluca.ledgerly.model.TransactionType
 import com.lilianluca.ledgerly.util.toCentsOrNull
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -41,6 +42,10 @@ class AddTransactionViewModel(
                 it.copy(accounts = accounts, selectedAccountId = selectedAccount?.id)
             }
         }
+    }
+
+    fun onTypeChange(value: TransactionType) {
+        _uiState.update { it.copy(type = value) }
     }
 
     fun onAmountChange(value: String) {
@@ -86,15 +91,20 @@ class AddTransactionViewModel(
         if (amount == null || accountId == null) return
         if (amountError != null || descriptionError != null) return
 
+        val isExpense = state.type == TransactionType.EXPENSE
+
         _uiState.update { it.copy(isSaving = true) }
         viewModelScope.launch {
             repository.add(
+                type = state.type,
                 amount = amount,
                 description = state.description.trim(),
-                category = state.category,
+                category = if (isExpense) state.category else null,
                 accountId = accountId
             )
-            preferencesRepository.setLastCategory(category = state.category)
+            if (isExpense) {
+                preferencesRepository.setLastCategory(category = state.category)
+            }
             preferencesRepository.setLastAccountId(id = accountId)
             _uiState.update { it.copy(isSaving = false, isSaved = true) }
         }
