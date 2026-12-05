@@ -6,8 +6,9 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface CategoryDao {
-    // Archived ones too: old transactions still show their category.
-    @Query("SELECT * FROM categories")
+    // Archived ones too: old transactions still show their category. In the default order
+    // (id), so the management list does not reshuffle as transactions are added.
+    @Query("SELECT * FROM categories ORDER BY id")
     fun observeAll(): Flow<List<CategoryEntity>>
 
     @Query("SELECT * FROM categories")

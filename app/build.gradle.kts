@@ -73,6 +73,8 @@ android {
     }
     buildFeatures {
         compose = true
+        // BuildConfig.VERSION_NAME for the version line in Profile.
+        buildConfig = true
     }
 
     androidResources {

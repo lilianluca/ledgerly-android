@@ -119,4 +119,28 @@
     <string name="category_cashback">Cashback</string>
     <string name="category_other_income">Ostatní příjmy</string>
     <string name="error_category_required">Vyberte kategorii</string>
+    <string name="profile_settings">Nastavení</string>
+    <string name="profile_categories">Kategorie</string>
+    <string name="categories_title">Kategorie</string>
+    <string name="categories_tab_expenses">Výdaje</string>
+    <string name="categories_tab_income">Příjmy</string>
+    <string name="categories_tab_expenses_description">Výdajové kategorie</string>
+    <string name="categories_tab_income_description">Příjmové kategorie</string>
+    <string name="category_essential">Nezbytné</string>
+    <string name="category_discretionary">Zbytné</string>
+    <string name="categories_archived">Archivované</string>
+    <string name="categories_archived_show">Zobrazit archivované kategorie</string>
+    <string name="categories_archived_hide">Skrýt archivované kategorie</string>
+    <plurals name="profile_expense_categories">
+        <item quantity="one">%1$d výdajová</item>
+        <item quantity="few">%1$d výdajové</item>
+        <item quantity="many">%1$d výdajové</item>
+        <item quantity="other">%1$d výdajových</item>
+    </plurals>
+    <plurals name="profile_income_categories">
+        <item quantity="one">%1$d příjmová</item>
+        <item quantity="few">%1$d příjmové</item>
+        <item quantity="many">%1$d příjmové</item>
+        <item quantity="other">%1$d příjmových</item>
+    </plurals>
 </resources>

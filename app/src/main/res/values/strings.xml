@@ -119,4 +119,26 @@
     <string name="category_cashback">Cashback</string>
     <string name="category_other_income">Other income</string>
     <string name="error_category_required">Choose a category</string>
+    <string name="profile_settings">Settings</string>
+    <string name="profile_categories">Categories</string>
+    <string name="profile_categories_summary" translatable="false">%1$s · %2$s</string>
+    <string name="categories_title">Categories</string>
+    <string name="categories_tab_expenses">Expenses</string>
+    <string name="categories_tab_income">Income</string>
+    <string name="categories_tab_expenses_description">Expense categories</string>
+    <string name="categories_tab_income_description">Income categories</string>
+    <string name="category_essential">Essential</string>
+    <string name="category_discretionary">Discretionary</string>
+    <string name="categories_archived">Archived</string>
+    <string name="categories_archived_show">Show archived categories</string>
+    <string name="categories_archived_hide">Hide archived categories</string>
+    <plurals name="profile_expense_categories">
+        <item quantity="one">%1$d expense</item>
+        <item quantity="other">%1$d expense</item>
+    </plurals>
+    <plurals name="profile_income_categories">
+        <item quantity="one">%1$d income</item>
+        <item quantity="other">%1$d income</item>
+    </plurals>
+    <string name="app_version" translatable="false">Ledgerly %1$s</string>
 </resources>

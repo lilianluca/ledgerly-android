@@ -20,6 +20,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.lilianluca.ledgerly.ui.accountform.AccountFormScreen
 import com.lilianluca.ledgerly.ui.accounts.AccountsScreen
+import com.lilianluca.ledgerly.ui.categories.CategoriesScreen
 import com.lilianluca.ledgerly.ui.profile.ProfileScreen
 import com.lilianluca.ledgerly.ui.statistics.StatisticsScreen
 import com.lilianluca.ledgerly.ui.transactionform.TransactionFormScreen
@@ -105,7 +106,18 @@ fun LedgerlyNavHost(
         }
         composable<Profile> {
             Screen {
-                ProfileScreen()
+                ProfileScreen(
+                    onCategoriesClick = { navController.navigate(CategoryList) },
+                    contentPadding = PaddingValues(bottom = listBottomPadding)
+                )
+            }
+        }
+        composable<CategoryList> {
+            Screen {
+                CategoriesScreen(
+                    onBack = { navController.popBackStack() },
+                    modifier = Modifier.navigationBarsPadding()
+                )
             }
         }
         composable<AccountList> { entry ->

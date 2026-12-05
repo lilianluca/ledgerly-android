@@ -112,6 +112,8 @@ class FakeCategoryRepository(initial: List<Category> = emptyList()) : CategoryRe
 
     override fun observeActive(): Flow<List<Category>> =
         categories.map { list -> list.filterNot { it.isArchived } }
+
+    override fun observeAll(): Flow<List<Category>> = categories
 }
 
 class FakeUserPreferencesRepository(

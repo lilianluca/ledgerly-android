@@ -38,7 +38,8 @@ fun SegmentedToggle(
     selectedIndex: Int,
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    optionWidth: Dp = 44.dp,
+    // null = the options share the whole width equally (tabs across the screen).
+    optionWidth: Dp? = 44.dp,
     textStyle: TextStyle = MaterialTheme.typography.titleLarge
 ) {
     val colorScheme = MaterialTheme.colorScheme
@@ -63,7 +64,15 @@ fun SegmentedToggle(
                     colorScheme.onSurfaceVariant
                 },
                 modifier = Modifier
-                    .width(optionWidth)
+                    .then(
+                        if (optionWidth !=
+                            null
+                        ) {
+                            Modifier.width(optionWidth)
+                        } else {
+                            Modifier.weight(1f)
+                        }
+                    )
                     .fillMaxHeight()
                     .semantics { contentDescription = option.description }
             ) {
