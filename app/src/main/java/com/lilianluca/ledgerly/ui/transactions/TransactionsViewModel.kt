@@ -24,7 +24,7 @@ class TransactionsViewModel(
     ) { transactions, accounts ->
         TransactionsUiState(
             transactions = transactions,
-            accountNames = accounts.associate { it.id to it.name }
+            accounts = accounts
         )
     }
         .stateIn(

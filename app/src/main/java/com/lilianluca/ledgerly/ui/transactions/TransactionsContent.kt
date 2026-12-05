@@ -3,10 +3,11 @@ package com.lilianluca.ledgerly.ui.transactions
 import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -20,9 +21,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.lilianluca.ledgerly.R
+import com.lilianluca.ledgerly.model.Account
+import com.lilianluca.ledgerly.model.AccountType
 import com.lilianluca.ledgerly.model.Category
 import com.lilianluca.ledgerly.model.Transaction
 import com.lilianluca.ledgerly.model.TransactionType
+import com.lilianluca.ledgerly.ui.AccountCard
 import com.lilianluca.ledgerly.ui.theme.LedgerlyTheme
 import com.lilianluca.ledgerly.util.toLongDisplayString
 import java.time.LocalDate
@@ -38,42 +42,57 @@ fun TransactionsContent(
 
     LazyColumn(
         modifier = modifier,
-        contentPadding = PaddingValues(
-            start = 16.dp,
-            end = 16.dp,
-            bottom = contentPadding.calculateBottomPadding() + 16.dp
-        )
+        // No horizontal padding here: the account cards row must scroll to the screen edges,
+        // so every other item adds the 16 dp on its own (Modifier.screenPadding()).
+        contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding() + 16.dp)
     ) {
         item {
-            Column(
-                modifier = Modifier.padding(bottom = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Text(
-                    text = stringResource(R.string.app_name),
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                MonthSummaryCard(
-                    month = uiState.currentMonth,
-                    spent = uiState.monthSpent,
-                    income = uiState.monthIncome,
-                    spentPercent = uiState.monthSpentPercent
-                )
+            Text(
+                text = stringResource(R.string.app_name),
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.screenPadding()
+            )
+        }
+        if (uiState.accounts.isNotEmpty()) {
+            item {
+                LazyRow(
+                    modifier = Modifier.padding(top = 12.dp),
+                    contentPadding = PaddingValues(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    items(uiState.accounts, key = { it.id }) { account ->
+                        AccountCard(account = account)
+                    }
+                }
             }
+        }
+        item {
+            MonthSummaryCard(
+                month = uiState.currentMonth,
+                spent = uiState.monthSpent,
+                income = uiState.monthIncome,
+                spentPercent = uiState.monthSpentPercent,
+                modifier = Modifier
+                    .screenPadding()
+                    .padding(top = 16.dp, bottom = 4.dp)
+            )
         }
         if (uiState.transactions.isEmpty()) {
             item {
                 Text(
                     text = stringResource(R.string.transactions_empty),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier
+                        .screenPadding()
+                        .padding(top = 16.dp)
                 )
             }
         } else {
             // Each day is a header followed by its own card of transactions.
             uiState.transactionsByDay.forEach { (date, transactions) ->
                 item(key = "day-$date") {
-                    DayHeader(date = date, today = today)
+                    DayHeader(date = date, today = today, modifier = Modifier.screenPadding())
                 }
                 itemsIndexed(
                     transactions,
@@ -85,6 +104,7 @@ fun TransactionsContent(
                         toAccountName = transaction.toAccountId?.let { uiState.accountNames[it] },
                         onDelete = { onDelete(transaction.id) },
                         modifier = Modifier
+                            .screenPadding()
                             .clip(cardItemShape(index, transactions.lastIndex))
                             .background(MaterialTheme.colorScheme.surfaceContainerLow)
                     )
@@ -93,6 +113,8 @@ fun TransactionsContent(
         }
     }
 }
+
+private fun Modifier.screenPadding() = padding(horizontal = 16.dp)
 
 @Composable
 private fun DayHeader(date: LocalDate, today: LocalDate, modifier: Modifier = Modifier) {
@@ -174,7 +196,15 @@ private fun TransactionsContentPreview() {
                             accountId = 2
                         )
                     ),
-                    accountNames = mapOf(1L to "Cash", 2L to "Air Bank")
+                    accounts = listOf(
+                        Account(id = 1, name = "Cash", type = AccountType.CASH, balance = 125000),
+                        Account(
+                            id = 2,
+                            name = "Air Bank",
+                            type = AccountType.CHECKING,
+                            balance = 4830050
+                        )
+                    )
                 ),
                 onDelete = {}
             )

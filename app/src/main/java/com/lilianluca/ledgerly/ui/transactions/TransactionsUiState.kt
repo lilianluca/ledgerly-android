@@ -1,5 +1,6 @@
 package com.lilianluca.ledgerly.ui.transactions
 
+import com.lilianluca.ledgerly.model.Account
 import com.lilianluca.ledgerly.model.Transaction
 import com.lilianluca.ledgerly.model.TransactionType
 import java.time.LocalDate
@@ -7,10 +8,12 @@ import java.time.YearMonth
 
 data class TransactionsUiState(
     val transactions: List<Transaction> = emptyList(),
-    val accountNames: Map<Long, String> = emptyMap(),
+    val accounts: List<Account> = emptyList(),
     // A parameter, not YearMonth.now() inside the properties, so tests can choose the month.
     val currentMonth: YearMonth = YearMonth.now()
 ) {
+    val accountNames: Map<Long, String> = accounts.associate { it.id to it.name }
+
     private val monthTransactions = transactions.filter { YearMonth.from(it.date) == currentMonth }
 
     val monthSpent = monthTransactions
