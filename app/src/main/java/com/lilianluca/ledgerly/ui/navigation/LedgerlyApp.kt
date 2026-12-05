@@ -1,13 +1,22 @@
 package com.lilianluca.ledgerly.ui.navigation
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.tappableElement
+import androidx.compose.foundation.layout.windowInsetsBottomHeight
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -25,32 +34,35 @@ fun LedgerlyApp() {
         backStackEntry?.destination?.hasRoute(destination.route::class) == true
     }
 
-    Scaffold(
-        modifier = Modifier.fillMaxSize(),
-        bottomBar = {
-            if (selected != null) {
-                LedgerlyBottomBar(
-                    selected = selected,
-                    onNavigate = navController::navigateToTopLevel,
-                    onAdd = { navController.navigate(AddTransaction) }
-                )
+    Box(modifier = Modifier.fillMaxSize()) {
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            bottomBar = {
+                if (selected != null) {
+                    LedgerlyBottomBar(
+                        selected = selected,
+                        onNavigate = navController::navigateToTopLevel,
+                        onAdd = { navController.navigate(AddTransaction) }
+                    )
+                }
             }
+        ) { innerPadding ->
+            val layoutDirection = LocalLayoutDirection.current
+            LedgerlyNavHost(
+                navController = navController,
+                // No bottom padding here: lists scroll under the floating bar and add it inside
+                // themselves, so the card is not cut off by a straight edge above the bar.
+                bottomPadding = innerPadding.calculateBottomPadding(),
+                modifier = Modifier
+                    .padding(
+                        start = innerPadding.calculateStartPadding(layoutDirection),
+                        top = innerPadding.calculateTopPadding(),
+                        end = innerPadding.calculateEndPadding(layoutDirection)
+                    )
+                    .consumeWindowInsets(innerPadding)
+            )
         }
-    ) { innerPadding ->
-        val layoutDirection = LocalLayoutDirection.current
-        LedgerlyNavHost(
-            navController = navController,
-            // No bottom padding here: lists scroll under the floating bar and add it inside
-            // themselves, so the card is not cut off by a straight edge above the bar.
-            bottomPadding = innerPadding.calculateBottomPadding(),
-            modifier = Modifier
-                .padding(
-                    start = innerPadding.calculateStartPadding(layoutDirection),
-                    top = innerPadding.calculateTopPadding(),
-                    end = innerPadding.calculateEndPadding(layoutDirection)
-                )
-                .consumeWindowInsets(innerPadding)
-        )
+        NavigationBarBackground(modifier = Modifier.align(Alignment.BottomCenter))
     }
 }
 
@@ -62,4 +74,17 @@ private fun NavHostController.navigateToTopLevel(destination: TopLevelDestinatio
         launchSingleTop = true
         restoreState = true
     }
+}
+
+// An opaque strip behind the system buttons, so scrolled content does not show through them.
+// tappableElement is the area with tappable system buttons: the whole bar with 3-button
+// navigation, zero with gesture navigation (there content may stay under the gesture handle).
+@Composable
+private fun NavigationBarBackground(modifier: Modifier = Modifier) {
+    Spacer(
+        modifier = modifier
+            .fillMaxWidth()
+            .windowInsetsBottomHeight(WindowInsets.tappableElement)
+            .background(MaterialTheme.colorScheme.background)
+    )
 }
