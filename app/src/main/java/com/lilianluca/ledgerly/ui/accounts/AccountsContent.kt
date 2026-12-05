@@ -25,7 +25,6 @@ import com.lilianluca.ledgerly.ui.theme.LedgerlyTheme
 @Composable
 fun AccountsContent(
     uiState: AccountsUiState,
-    onBack: () -> Unit,
     onNavigateToAdd: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -69,11 +68,6 @@ fun AccountsContent(
                 }
             }
         }
-        item {
-            Button(onClick = onBack) {
-                Text(text = stringResource(R.string.action_back))
-            }
-        }
     }
 }
 
@@ -85,7 +79,6 @@ private fun AccountsContentEmptyPreview() {
         Surface {
             AccountsContent(
                 uiState = AccountsUiState(),
-                onBack = {},
                 onNavigateToAdd = {}
             )
         }
@@ -121,7 +114,6 @@ private fun AccountsContentPreview() {
                         )
                     )
                 ),
-                onBack = {},
                 onNavigateToAdd = {}
             )
         }

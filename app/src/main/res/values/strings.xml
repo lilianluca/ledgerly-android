@@ -8,7 +8,7 @@
 
     <!-- Transactions -->
     <string name="transactions_add">Add transaction</string>
-    <string name="transactions_accounts">Accounts</string>
+    <string name="nav_overview">Overview</string>
     <string name="transactions_empty">No transactions yet</string>
     <string name="transactions_total_spent">Total spent</string>
 

@@ -8,8 +8,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
 fun TransactionsScreen(
-    onNavigateToAdd: () -> Unit,
-    onNavigateToAccounts: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: TransactionsViewModel = viewModel(factory = TransactionsViewModel.Factory)
 ) {
@@ -17,8 +15,6 @@ fun TransactionsScreen(
 
     TransactionsContent(
         uiState = uiState,
-        onNavigateToAdd = onNavigateToAdd,
-        onNavigateToAccounts = onNavigateToAccounts,
         onDelete = viewModel::deleteTransaction,
         modifier = modifier
     )

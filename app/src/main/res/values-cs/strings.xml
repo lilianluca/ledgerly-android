@@ -6,7 +6,7 @@
 
     <!-- Transactions -->
     <string name="transactions_add">Přidat transakci</string>
-    <string name="transactions_accounts">Účty</string>
+    <string name="nav_overview">Přehled</string>
     <string name="transactions_empty">Zatím žádné transakce</string>
     <string name="transactions_total_spent">Celkem utraceno</string>
 

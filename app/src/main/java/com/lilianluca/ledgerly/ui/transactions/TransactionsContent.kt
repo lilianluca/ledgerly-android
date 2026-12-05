@@ -4,11 +4,9 @@ import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -28,8 +26,6 @@ import java.time.LocalDate
 @Composable
 fun TransactionsContent(
     uiState: TransactionsUiState,
-    onNavigateToAdd: () -> Unit,
-    onNavigateToAccounts: () -> Unit,
     onDelete: (Long) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -48,16 +44,6 @@ fun TransactionsContent(
                     color = MaterialTheme.colorScheme.primary
                 )
                 TotalSpentCard(totalSpent = uiState.totalSpent)
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Button(onClick = onNavigateToAdd) {
-                        Text(text = stringResource(R.string.transactions_add))
-                    }
-                    Button(onClick = onNavigateToAccounts) {
-                        Text(text = stringResource(R.string.transactions_accounts))
-                    }
-                }
             }
         }
         if (uiState.transactions.isEmpty()) {
@@ -94,8 +80,6 @@ private fun TransactionsContentEmptyPreview() {
         Surface {
             TransactionsContent(
                 uiState = TransactionsUiState(),
-                onNavigateToAdd = {},
-                onNavigateToAccounts = {},
                 onDelete = {}
             )
         }
@@ -141,8 +125,6 @@ private fun TransactionsContentPreview() {
                     ),
                     accountNames = mapOf(1L to "Cash", 2L to "Air Bank")
                 ),
-                onNavigateToAdd = {},
-                onNavigateToAccounts = {},
                 onDelete = {}
             )
         }
