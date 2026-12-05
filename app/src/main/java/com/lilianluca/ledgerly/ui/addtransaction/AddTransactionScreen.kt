@@ -1,4 +1,4 @@
-package com.lilianluca.ledgerly.ui.addexpense
+package com.lilianluca.ledgerly.ui.addtransaction
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -8,11 +8,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
-fun AddExpenseScreen(
+fun AddTransactionScreen(
     onBack: () -> Unit,
     onSaved: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: AddExpenseViewModel = viewModel(factory = AddExpenseViewModel.Factory)
+    viewModel: AddTransactionViewModel = viewModel(factory = AddTransactionViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -20,7 +20,7 @@ fun AddExpenseScreen(
         if (uiState.isSaved) onSaved()
     }
 
-    AddExpenseContent(
+    AddTransactionContent(
         uiState = uiState,
         onBack = onBack,
         onAmountChange = viewModel::onAmountChange,

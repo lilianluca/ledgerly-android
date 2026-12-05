@@ -6,19 +6,19 @@
     <string name="action_save">Save</string>
     <string name="action_delete">Delete</string>
 
-    <!-- Expenses -->
-    <string name="expenses_add">Add expense</string>
-    <string name="expenses_accounts">Accounts</string>
-    <string name="expenses_empty">No expenses yet</string>
-    <string name="expenses_total_spent">Total spent</string>
-    <string name="expense_meta">%1$s · %2$s</string>
+    <!-- Transactions -->
+    <string name="transactions_add">Add expense</string>
+    <string name="transactions_accounts">Accounts</string>
+    <string name="transactions_empty">No expenses yet</string>
+    <string name="transactions_total_spent">Total spent</string>
+    <string name="transaction_meta">%1$s · %2$s</string>
 
-    <!-- Add expense -->
-    <string name="add_expense_title">Add expense</string>
-    <string name="add_expense_amount">Amount</string>
-    <string name="add_expense_description">Description</string>
-    <string name="add_expense_account">Account</string>
-    <string name="add_expense_category">Category</string>
+    <!-- Add transaction -->
+    <string name="add_transaction_title">Add expense</string>
+    <string name="add_transaction_amount">Amount</string>
+    <string name="add_transaction_description">Description</string>
+    <string name="add_transaction_account">Account</string>
+    <string name="add_transaction_category">Category</string>
 
     <!-- Accounts -->
     <string name="accounts_add">Add account</string>

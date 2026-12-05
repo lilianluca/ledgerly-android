@@ -1,4 +1,4 @@
-package com.lilianluca.ledgerly.ui.expenses
+package com.lilianluca.ledgerly.ui.transactions
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -7,19 +7,19 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
-fun ExpensesScreen(
+fun TransactionsScreen(
     onNavigateToAdd: () -> Unit,
     onNavigateToAccounts: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: ExpensesViewModel = viewModel(factory = ExpensesViewModel.Factory)
+    viewModel: TransactionsViewModel = viewModel(factory = TransactionsViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    ExpensesContent(
+    TransactionsContent(
         uiState = uiState,
         onNavigateToAdd = onNavigateToAdd,
         onNavigateToAccounts = onNavigateToAccounts,
-        onDelete = viewModel::deleteExpense,
+        onDelete = viewModel::deleteTransaction,
         modifier = modifier
     )
 }

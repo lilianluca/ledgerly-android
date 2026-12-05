@@ -1,4 +1,4 @@
-package com.lilianluca.ledgerly.ui.expenses
+package com.lilianluca.ledgerly.ui.transactions
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
@@ -13,16 +13,16 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-class ExpensesViewModel(private val repository: TransactionRepository) : ViewModel() {
-    val uiState: StateFlow<ExpensesUiState> = repository.observeAll()
-        .map { transactions -> ExpensesUiState(transactions = transactions) }
+class TransactionsViewModel(private val repository: TransactionRepository) : ViewModel() {
+    val uiState: StateFlow<TransactionsUiState> = repository.observeAll()
+        .map { transactions -> TransactionsUiState(transactions = transactions) }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = ExpensesUiState()
+            initialValue = TransactionsUiState()
         )
 
-    fun deleteExpense(id: Long) {
+    fun deleteTransaction(id: Long) {
         viewModelScope.launch {
             repository.delete(id)
         }
@@ -32,7 +32,7 @@ class ExpensesViewModel(private val repository: TransactionRepository) : ViewMod
         val Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as LedgerlyApplication
-                ExpensesViewModel(app.transactionRepository)
+                TransactionsViewModel(app.transactionRepository)
             }
         }
     }

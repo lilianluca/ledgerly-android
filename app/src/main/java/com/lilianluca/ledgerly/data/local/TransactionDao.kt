@@ -11,7 +11,7 @@ interface TransactionDao {
     fun observeAll(): Flow<List<TransactionEntity>>
 
     @Insert
-    suspend fun insert(expense: TransactionEntity): Long
+    suspend fun insert(transaction: TransactionEntity): Long
 
     @Query("DELETE FROM transactions WHERE id = :id")
     suspend fun deleteById(id: Long): Int

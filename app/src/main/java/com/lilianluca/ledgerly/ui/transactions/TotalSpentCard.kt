@@ -1,4 +1,4 @@
-package com.lilianluca.ledgerly.ui.expenses
+package com.lilianluca.ledgerly.ui.transactions
 
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.Column
@@ -28,7 +28,7 @@ fun TotalSpentCard(totalSpent: Long, modifier: Modifier = Modifier) {
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
             Text(
-                text = stringResource(R.string.expenses_total_spent),
+                text = stringResource(R.string.transactions_total_spent),
                 style = MaterialTheme.typography.labelLarge
             )
             Text(

@@ -1,4 +1,4 @@
-package com.lilianluca.ledgerly.ui.addexpense
+package com.lilianluca.ledgerly.ui.addtransaction
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
@@ -19,13 +19,13 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class AddExpenseViewModel(
+class AddTransactionViewModel(
     private val repository: TransactionRepository,
     private val accountRepository: AccountRepository,
     private val preferencesRepository: UserPreferencesRepository
 ) : ViewModel() {
-    private val _uiState = MutableStateFlow(AddExpenseUiState())
-    val uiState: StateFlow<AddExpenseUiState> = _uiState.asStateFlow()
+    private val _uiState = MutableStateFlow(AddTransactionUiState())
+    val uiState: StateFlow<AddTransactionUiState> = _uiState.asStateFlow()
 
     init {
         viewModelScope.launch {
@@ -104,7 +104,7 @@ class AddExpenseViewModel(
         val Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as LedgerlyApplication
-                AddExpenseViewModel(
+                AddTransactionViewModel(
                     repository = app.transactionRepository,
                     accountRepository = app.accountRepository,
                     preferencesRepository = app.userPreferencesRepository

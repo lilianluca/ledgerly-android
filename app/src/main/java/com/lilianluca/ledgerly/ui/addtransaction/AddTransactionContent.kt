@@ -1,4 +1,4 @@
-package com.lilianluca.ledgerly.ui.addexpense
+package com.lilianluca.ledgerly.ui.addtransaction
 
 import android.content.res.Configuration
 import androidx.annotation.StringRes
@@ -40,8 +40,8 @@ import com.lilianluca.ledgerly.ui.labelRes
 import com.lilianluca.ledgerly.ui.theme.LedgerlyTheme
 
 @Composable
-fun AddExpenseContent(
-    uiState: AddExpenseUiState,
+fun AddTransactionContent(
+    uiState: AddTransactionUiState,
     onBack: () -> Unit,
     onAmountChange: (String) -> Unit,
     onDescriptionChange: (String) -> Unit,
@@ -58,7 +58,7 @@ fun AddExpenseContent(
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text(
-            text = stringResource(R.string.add_expense_title),
+            text = stringResource(R.string.add_transaction_title),
             style = MaterialTheme.typography.headlineMedium,
             color = MaterialTheme.colorScheme.primary
         )
@@ -68,7 +68,7 @@ fun AddExpenseContent(
         OutlinedTextField(
             value = uiState.amount,
             onValueChange = onAmountChange,
-            label = { Text(stringResource(R.string.add_expense_amount)) },
+            label = { Text(stringResource(R.string.add_transaction_amount)) },
             singleLine = true,
             isError = uiState.amountError != null,
             supportingText = uiState.amountError?.let { error -> { Text(stringResource(error)) } },
@@ -78,7 +78,7 @@ fun AddExpenseContent(
         OutlinedTextField(
             value = uiState.description,
             onValueChange = onDescriptionChange,
-            label = { Text(stringResource(R.string.add_expense_description)) },
+            label = { Text(stringResource(R.string.add_transaction_description)) },
             singleLine = true,
             isError = uiState.descriptionError != null,
             supportingText = uiState.descriptionError?.let { error ->
@@ -94,7 +94,7 @@ fun AddExpenseContent(
             modifier = Modifier.fillMaxWidth()
         )
         Text(
-            text = stringResource(R.string.add_expense_category),
+            text = stringResource(R.string.add_transaction_category),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -134,7 +134,7 @@ private fun AccountDropdown(
             value = selectedName,
             onValueChange = {},
             readOnly = true,
-            label = { Text(stringResource(R.string.add_expense_account)) },
+            label = { Text(stringResource(R.string.add_transaction_account)) },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
             isError = error != null,
             supportingText = error?.let { { Text(stringResource(it)) } },
@@ -169,11 +169,11 @@ private val previewAccounts = listOf(
 @Preview(showBackground = true)
 @Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
-private fun AddExpenseContentPreview() {
+private fun AddTransactionContentPreview() {
     LedgerlyTheme {
         Surface {
-            AddExpenseContent(
-                uiState = AddExpenseUiState(
+            AddTransactionContent(
+                uiState = AddTransactionUiState(
                     accounts = previewAccounts,
                     selectedAccountId = 2
                 ),
@@ -191,11 +191,11 @@ private fun AddExpenseContentPreview() {
 @Preview(showBackground = true)
 @Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
-private fun AddExpenseContentErrorsPreview() {
+private fun AddTransactionContentErrorsPreview() {
     LedgerlyTheme {
         Surface {
-            AddExpenseContent(
-                uiState = AddExpenseUiState(
+            AddTransactionContent(
+                uiState = AddTransactionUiState(
                     amount = "abc",
                     accounts = previewAccounts,
                     amountError = R.string.error_amount_invalid,

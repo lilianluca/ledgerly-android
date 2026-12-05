@@ -7,8 +7,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.lilianluca.ledgerly.ui.accounts.AccountsScreen
 import com.lilianluca.ledgerly.ui.addaccount.AddAccountScreen
-import com.lilianluca.ledgerly.ui.addexpense.AddExpenseScreen
-import com.lilianluca.ledgerly.ui.expenses.ExpensesScreen
+import com.lilianluca.ledgerly.ui.addtransaction.AddTransactionScreen
+import com.lilianluca.ledgerly.ui.transactions.TransactionsScreen
 
 @Composable
 fun LedgerlyNavHost(modifier: Modifier = Modifier) {
@@ -16,17 +16,17 @@ fun LedgerlyNavHost(modifier: Modifier = Modifier) {
 
     NavHost(
         navController = navController,
-        startDestination = ExpenseList,
+        startDestination = TransactionList,
         modifier = modifier
     ) {
-        composable<ExpenseList> {
-            ExpensesScreen(
-                onNavigateToAdd = { navController.navigate(AddExpense) },
+        composable<TransactionList> {
+            TransactionsScreen(
+                onNavigateToAdd = { navController.navigate(AddTransaction) },
                 onNavigateToAccounts = { navController.navigate(AccountList) }
             )
         }
-        composable<AddExpense> {
-            AddExpenseScreen(
+        composable<AddTransaction> {
+            AddTransactionScreen(
                 onBack = { navController.popBackStack() },
                 onSaved = { navController.popBackStack() }
             )

@@ -1,4 +1,4 @@
-package com.lilianluca.ledgerly.ui.expenses
+package com.lilianluca.ledgerly.ui.transactions
 
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
@@ -26,8 +26,8 @@ import com.lilianluca.ledgerly.ui.theme.LedgerlyTheme
 import java.time.LocalDate
 
 @Composable
-fun ExpensesContent(
-    uiState: ExpensesUiState,
+fun TransactionsContent(
+    uiState: TransactionsUiState,
     onNavigateToAdd: () -> Unit,
     onNavigateToAccounts: () -> Unit,
     onDelete: (Long) -> Unit,
@@ -52,10 +52,10 @@ fun ExpensesContent(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Button(onClick = onNavigateToAdd) {
-                        Text(text = stringResource(R.string.expenses_add))
+                        Text(text = stringResource(R.string.transactions_add))
                     }
                     Button(onClick = onNavigateToAccounts) {
-                        Text(text = stringResource(R.string.expenses_accounts))
+                        Text(text = stringResource(R.string.transactions_accounts))
                     }
                 }
             }
@@ -63,7 +63,7 @@ fun ExpensesContent(
         if (uiState.sortedTransactions.isEmpty()) {
             item {
                 Text(
-                    text = stringResource(R.string.expenses_empty),
+                    text = stringResource(R.string.transactions_empty),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -72,7 +72,7 @@ fun ExpensesContent(
                 uiState.sortedTransactions,
                 key = { _, transaction -> transaction.id }
             ) { index, transaction ->
-                ExpenseItem(transaction = transaction, onDelete = { onDelete(transaction.id) })
+                TransactionItem(transaction = transaction, onDelete = { onDelete(transaction.id) })
                 if (index < uiState.sortedTransactions.lastIndex) {
                     HorizontalDivider()
                 }
@@ -84,11 +84,11 @@ fun ExpensesContent(
 @Preview(showBackground = true)
 @Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
-private fun ExpensesContentEmptyPreview() {
+private fun TransactionsContentEmptyPreview() {
     LedgerlyTheme {
         Surface {
-            ExpensesContent(
-                uiState = ExpensesUiState(),
+            TransactionsContent(
+                uiState = TransactionsUiState(),
                 onNavigateToAdd = {},
                 onNavigateToAccounts = {},
                 onDelete = {}
@@ -100,11 +100,11 @@ private fun ExpensesContentEmptyPreview() {
 @Preview(showBackground = true)
 @Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
-private fun ExpensesContentPreview() {
+private fun TransactionsContentPreview() {
     LedgerlyTheme {
         Surface {
-            ExpensesContent(
-                uiState = ExpensesUiState(
+            TransactionsContent(
+                uiState = TransactionsUiState(
                     transactions = listOf(
                         Transaction(
                             id = 1,

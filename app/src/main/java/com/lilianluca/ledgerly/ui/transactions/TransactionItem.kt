@@ -1,4 +1,4 @@
-package com.lilianluca.ledgerly.ui.expenses
+package com.lilianluca.ledgerly.ui.transactions
 
 import android.content.res.Configuration
 import androidx.compose.animation.AnimatedVisibility
@@ -34,7 +34,7 @@ import com.lilianluca.ledgerly.util.toDisplayString
 import java.time.LocalDate
 
 @Composable
-fun ExpenseItem(transaction: Transaction, onDelete: () -> Unit, modifier: Modifier = Modifier) {
+fun TransactionItem(transaction: Transaction, onDelete: () -> Unit, modifier: Modifier = Modifier) {
     var isExpanded by rememberSaveable { mutableStateOf(false) }
 
     Column(
@@ -56,7 +56,7 @@ fun ExpenseItem(transaction: Transaction, onDelete: () -> Unit, modifier: Modifi
                 )
                 Text(
                     text = stringResource(
-                        R.string.expense_meta,
+                        R.string.transaction_meta,
                         stringResource(transaction.category.labelRes),
                         transaction.date.toDisplayString()
                     ),
@@ -83,12 +83,12 @@ fun ExpenseItem(transaction: Transaction, onDelete: () -> Unit, modifier: Modifi
 @Preview(showBackground = true)
 @Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
-private fun ExpenseItemPreview() {
+private fun TransactionItemPreview() {
     val longDescription =
         "Food - this is a very long description - it should show three dots"
     LedgerlyTheme {
         Surface {
-            ExpenseItem(
+            TransactionItem(
                 transaction = Transaction(
                     id = 1,
                     amount = 225999,

@@ -1,10 +1,10 @@
-package com.lilianluca.ledgerly.ui.addexpense
+package com.lilianluca.ledgerly.ui.addtransaction
 
 import androidx.annotation.StringRes
 import com.lilianluca.ledgerly.model.Account
 import com.lilianluca.ledgerly.model.Category
 
-data class AddExpenseUiState(
+data class AddTransactionUiState(
     val amount: String = "",
     val description: String = "",
     val category: Category = Category.FOOD,

@@ -4,19 +4,19 @@
     <string name="action_save">Uložit</string>
     <string name="action_delete">Smazat</string>
 
-    <!-- Expenses -->
-    <string name="expenses_add">Přidat výdaj</string>
-    <string name="expenses_accounts">Účty</string>
-    <string name="expenses_empty">Zatím žádné výdaje</string>
-    <string name="expenses_total_spent">Celkem utraceno</string>
-    <string name="expense_meta">%1$s · %2$s</string>
+    <!-- Transactions -->
+    <string name="transactions_add">Přidat výdaj</string>
+    <string name="transactions_accounts">Účty</string>
+    <string name="transactions_empty">Zatím žádné výdaje</string>
+    <string name="transactions_total_spent">Celkem utraceno</string>
+    <string name="transaction_meta">%1$s · %2$s</string>
 
-    <!-- Add expense -->
-    <string name="add_expense_title">Přidat výdaj</string>
-    <string name="add_expense_amount">Částka</string>
-    <string name="add_expense_description">Popis</string>
-    <string name="add_expense_account">Účet</string>
-    <string name="add_expense_category">Kategorie</string>
+    <!-- Add transaction -->
+    <string name="add_transaction_title">Přidat výdaj</string>
+    <string name="add_transaction_amount">Částka</string>
+    <string name="add_transaction_description">Popis</string>
+    <string name="add_transaction_account">Účet</string>
+    <string name="add_transaction_category">Kategorie</string>
 
     <!-- Accounts -->
     <string name="accounts_add">Přidat účet</string>
