@@ -1,4 +1,4 @@
-package com.lilianluca.ledgerly.ui.addaccount
+package com.lilianluca.ledgerly.ui.accountform
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
@@ -17,9 +17,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class AddAccountViewModel(private val repository: AccountRepository) : ViewModel() {
-    private val _uiState = MutableStateFlow(AddAccountUiState())
-    val uiState: StateFlow<AddAccountUiState> = _uiState.asStateFlow()
+class AccountFormViewModel(private val repository: AccountRepository) : ViewModel() {
+    private val _uiState = MutableStateFlow(AccountFormUiState())
+    val uiState: StateFlow<AccountFormUiState> = _uiState.asStateFlow()
 
     fun onNameChange(value: String) {
         _uiState.update { it.copy(name = value, nameError = null) }
@@ -87,7 +87,7 @@ class AddAccountViewModel(private val repository: AccountRepository) : ViewModel
         val Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as LedgerlyApplication
-                AddAccountViewModel(app.accountRepository)
+                AccountFormViewModel(app.accountRepository)
             }
         }
     }

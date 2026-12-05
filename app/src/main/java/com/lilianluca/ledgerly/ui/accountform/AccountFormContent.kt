@@ -1,4 +1,4 @@
-package com.lilianluca.ledgerly.ui.addaccount
+package com.lilianluca.ledgerly.ui.accountform
 
 import android.content.res.Configuration
 import androidx.compose.foundation.background
@@ -50,8 +50,8 @@ import com.lilianluca.ledgerly.ui.theme.LedgerlyTheme
 import com.lilianluca.ledgerly.util.toCentsOrNull
 
 @Composable
-fun AddAccountContent(
-    uiState: AddAccountUiState,
+fun AccountFormContent(
+    uiState: AccountFormUiState,
     onBack: () -> Unit,
     onNameChange: (String) -> Unit,
     onAccountTypeChange: (AccountType) -> Unit,
@@ -73,21 +73,21 @@ fun AddAccountContent(
         FormHeader(title = stringResource(R.string.add_account_title), onBack = onBack)
         AccountPreview(uiState = uiState, modifier = Modifier.padding(top = 8.dp))
 
-        SectionLabel(text = stringResource(R.string.add_account_name))
+        SectionLabel(text = stringResource(R.string.account_form_name))
         FormTextField(
             value = uiState.name,
             onValueChange = onNameChange,
-            label = stringResource(R.string.add_account_name),
+            label = stringResource(R.string.account_form_name),
             isError = uiState.nameError != null,
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
             modifier = Modifier.fillMaxWidth()
         )
         FieldError(uiState.nameError, Modifier, MAX_ACCOUNT_NAME_LENGTH)
 
-        SectionLabel(text = stringResource(R.string.add_account_type))
+        SectionLabel(text = stringResource(R.string.account_form_type))
         AccountTypePicker(selected = uiState.type, onTypeChange = onAccountTypeChange)
 
-        SectionLabel(text = stringResource(R.string.add_account_initial_balance))
+        SectionLabel(text = stringResource(R.string.account_form_initial_balance))
         // IntrinsicSize.Min: the row is as tall as the field, so the toggle can fill that height.
         Row(
             modifier = Modifier.height(IntrinsicSize.Min),
@@ -104,7 +104,7 @@ fun AddAccountContent(
                 onValueChange = { text ->
                     onInitialBalanceChange(if (isNegative) "-$text" else text)
                 },
-                label = stringResource(R.string.add_account_initial_balance),
+                label = stringResource(R.string.account_form_initial_balance),
                 placeholder = "0",
                 isError = uiState.initialBalanceError != null,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
@@ -122,7 +122,7 @@ fun AddAccountContent(
             FieldError(error = uiState.initialBalanceError)
         } else {
             Text(
-                text = stringResource(R.string.add_account_initial_balance_hint),
+                text = stringResource(R.string.account_form_initial_balance_hint),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 4.dp)
@@ -148,10 +148,10 @@ fun AddAccountContent(
 // The account as it will look in the list. It has no id yet and the color comes from the id,
 // so the preview uses the neutral primary color instead of guessing.
 @Composable
-private fun AccountPreview(uiState: AddAccountUiState, modifier: Modifier = Modifier) {
+private fun AccountPreview(uiState: AccountFormUiState, modifier: Modifier = Modifier) {
     val account = Account(
         id = 0,
-        name = uiState.name.ifBlank { stringResource(R.string.add_account_preview_name) },
+        name = uiState.name.ifBlank { stringResource(R.string.account_form_preview_name) },
         type = uiState.type,
         balance = uiState.initialBalance.toCentsOrNull() ?: 0
     )
@@ -165,7 +165,7 @@ private fun AccountPreview(uiState: AddAccountUiState, modifier: Modifier = Modi
             modifier = Modifier.fillMaxWidth()
         )
         Text(
-            text = stringResource(R.string.add_account_preview_hint),
+            text = stringResource(R.string.account_form_preview_hint),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 4.dp)
@@ -210,8 +210,8 @@ private fun SignToggle(isNegative: Boolean, onToggle: () -> Unit, modifier: Modi
         horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         listOf(
-            Triple(false, "+", R.string.add_account_sign_positive),
-            Triple(true, "−", R.string.add_account_sign_negative)
+            Triple(false, "+", R.string.account_form_sign_positive),
+            Triple(true, "−", R.string.account_form_sign_negative)
         ).forEach { (negative, symbol, description) ->
             val isSelected = negative == isNegative
             val descriptionText = stringResource(description)
@@ -244,8 +244,8 @@ private fun SignToggle(isNegative: Boolean, onToggle: () -> Unit, modifier: Modi
 private fun AddAccountNameTooLongPreview() {
     LedgerlyTheme {
         Surface {
-            AddAccountContent(
-                uiState = AddAccountUiState(
+            AccountFormContent(
+                uiState = AccountFormUiState(
                     name = "Some account name - Name too long",
                     nameError = R.string.error_name_too_long,
                     initialBalanceError = R.string.error_amount_invalid
@@ -267,8 +267,8 @@ private fun AddAccountNameTooLongPreview() {
 private fun AddAccountEmptyPreview() {
     LedgerlyTheme {
         Surface {
-            AddAccountContent(
-                uiState = AddAccountUiState(),
+            AccountFormContent(
+                uiState = AccountFormUiState(),
                 onBack = {},
                 onNameChange = {},
                 onAccountTypeChange = {},

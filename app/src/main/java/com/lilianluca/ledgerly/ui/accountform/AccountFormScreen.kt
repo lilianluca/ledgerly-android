@@ -1,4 +1,4 @@
-package com.lilianluca.ledgerly.ui.addaccount
+package com.lilianluca.ledgerly.ui.accountform
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -8,11 +8,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
-fun AddAccountScreen(
+fun AccountFormScreen(
     onBack: () -> Unit,
     onSaved: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: AddAccountViewModel = viewModel(factory = AddAccountViewModel.Factory)
+    viewModel: AccountFormViewModel = viewModel(factory = AccountFormViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -20,7 +20,7 @@ fun AddAccountScreen(
         if (uiState.isSaved) onSaved()
     }
 
-    AddAccountContent(
+    AccountFormContent(
         uiState = uiState,
         onBack = onBack,
         onNameChange = viewModel::onNameChange,

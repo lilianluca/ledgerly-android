@@ -1,9 +1,9 @@
-package com.lilianluca.ledgerly.ui.addaccount
+package com.lilianluca.ledgerly.ui.accountform
 
 import androidx.annotation.StringRes
 import com.lilianluca.ledgerly.model.AccountType
 
-data class AddAccountUiState(
+data class AccountFormUiState(
     val name: String = "",
     val type: AccountType = AccountType.CHECKING,
     val initialBalance: String = "",

@@ -18,8 +18,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import com.lilianluca.ledgerly.ui.accountform.AccountFormScreen
 import com.lilianluca.ledgerly.ui.accounts.AccountsScreen
-import com.lilianluca.ledgerly.ui.addaccount.AddAccountScreen
 import com.lilianluca.ledgerly.ui.transactionform.TransactionFormScreen
 import com.lilianluca.ledgerly.ui.transactions.TransactionsScreen
 
@@ -102,7 +102,7 @@ fun LedgerlyNavHost(
         }
         composable<AddAccount> {
             Screen {
-                AddAccountScreen(
+                AccountFormScreen(
                     onBack = { navController.popBackStack() },
                     onSaved = { navController.popBackStack() },
                     modifier = Modifier.navigationBarsPadding()

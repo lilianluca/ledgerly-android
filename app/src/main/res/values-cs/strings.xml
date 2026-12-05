@@ -45,14 +45,14 @@
 
     <!-- Add account -->
     <string name="add_account_title">Přidat účet</string>
-    <string name="add_account_name">Název</string>
-    <string name="add_account_initial_balance">Počáteční zůstatek</string>
-    <string name="add_account_initial_balance_hint">Nepovinné, může být záporný</string>
-    <string name="add_account_type">Typ účtu</string>
-    <string name="add_account_preview_name">Nový účet</string>
-    <string name="add_account_preview_hint">Náhled karty · barvu účet dostane po uložení</string>
-    <string name="add_account_sign_positive">Kladný zůstatek</string>
-    <string name="add_account_sign_negative">Záporný zůstatek</string>
+    <string name="account_form_name">Název</string>
+    <string name="account_form_initial_balance">Počáteční zůstatek</string>
+    <string name="account_form_initial_balance_hint">Nepovinné, může být záporný</string>
+    <string name="account_form_type">Typ účtu</string>
+    <string name="account_form_preview_name">Nový účet</string>
+    <string name="account_form_preview_hint">Náhled karty · barvu účet dostane po uložení</string>
+    <string name="account_form_sign_positive">Kladný zůstatek</string>
+    <string name="account_form_sign_negative">Záporný zůstatek</string>
 
     <!-- Errors -->
     <string name="error_amount_invalid">Zadejte platné číslo</string>

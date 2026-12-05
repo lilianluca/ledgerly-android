@@ -45,14 +45,14 @@
 
     <!-- Add account -->
     <string name="add_account_title">Add account</string>
-    <string name="add_account_name">Name</string>
-    <string name="add_account_initial_balance">Initial balance</string>
-    <string name="add_account_initial_balance_hint">Optional, can be negative</string>
-    <string name="add_account_type">Account type</string>
-    <string name="add_account_preview_name">New account</string>
-    <string name="add_account_preview_hint">Card preview · the color is assigned when you save</string>
-    <string name="add_account_sign_positive">Positive balance</string>
-    <string name="add_account_sign_negative">Negative balance</string>
+    <string name="account_form_name">Name</string>
+    <string name="account_form_initial_balance">Initial balance</string>
+    <string name="account_form_initial_balance_hint">Optional, can be negative</string>
+    <string name="account_form_type">Account type</string>
+    <string name="account_form_preview_name">New account</string>
+    <string name="account_form_preview_hint">Card preview · the color is assigned when you save</string>
+    <string name="account_form_sign_positive">Positive balance</string>
+    <string name="account_form_sign_negative">Negative balance</string>
 
     <!-- Errors -->
     <string name="error_amount_invalid">Enter a valid number</string>
