@@ -2,6 +2,7 @@ package com.lilianluca.ledgerly.data
 
 import com.lilianluca.ledgerly.data.local.TransactionDao
 import com.lilianluca.ledgerly.data.local.TransactionEntity
+import com.lilianluca.ledgerly.data.local.legacyCategoryId
 import com.lilianluca.ledgerly.data.local.toEntity
 import com.lilianluca.ledgerly.data.local.toModel
 import com.lilianluca.ledgerly.model.Category
@@ -34,7 +35,7 @@ class RoomTransactionRepository(private val dao: TransactionDao) : TransactionRe
         val entity = TransactionEntity(
             amount = amount,
             description = description,
-            category = category,
+            categoryId = category?.let(::legacyCategoryId),
             date = date,
             type = type,
             accountId = accountId,

@@ -5,7 +5,8 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 
 const val DEFAULT_ACCOUNT_ID = 1L
 
-val CREATE_DEFAULT_ACCOUNT = object : RoomDatabase.Callback() {
+// A brand-new database (not a migrated one) starts with a cash account and the default categories.
+val SEED_DEFAULT_DATA = object : RoomDatabase.Callback() {
     override fun onCreate(db: SupportSQLiteDatabase) {
         db.execSQL(
             """
@@ -13,5 +14,6 @@ val CREATE_DEFAULT_ACCOUNT = object : RoomDatabase.Callback() {
             VALUES ($DEFAULT_ACCOUNT_ID, 'Cash', 'CASH', 0, 0)
             """.trimIndent()
         )
+        db.insertDefaultCategories()
     }
 }
