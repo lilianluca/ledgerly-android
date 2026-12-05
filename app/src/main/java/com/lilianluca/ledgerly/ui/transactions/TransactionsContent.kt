@@ -1,18 +1,21 @@
 package com.lilianluca.ledgerly.ui.transactions
 
 import android.content.res.Configuration
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -62,15 +65,29 @@ fun TransactionsContent(
                     transaction = transaction,
                     accountName = uiState.accountNames[transaction.accountId],
                     toAccountName = transaction.toAccountId?.let { uiState.accountNames[it] },
-                    onDelete = { onDelete(transaction.id) }
+                    onDelete = { onDelete(transaction.id) },
+                    modifier = Modifier
+                        .clip(cardItemShape(index, uiState.transactions.lastIndex))
+                        .background(MaterialTheme.colorScheme.surfaceContainerLow)
                 )
-                if (index < uiState.transactions.lastIndex) {
-                    HorizontalDivider()
-                }
             }
         }
     }
 }
+
+// The rows together look like one card: only the first and the last row have rounded corners.
+private fun cardItemShape(index: Int, lastIndex: Int): Shape {
+    val top = if (index == 0) CardCornerRadius else 0.dp
+    val bottom = if (index == lastIndex) CardCornerRadius else 0.dp
+    return RoundedCornerShape(
+        topStart = top,
+        topEnd = top,
+        bottomStart = bottom,
+        bottomEnd = bottom
+    )
+}
+
+private val CardCornerRadius = 20.dp
 
 @Preview(showBackground = true)
 @Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)

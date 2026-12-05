@@ -27,6 +27,8 @@ import com.lilianluca.ledgerly.R
 import com.lilianluca.ledgerly.model.Category
 import com.lilianluca.ledgerly.model.Transaction
 import com.lilianluca.ledgerly.model.TransactionType
+import com.lilianluca.ledgerly.ui.IconTileBox
+import com.lilianluca.ledgerly.ui.iconTile
 import com.lilianluca.ledgerly.ui.labelRes
 import com.lilianluca.ledgerly.ui.theme.LedgerlyTheme
 import com.lilianluca.ledgerly.ui.theme.income
@@ -69,23 +71,26 @@ fun TransactionItem(
         modifier = modifier
             .fillMaxWidth()
             .clickable { isExpanded = !isExpanded }
-            .padding(vertical = 12.dp)
+            .padding(horizontal = 16.dp, vertical = 10.dp)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            IconTileBox(tile = transaction.iconTile)
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = transaction.description,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    style = MaterialTheme.typography.bodyLarge
+                    style = MaterialTheme.typography.titleMedium
                 )
                 Text(
                     text = meta,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyMedium
+                    style = MaterialTheme.typography.bodySmall
                 )
             }
             Text(
@@ -101,7 +106,7 @@ fun TransactionItem(
         AnimatedVisibility(visible = isExpanded) {
             OutlinedButton(
                 onClick = onDelete,
-                modifier = Modifier.padding(top = 8.dp)
+                modifier = Modifier.padding(start = 52.dp, top = 8.dp)
             ) {
                 Text(text = stringResource(R.string.action_delete))
             }

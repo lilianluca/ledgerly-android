@@ -21,7 +21,7 @@ val OnSurfaceVariantLight = Color(0xFF5E5B73)
 val OutlineLight = Color(0xFF79768F)
 val OutlineVariantLight = Color(0xFFD6D3E6)
 val SurfaceContainerLowestLight = Color(0xFFFFFFFF)
-val SurfaceContainerLowLight = Color(0xFFFAF9FE)
+val SurfaceContainerLowLight = Color(0xFFFFFFFF)
 val SurfaceContainerLight = Color(0xFFEFEEF8)
 val SurfaceContainerHighLight = Color(0xFFE9E8F4)
 val SurfaceContainerHighestLight = Color(0xFFE3E1F0)
@@ -45,14 +45,18 @@ val OnSurfaceVariantDark = Color(0xFFA9A6BF)
 val OutlineDark = Color(0xFF8E8AA8)
 val OutlineVariantDark = Color(0xFF3C3958)
 val SurfaceContainerLowestDark = Color(0xFF0B0A13)
-val SurfaceContainerLowDark = Color(0xFF17162A)
-val SurfaceContainerDark = Color(0xFF1C1A2B)
-val SurfaceContainerHighDark = Color(0xFF24223A)
-val SurfaceContainerHighestDark = Color(0xFF2D2A45)
+val SurfaceContainerLowDark = Color(0xFF1C1A2B)
+val SurfaceContainerDark = Color(0xFF211F33)
+val SurfaceContainerHighDark = Color(0xFF2A2740)
+val SurfaceContainerHighestDark = Color(0xFF322F4C)
 
 private val IncomeLight = Color(0xFF15803D)
 private val IncomeDark = Color(0xFF4ADE80)
 
+// Our colors that Material has no role for pick their light or dark variant by this.
+val ColorScheme.isDark: Boolean
+    get() = surface.luminance() < 0.5f
+
 // Material has no "success" color, so income gets its own green that is readable in both themes.
 val ColorScheme.income: Color
-    get() = if (surface.luminance() < 0.5f) IncomeDark else IncomeLight
+    get() = if (isDark) IncomeDark else IncomeLight
