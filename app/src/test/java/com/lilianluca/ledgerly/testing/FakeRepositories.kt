@@ -1,0 +1,124 @@
+package com.lilianluca.ledgerly.testing
+
+import com.lilianluca.ledgerly.data.AccountRemoval
+import com.lilianluca.ledgerly.data.AccountRepository
+import com.lilianluca.ledgerly.data.TransactionRepository
+import com.lilianluca.ledgerly.data.UserPreferencesRepository
+import com.lilianluca.ledgerly.model.Account
+import com.lilianluca.ledgerly.model.AccountType
+import com.lilianluca.ledgerly.model.Category
+import com.lilianluca.ledgerly.model.Transaction
+import com.lilianluca.ledgerly.model.TransactionType
+import java.time.LocalDate
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
+
+// In-memory stand-ins for the Room and DataStore repositories. The ViewModels only know the
+// interfaces, so tests can give them these and check what was saved, without a database.
+
+class FakeTransactionRepository(initial: List<Transaction> = emptyList()) : TransactionRepository {
+    val transactions = MutableStateFlow(initial)
+
+    override fun observeAll(): Flow<List<Transaction>> = transactions
+
+    override suspend fun add(
+        type: TransactionType,
+        amount: Long,
+        description: String,
+        category: Category?,
+        accountId: Long,
+        toAccountId: Long?,
+        date: LocalDate
+    ) {
+        val id = (transactions.value.maxOfOrNull { it.id } ?: 0) + 1
+        transactions.update {
+            it + Transaction(id, amount, description, category, date, type, accountId, toAccountId)
+        }
+    }
+
+    override suspend fun getById(id: Long): Transaction? = transactions.value.find { it.id == id }
+
+    override suspend fun update(transaction: Transaction) {
+        transactions.update { list ->
+            list.map {
+                if (it.id ==
+                    transaction.id
+                ) {
+                    transaction
+                } else {
+                    it
+                }
+            }
+        }
+    }
+
+    override suspend fun delete(id: Long): Boolean {
+        val found = getById(id) != null
+        transactions.update { list -> list.filterNot { it.id == id } }
+        return found
+    }
+
+    override suspend fun restore(transaction: Transaction) {
+        transactions.update { it + transaction }
+    }
+}
+
+class FakeAccountRepository(initial: List<Account> = emptyList()) : AccountRepository {
+    val accounts = MutableStateFlow(initial)
+
+    override fun observeAll(): Flow<List<Account>> = accounts
+
+    override suspend fun add(name: String, type: AccountType, initialBalance: Long) {
+        val id = (accounts.value.maxOfOrNull { it.id } ?: 0) + 1
+        accounts.update { it + Account(id, name, type, initialBalance, initialBalance) }
+    }
+
+    override suspend fun getById(id: Long): Account? = accounts.value.find { it.id == id }
+
+    override suspend fun update(id: Long, name: String, type: AccountType, initialBalance: Long) {
+        accounts.update { list ->
+            list.map {
+                if (it.id ==
+                    id
+                ) {
+                    it.copy(name = name, type = type, initialBalance = initialBalance)
+                } else {
+                    it
+                }
+            }
+        }
+    }
+
+    override fun observeNames(): Flow<Map<Long, String>> =
+        accounts.map { list -> list.associate { it.id to it.name } }
+
+    override suspend fun remove(id: Long): AccountRemoval {
+        accounts.update { list -> list.filterNot { it.id == id } }
+        return AccountRemoval.DELETED
+    }
+
+    override suspend fun restore(account: Account, removal: AccountRemoval) {
+        accounts.update { it + account }
+    }
+}
+
+class FakeUserPreferencesRepository(lastCategory: Category? = null, lastAccountId: Long? = null) :
+    UserPreferencesRepository {
+    override val lastCategory = MutableStateFlow(lastCategory)
+    override val lastAccountId = MutableStateFlow(lastAccountId)
+    override val changesInCrowns = MutableStateFlow(false)
+
+    override suspend fun setLastCategory(category: Category) {
+        lastCategory.value = category
+    }
+
+    override suspend fun setLastAccountId(id: Long) {
+        lastAccountId.value = id
+    }
+
+    override suspend fun setChangesInCrowns(value: Boolean) {
+        changesInCrowns.value = value
+    }
+}
