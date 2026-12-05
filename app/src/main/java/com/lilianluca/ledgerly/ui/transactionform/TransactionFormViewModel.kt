@@ -31,7 +31,10 @@ class TransactionFormViewModel(
     private val accountRepository: AccountRepository,
     private val preferencesRepository: UserPreferencesRepository
 ) : ViewModel() {
-    private val _uiState = MutableStateFlow(TransactionFormUiState(editingId = editingId))
+    private val _uiState = MutableStateFlow(
+        // Both modes load something: the transaction, or the last used category and account.
+        TransactionFormUiState(editingId = editingId, isLoading = true)
+    )
     val uiState: StateFlow<TransactionFormUiState> = _uiState.asStateFlow()
 
     init {
@@ -41,19 +44,18 @@ class TransactionFormViewModel(
     private fun loadDefaults() {
         viewModelScope.launch {
             val category = preferencesRepository.lastCategory.first()
-            if (category != null) {
-                _uiState.update { it.copy(category = category) }
-            }
-
             val accounts = accountRepository.observeAll().first()
             val lastAccountId = preferencesRepository.lastAccountId.first()
             val selectedAccount = accounts.find { it.id == lastAccountId } ?: accounts.firstOrNull()
             val toAccount = accounts.firstOrNull { it.id != selectedAccount?.id }
             _uiState.update {
+                // One update with everything, so the form appears complete at once.
                 it.copy(
+                    category = category ?: it.category,
                     accounts = accounts,
                     selectedAccountId = selectedAccount?.id,
-                    selectedToAccountId = toAccount?.id
+                    selectedToAccountId = toAccount?.id,
+                    isLoading = false
                 )
             }
         }
@@ -81,7 +83,8 @@ class TransactionFormViewModel(
                     // Only a transfer has a target; others get one ready in case the type changes.
                     selectedToAccountId = transaction.toAccountId
                         ?: accounts.firstOrNull { a -> a.id != transaction.accountId }?.id,
-                    date = transaction.date
+                    date = transaction.date,
+                    isLoading = false
                 )
             }
         }

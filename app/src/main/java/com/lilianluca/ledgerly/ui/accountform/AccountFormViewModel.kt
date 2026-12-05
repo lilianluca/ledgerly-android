@@ -24,7 +24,10 @@ class AccountFormViewModel(
     private val editingId: Long?,
     private val repository: AccountRepository
 ) : ViewModel() {
-    private val _uiState = MutableStateFlow(AccountFormUiState(editingId = editingId))
+    private val _uiState = MutableStateFlow(
+        // A new account starts empty; only an edited one has something to load.
+        AccountFormUiState(editingId = editingId, isLoading = editingId != null)
+    )
     val uiState: StateFlow<AccountFormUiState> = _uiState.asStateFlow()
 
     init {
@@ -49,7 +52,8 @@ class AccountFormViewModel(
                     } else {
                         account.initialBalance.toAmountInput()
                     },
-                    transactionsTotal = account.balance - account.initialBalance
+                    transactionsTotal = account.balance - account.initialBalance,
+                    isLoading = false
                 )
             }
         }

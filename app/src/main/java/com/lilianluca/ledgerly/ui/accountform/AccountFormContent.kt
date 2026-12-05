@@ -80,6 +80,8 @@ fun AccountFormContent(
                 null
             }
         )
+        // Until the values are loaded, only the header (with Back) is shown.
+        if (uiState.isLoading) return@Column
         AccountPreview(uiState = uiState, modifier = Modifier.padding(top = 8.dp))
 
         SectionLabel(text = stringResource(R.string.account_form_name))

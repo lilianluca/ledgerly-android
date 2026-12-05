@@ -71,6 +71,8 @@ fun TransactionFormContent(
                 null
             }
         )
+        // Until the values are loaded, only the header (with Back) is shown.
+        if (uiState.isLoading) return@Column
         TransactionTypeChips(
             selected = uiState.type,
             onTypeChange = onTypeChange,

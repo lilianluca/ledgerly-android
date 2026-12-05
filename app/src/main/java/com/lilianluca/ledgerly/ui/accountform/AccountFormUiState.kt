@@ -15,6 +15,9 @@ data class AccountFormUiState(
     @param:StringRes val nameError: Int? = null,
     @param:StringRes val initialBalanceError: Int? = null,
 
+    // True until the saved values are loaded, so the fields do not show defaults first
+    // and then jump to the real values (or get typed into and overwritten).
+    val isLoading: Boolean = false,
     val isSaving: Boolean = false,
     val isSaved: Boolean = false
 ) {
