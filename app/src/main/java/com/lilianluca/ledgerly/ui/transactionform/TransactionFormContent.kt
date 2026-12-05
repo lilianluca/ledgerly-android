@@ -14,14 +14,11 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -32,6 +29,7 @@ import com.lilianluca.ledgerly.model.AccountType
 import com.lilianluca.ledgerly.model.Category
 import com.lilianluca.ledgerly.model.TransactionType
 import com.lilianluca.ledgerly.ui.FieldError
+import com.lilianluca.ledgerly.ui.FormDeleteButton
 import com.lilianluca.ledgerly.ui.FormHeader
 import com.lilianluca.ledgerly.ui.SectionLabel
 import com.lilianluca.ledgerly.ui.labelRes
@@ -68,15 +66,7 @@ fun TransactionFormContent(
             },
             onBack = onBack,
             action = if (uiState.isEditing) {
-                {
-                    IconButton(onClick = onDelete, enabled = !uiState.isSaving) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_delete),
-                            contentDescription = stringResource(R.string.action_delete),
-                            tint = MaterialTheme.colorScheme.error
-                        )
-                    }
-                }
+                { FormDeleteButton(onClick = onDelete, enabled = !uiState.isSaving) }
             } else {
                 null
             }

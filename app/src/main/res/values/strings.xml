@@ -81,4 +81,5 @@
     <string name="account_type_checking">Checking</string>
     <string name="account_type_savings">Savings</string>
     <string name="transaction_deleted">Transaction deleted</string>
+    <string name="account_deleted">Account deleted</string>
 </resources>

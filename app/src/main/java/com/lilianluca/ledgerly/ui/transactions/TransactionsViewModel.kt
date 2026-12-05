@@ -23,11 +23,13 @@ class TransactionsViewModel(
 ) : ViewModel() {
     val uiState: StateFlow<TransactionsUiState> = combine(
         repository.observeAll(),
-        accountRepository.observeAll()
-    ) { transactions, accounts ->
+        accountRepository.observeAll(),
+        accountRepository.observeNames()
+    ) { transactions, accounts, accountNames ->
         TransactionsUiState(
             transactions = transactions,
-            accounts = accounts
+            accounts = accounts,
+            accountNames = accountNames
         )
     }
         .stateIn(

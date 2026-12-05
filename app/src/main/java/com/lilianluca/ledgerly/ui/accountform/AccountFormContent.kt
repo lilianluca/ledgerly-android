@@ -40,6 +40,7 @@ import com.lilianluca.ledgerly.model.MAX_ACCOUNT_NAME_LENGTH
 import com.lilianluca.ledgerly.ui.AccountCard
 import com.lilianluca.ledgerly.ui.AccountColors
 import com.lilianluca.ledgerly.ui.FieldError
+import com.lilianluca.ledgerly.ui.FormDeleteButton
 import com.lilianluca.ledgerly.ui.FormHeader
 import com.lilianluca.ledgerly.ui.FormTextField
 import com.lilianluca.ledgerly.ui.SectionLabel
@@ -59,6 +60,7 @@ fun AccountFormContent(
     onInitialBalanceChange: (String) -> Unit,
     onToggleInitialBalanceSign: () -> Unit,
     onSave: () -> Unit,
+    onDelete: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     // The sign lives in the text ("-1500"), as before; the UI only shows it as the +/- toggle.
@@ -77,7 +79,12 @@ fun AccountFormContent(
             } else {
                 stringResource(R.string.add_account_title)
             },
-            onBack = onBack
+            onBack = onBack,
+            action = if (uiState.isEditing) {
+                { FormDeleteButton(onClick = onDelete, enabled = !uiState.isSaving) }
+            } else {
+                null
+            }
         )
         AccountPreview(uiState = uiState, modifier = Modifier.padding(top = 8.dp))
 
@@ -270,7 +277,8 @@ private fun AccountFormNameTooLongPreview() {
                 onAccountTypeChange = {},
                 onInitialBalanceChange = {},
                 onToggleInitialBalanceSign = {},
-                onSave = {}
+                onSave = {},
+                onDelete = {}
             )
         }
     }
@@ -289,7 +297,8 @@ private fun AccountFormEmptyPreview() {
                 onAccountTypeChange = {},
                 onInitialBalanceChange = {},
                 onToggleInitialBalanceSign = {},
-                onSave = {}
+                onSave = {},
+                onDelete = {}
             )
         }
     }
@@ -315,7 +324,8 @@ private fun AccountFormEditPreview() {
                 onAccountTypeChange = {},
                 onInitialBalanceChange = {},
                 onToggleInitialBalanceSign = {},
-                onSave = {}
+                onSave = {},
+                onDelete = {}
             )
         }
     }

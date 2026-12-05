@@ -26,6 +26,7 @@ import com.lilianluca.ledgerly.ui.transactions.TransactionsScreen
 // One fade for screens and the bottom bar (LedgerlyApp), so they change together.
 // 700 ms is the Navigation default we had so far.
 private const val DELETE_REQUEST_KEY = "delete_transaction_id"
+private const val DELETE_ACCOUNT_REQUEST_KEY = "delete_account_id"
 
 internal val ScreenFadeSpec = tween<Float>(durationMillis = 700)
 
@@ -92,11 +93,20 @@ fun LedgerlyNavHost(
             }
         }
 
-        composable<AccountList> {
+        composable<AccountList> { entry ->
+            // The same result passing as for deleted transactions above.
+            val removeRequest by entry.savedStateHandle
+                .getStateFlow<Long?>(DELETE_ACCOUNT_REQUEST_KEY, null)
+                .collectAsStateWithLifecycle()
             Screen {
                 AccountsScreen(
                     onNavigateToAdd = { navController.navigate(AddAccount) },
                     onAccountClick = { id -> navController.navigate(EditAccount(id)) },
+                    removeRequest = removeRequest,
+                    onRemoveRequestHandled = {
+                        entry.savedStateHandle[DELETE_ACCOUNT_REQUEST_KEY] = null
+                    },
+                    snackbarHostState = snackbarHostState,
                     contentPadding = PaddingValues(bottom = listBottomPadding)
                 )
             }
@@ -106,6 +116,8 @@ fun LedgerlyNavHost(
                 AccountFormScreen(
                     onBack = { navController.popBackStack() },
                     onSaved = { navController.popBackStack() },
+                    // A new account has nothing to delete; the form shows no delete button.
+                    onDelete = {},
                     modifier = Modifier.navigationBarsPadding()
                 )
             }
@@ -116,6 +128,11 @@ fun LedgerlyNavHost(
                 AccountFormScreen(
                     onBack = { navController.popBackStack() },
                     onSaved = { navController.popBackStack() },
+                    onDelete = { id ->
+                        navController.previousBackStackEntry?.savedStateHandle
+                            ?.set(DELETE_ACCOUNT_REQUEST_KEY, id)
+                        navController.popBackStack()
+                    },
                     modifier = Modifier.navigationBarsPadding()
                 )
             }

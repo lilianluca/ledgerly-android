@@ -35,6 +35,26 @@ class RoomAccountRepository(private val dao: AccountDao) : AccountRepository {
         dao.update(id = id, name = name, type = type, initialBalance = initialBalance)
     }
 
+    override fun observeNames(): Flow<Map<Long, String>> =
+        dao.observeNames().map { names -> names.associate { it.id to it.name } }
+
+    override suspend fun remove(id: Long): AccountRemoval =
+        if (dao.deleteOrArchive(id)) AccountRemoval.ARCHIVED else AccountRemoval.DELETED
+
+    override suspend fun restore(account: Account, removal: AccountRemoval) {
+        when (removal) {
+            AccountRemoval.ARCHIVED -> dao.setArchived(account.id, archived = false)
+            AccountRemoval.DELETED -> dao.insert(
+                AccountEntity(
+                    id = account.id,
+                    name = account.name,
+                    type = account.type,
+                    initialBalance = account.initialBalance
+                )
+            )
+        }
+    }
+
     // The entity skips the form's checks, so the same rules are enforced before saving.
     private fun requireValidName(name: String) {
         require(name.isNotBlank()) { "Account name must not be blank" }

@@ -58,6 +58,18 @@ fun FormHeader(
     }
 }
 
+// The trash icon for FormHeader's action, shown when a form edits an existing item.
+@Composable
+fun FormDeleteButton(onClick: () -> Unit, enabled: Boolean = true) {
+    IconButton(onClick = onClick, enabled = enabled) {
+        Icon(
+            painter = painterResource(R.drawable.ic_delete),
+            contentDescription = stringResource(R.string.action_delete),
+            tint = MaterialTheme.colorScheme.error
+        )
+    }
+}
+
 @Composable
 fun SectionLabel(text: String, modifier: Modifier = Modifier) {
     Text(

@@ -81,4 +81,5 @@
     <string name="account_type_checking">Běžný účet</string>
     <string name="account_type_savings">Spořicí účet</string>
     <string name="transaction_deleted">Transakce smazána</string>
+    <string name="account_deleted">Účet smazán</string>
 </resources>

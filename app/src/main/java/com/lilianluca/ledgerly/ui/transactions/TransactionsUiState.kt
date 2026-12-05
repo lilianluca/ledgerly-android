@@ -10,10 +10,10 @@ data class TransactionsUiState(
     val transactions: List<Transaction> = emptyList(),
     val accounts: List<Account> = emptyList(),
     // A parameter, not YearMonth.now() inside the properties, so tests can choose the month.
-    val currentMonth: YearMonth = YearMonth.now()
-) {
+    val currentMonth: YearMonth = YearMonth.now(),
+    // Includes archived accounts, which are not in accounts: their transactions keep the name.
     val accountNames: Map<Long, String> = accounts.associate { it.id to it.name }
-
+) {
     val totalBalance: Long = accounts.sumOf { it.balance }
 
     private val monthTransactions = transactions.filter { YearMonth.from(it.date) == currentMonth }

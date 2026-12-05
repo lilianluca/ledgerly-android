@@ -11,6 +11,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 fun AccountFormScreen(
     onBack: () -> Unit,
     onSaved: () -> Unit,
+    // Edit mode only; the accounts screen does the delete so it can offer "Undo".
+    onDelete: (id: Long) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: AccountFormViewModel = viewModel(factory = AccountFormViewModel.Factory)
 ) {
@@ -28,6 +30,7 @@ fun AccountFormScreen(
         onInitialBalanceChange = viewModel::onInitialBalanceChange,
         onToggleInitialBalanceSign = viewModel::onToggleInitialBalanceSign,
         onSave = viewModel::save,
+        onDelete = { uiState.editingId?.let(onDelete) },
         modifier = modifier
     )
 }
