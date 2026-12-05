@@ -1,5 +1,7 @@
 package com.lilianluca.ledgerly.ui.navigation
 
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -26,7 +28,11 @@ fun LedgerlyNavHost(
     NavHost(
         navController = navController,
         startDestination = TransactionList,
-        modifier = modifier
+        modifier = modifier,
+        // By default back shrinks the screen to 70 % (scaleOut). A plain cross-fade, the same
+        // as for forward navigation, looks calmer; the back button works the same either way.
+        predictivePopEnterTransition = { fadeIn() },
+        predictivePopExitTransition = { fadeOut() }
     ) {
         composable<TransactionList> {
             Screen {
@@ -62,8 +68,8 @@ fun LedgerlyNavHost(
     }
 }
 
-// Screens must not be transparent: during the predictive back animation the current screen
-// shrinks above the previous one, and without a background both would show through each other.
+// Screens must not be transparent: during a transition two screens are drawn at once,
+// and without a background they would show through each other.
 @Composable
 private fun Screen(content: @Composable () -> Unit) {
     Box(
