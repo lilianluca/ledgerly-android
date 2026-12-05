@@ -172,4 +172,12 @@
         <item quantity="many">%1$d transakce</item>
         <item quantity="other">%1$d transakcí</item>
     </plurals>
+    <string name="statistics_savings_title">Úspory a utrácení</string>
+    <string name="statistics_savings_left">zůstalo</string>
+    <string name="statistics_savings_overspent">přečerpáno</string>
+    <string name="statistics_savings_no_income">bez příjmů</string>
+    <string name="statistics_no_income">Tento měsíc nepřišly žádné příjmy</string>
+    <string name="statistics_overspent">Utraceno o %1$s víc, než přišlo</string>
+    <string name="statistics_savings_description">Z příjmů zůstalo %1$d %%, nezbytné výdaje %2$d %%, zbytné %3$d %%</string>
+    <string name="statistics_spending_description">Výdaje: nezbytné %1$d %%, zbytné %2$d %%</string>
 </resources>

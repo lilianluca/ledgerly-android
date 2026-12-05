@@ -52,6 +52,8 @@ val SurfaceContainerHighestDark = Color(0xFF322F4C)
 
 private val IncomeLight = Color(0xFF15803D)
 private val IncomeDark = Color(0xFF4ADE80)
+private val EssentialLight = Color(0xFFB3AFCB)
+private val EssentialDark = Color(0xFF5A5675)
 
 // Our colors that Material has no role for pick their light or dark variant by this.
 val ColorScheme.isDark: Boolean
@@ -60,3 +62,8 @@ val ColorScheme.isDark: Boolean
 // Material has no "success" color, so income gets its own green that is readable in both themes.
 val ColorScheme.income: Color
     get() = if (isDark) IncomeDark else IncomeLight
+
+// Essential spending in the savings donut: a quiet gray-violet, so the discretionary part
+// (in primary) is the one that stands out.
+val ColorScheme.essential: Color
+    get() = if (isDark) EssentialDark else EssentialLight

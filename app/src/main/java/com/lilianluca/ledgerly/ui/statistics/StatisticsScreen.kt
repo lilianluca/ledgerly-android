@@ -105,6 +105,15 @@ fun StatisticsContent(
                 previousMonth = uiState.previousMonth
             )
         }
+        item { SectionTitle(stringResource(R.string.statistics_savings_title)) }
+        item {
+            SavingsCard(
+                income = uiState.income,
+                essential = uiState.essentialExpenses,
+                discretionary = uiState.discretionaryExpenses,
+                savingsRatePercent = uiState.savingsRatePercent
+            )
+        }
         item { SectionTitle(stringResource(R.string.statistics_by_category)) }
         item {
             CategoryBreakdownCard(

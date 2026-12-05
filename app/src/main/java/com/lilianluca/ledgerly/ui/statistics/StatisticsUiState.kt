@@ -26,6 +26,21 @@ data class StatisticsUiState(
     // What is left from the income; negative when more was spent than earned.
     val remaining: Long = income - expenses
 
+    // Expenses split by the category's "essential" switch (needs vs wants).
+    val essentialExpenses: Long = transactions
+        .filter {
+            it.type == TransactionType.EXPENSE &&
+                YearMonth.from(it.date) == selectedMonth &&
+                it.category?.isEssential == true
+        }
+        .sumOf { it.amount }
+    val discretionaryExpenses: Long = expenses - essentialExpenses
+
+    // Part of the income that was left, rounded; negative when more was spent than came in,
+    // null without income (a part of nothing has no percentage).
+    val savingsRatePercent: Int? =
+        if (income > 0) (remaining * 100.0 / income).roundToInt() else null
+
     val previousExpenses: Long = total(previousMonth, TransactionType.EXPENSE)
 
     // Change of expenses against the previous month, in hellers and in percent.

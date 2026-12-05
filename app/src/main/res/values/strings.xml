@@ -169,4 +169,12 @@
         <item quantity="one">%1$d transaction</item>
         <item quantity="other">%1$d transactions</item>
     </plurals>
+    <string name="statistics_savings_title">Savings and spending</string>
+    <string name="statistics_savings_left">left</string>
+    <string name="statistics_savings_overspent">overspent</string>
+    <string name="statistics_savings_no_income">no income</string>
+    <string name="statistics_no_income">No income this month</string>
+    <string name="statistics_overspent">Spent %1$s more than came in</string>
+    <string name="statistics_savings_description">%1$d %% of the income left, essential spending %2$d %%, discretionary %3$d %%</string>
+    <string name="statistics_spending_description">Spending: essential %1$d %%, discretionary %2$d %%</string>
 </resources>

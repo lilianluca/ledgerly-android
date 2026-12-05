@@ -211,4 +211,41 @@ class StatisticsUiStateTest {
 
         assertEquals(listOf(newer, older), state(older, newer).topExpenses)
     }
+
+    @Test
+    fun essentialAndDiscretionary_splitByCategorySwitch() {
+        val state = state(
+            expense(10_000, december.atDay(1), TestCategories.groceries),
+            expense(3_000, december.atDay(2), TestCategories.entertainment),
+            expense(50_000, november.atDay(5), TestCategories.entertainment)
+        )
+
+        assertEquals(10_000, state.essentialExpenses)
+        assertEquals(3_000, state.discretionaryExpenses)
+    }
+
+    @Test
+    fun savingsRate_partOfIncomeLeft() {
+        val state = state(
+            income(4_500_000, december.atDay(1)),
+            expense(1_537_190, december.atDay(2))
+        )
+
+        assertEquals(66, state.savingsRatePercent)
+    }
+
+    @Test
+    fun savingsRate_negativeWhenOverspent() {
+        val state = state(
+            income(4_500_000, december.atDay(1)),
+            expense(5_230_000, december.atDay(2))
+        )
+
+        assertEquals(-16, state.savingsRatePercent)
+    }
+
+    @Test
+    fun savingsRate_nullWithoutIncome() {
+        assertNull(state(expense(10_000, december.atDay(1))).savingsRatePercent)
+    }
 }

@@ -105,7 +105,12 @@ fun StatisticsSummaryCard(
                 LabeledAmount(
                     label = stringResource(R.string.statistics_remaining),
                     amount = if (remaining > 0) "+${remaining.toCzk()}" else remaining.toCzk(),
-                    color = MaterialTheme.colorScheme.onSurface,
+                    // Red when more was spent than came in, as in the K4 mockup.
+                    color = if (remaining < 0) {
+                        MaterialTheme.colorScheme.error
+                    } else {
+                        MaterialTheme.colorScheme.onSurface
+                    },
                     modifier = Modifier.weight(1f)
                 )
             }
