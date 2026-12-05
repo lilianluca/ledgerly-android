@@ -22,12 +22,20 @@ android {
         minSdk = 26
         targetSdk = 37
         versionCode = 1
-        versionName = "1.0"
+        // Matches the git tag of the release (v0.1.0).
+        versionName = "0.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
+        // The development build gets its own id, so it installs next to the real app instead of
+        // replacing it: separate icon, database and settings. Its name and icon come from
+        // src/debug/res, which overrides src/main/res for this build type only.
+        debug {
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+        }
         release {
             optimization {
                 enable = true

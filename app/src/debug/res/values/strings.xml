@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Overrides the name from src/main for the debug build, so the two apps can be told apart
+         on the home screen. -->
+    <string name="app_name" translatable="false">Ledgerly Dev</string>
+</resources>
