@@ -14,6 +14,8 @@ data class TransactionsUiState(
 ) {
     val accountNames: Map<Long, String> = accounts.associate { it.id to it.name }
 
+    val totalBalance: Long = accounts.sumOf { it.balance }
+
     private val monthTransactions = transactions.filter { YearMonth.from(it.date) == currentMonth }
 
     val monthSpent = monthTransactions

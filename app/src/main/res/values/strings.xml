@@ -15,6 +15,7 @@
     <string name="transactions_month_income">Income</string>
     <string name="transactions_month_ratio">Spending is %1$d%% of income</string>
     <string name="transactions_month_no_income">No income this month yet</string>
+    <string name="transactions_total">Total</string>
     <string name="transactions_today">Today</string>
     <string name="transactions_yesterday">Yesterday</string>
 

@@ -1,5 +1,7 @@
 package com.lilianluca.ledgerly.ui.transactions
 
+import com.lilianluca.ledgerly.model.Account
+import com.lilianluca.ledgerly.model.AccountType
 import com.lilianluca.ledgerly.model.Category
 import com.lilianluca.ledgerly.model.Transaction
 import com.lilianluca.ledgerly.model.TransactionType
@@ -120,5 +122,18 @@ class TransactionsUiStateTest {
             state.transactionsByDay.keys.toList()
         )
         assertEquals(listOf(newest, sameDay), state.transactionsByDay[LocalDate.of(2026, 12, 5)])
+    }
+
+    @Test
+    fun totalBalance_sumsAllAccountsIncludingNegative() {
+        val state = TransactionsUiState(
+            accounts = listOf(
+                Account(id = 1, name = "Cash", type = AccountType.CASH, balance = 150_000),
+                Account(id = 2, name = "Bank", type = AccountType.CHECKING, balance = 2_500_000),
+                Account(id = 3, name = "Card", type = AccountType.CASH, balance = -250_000)
+            )
+        )
+
+        assertEquals(2_400_000L, state.totalBalance)
     }
 }
