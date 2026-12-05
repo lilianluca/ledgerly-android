@@ -7,6 +7,8 @@ import com.lilianluca.ledgerly.model.TransactionType
 import java.time.LocalDate
 
 data class AddTransactionUiState(
+    // Null for a new transaction; the id of the transaction being edited otherwise.
+    val editingId: Long? = null,
     val type: TransactionType = TransactionType.EXPENSE,
     val amount: String = "",
     val description: String = "",
@@ -22,4 +24,6 @@ data class AddTransactionUiState(
 
     val isSaving: Boolean = false,
     val isSaved: Boolean = false
-)
+) {
+    val isEditing: Boolean get() = editingId != null
+}

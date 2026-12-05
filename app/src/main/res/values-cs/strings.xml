@@ -20,6 +20,7 @@
 
     <!-- Add transaction -->
     <string name="add_transaction_title">Nová transakce</string>
+    <string name="edit_transaction_title">Upravit transakci</string>
     <string name="add_transaction_amount">Částka</string>
     <string name="add_transaction_description">Popis</string>
     <string name="add_transaction_account">Účet</string>

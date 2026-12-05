@@ -36,14 +36,17 @@ fun LedgerlyNavHost(
         modifier = modifier,
         enterTransition = { fadeIn(ScreenFadeSpec) },
         exitTransition = { fadeOut(ScreenFadeSpec) },
-        // By default back shrinks the screen to 70 % (scaleOut). A plain cross-fade, the same
+        // By default, back shrinks the screen to 70 % (scaleOut). A plain cross-fade, the same
         // as for forward navigation, looks calmer; the back button works the same either way.
         predictivePopEnterTransition = { fadeIn() },
         predictivePopExitTransition = { fadeOut() }
     ) {
         composable<TransactionList> {
             Screen {
-                TransactionsScreen(contentPadding = PaddingValues(bottom = listBottomPadding))
+                TransactionsScreen(
+                    onTransactionClick = { id -> navController.navigate(EditTransaction(id)) },
+                    contentPadding = PaddingValues(bottom = listBottomPadding)
+                )
             }
         }
         composable<AddTransaction> {
@@ -55,6 +58,17 @@ fun LedgerlyNavHost(
                 )
             }
         }
+        // The same screen as AddTransaction; its ViewModel reads the id from the route.
+        composable<EditTransaction> {
+            Screen {
+                AddTransactionScreen(
+                    onBack = { navController.popBackStack() },
+                    onSaved = { navController.popBackStack() },
+                    modifier = Modifier.navigationBarsPadding()
+                )
+            }
+        }
+
         composable<AccountList> {
             Screen {
                 AccountsScreen(

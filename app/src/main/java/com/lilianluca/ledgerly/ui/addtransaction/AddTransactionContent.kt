@@ -14,11 +14,14 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -47,6 +50,7 @@ fun AddTransactionContent(
     onToAccountChange: (Long) -> Unit,
     onDateChange: (LocalDate) -> Unit,
     onSave: () -> Unit,
+    onDelete: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -56,7 +60,27 @@ fun AddTransactionContent(
             .padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        FormHeader(title = stringResource(R.string.add_transaction_title), onBack = onBack)
+        FormHeader(
+            title = if (uiState.isEditing) {
+                stringResource(R.string.edit_transaction_title)
+            } else {
+                stringResource(R.string.add_transaction_title)
+            },
+            onBack = onBack,
+            action = if (uiState.isEditing) {
+                {
+                    IconButton(onClick = onDelete, enabled = !uiState.isSaving) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_delete),
+                            contentDescription = stringResource(R.string.action_delete),
+                            tint = MaterialTheme.colorScheme.error
+                        )
+                    }
+                }
+            } else {
+                null
+            }
+        )
         TransactionTypeChips(
             selected = uiState.type,
             onTypeChange = onTypeChange,
@@ -186,7 +210,8 @@ private fun AddTransactionContentPreview() {
                 onAccountChange = {},
                 onToAccountChange = {},
                 onDateChange = {},
-                onSave = {}
+                onSave = {},
+                onDelete = {}
             )
         }
     }
@@ -214,7 +239,8 @@ private fun AddTransactionContentErrorsPreview() {
                 onAccountChange = {},
                 onToAccountChange = {},
                 onDateChange = {},
-                onSave = {}
+                onSave = {},
+                onDelete = {}
             )
         }
     }
@@ -228,6 +254,8 @@ private fun AddTransactionContentIncomePreview() {
         Surface {
             AddTransactionContent(
                 uiState = AddTransactionUiState(
+                    // Edit mode: different title and a delete icon in the header.
+                    editingId = 7,
                     type = TransactionType.INCOME,
                     amount = "45000",
                     description = "Salary",
@@ -242,7 +270,8 @@ private fun AddTransactionContentIncomePreview() {
                 onAccountChange = {},
                 onToAccountChange = {},
                 onDateChange = {},
-                onSave = {}
+                onSave = {},
+                onDelete = {}
             )
         }
     }
@@ -271,7 +300,8 @@ private fun AddTransactionContentTransferPreview() {
                 onAccountChange = {},
                 onToAccountChange = {},
                 onDateChange = {},
-                onSave = {}
+                onSave = {},
+                onDelete = {}
             )
         }
     }

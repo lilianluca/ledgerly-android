@@ -19,5 +19,11 @@ interface TransactionRepository {
         date: LocalDate = LocalDate.now()
     )
 
+    suspend fun getById(id: Long): Transaction?
+
+    // The Transaction model checks its own rules (positive amount, transfer accounts...)
+    // when it is created, so an invalid transaction cannot even reach this call.
+    suspend fun update(transaction: Transaction)
+
     suspend fun delete(id: Long): Boolean
 }

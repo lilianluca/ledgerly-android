@@ -23,6 +23,7 @@
 
     <!-- Add transaction -->
     <string name="add_transaction_title">New transaction</string>
+    <string name="edit_transaction_title">Edit transaction</string>
     <string name="add_transaction_amount">Amount</string>
     <string name="add_transaction_description">Description</string>
     <string name="add_transaction_account">Account</string>

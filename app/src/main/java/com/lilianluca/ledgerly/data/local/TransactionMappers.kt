@@ -12,3 +12,14 @@ fun TransactionEntity.toModel(): Transaction = Transaction(
     accountId = accountId,
     toAccountId = toAccountId
 )
+
+fun Transaction.toEntity(): TransactionEntity = TransactionEntity(
+    id = id,
+    amount = amount,
+    description = description,
+    category = category,
+    date = date,
+    type = type,
+    accountId = accountId,
+    toAccountId = toAccountId
+)

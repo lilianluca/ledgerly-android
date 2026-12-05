@@ -33,7 +33,12 @@ import com.lilianluca.ledgerly.R
 // Small building blocks shared by the forms (new transaction, new account).
 
 @Composable
-fun FormHeader(title: String, onBack: () -> Unit, modifier: Modifier = Modifier) {
+fun FormHeader(
+    title: String,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    action: (@Composable () -> Unit)? = null
+) {
     Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onBack) {
             Icon(
@@ -47,8 +52,9 @@ fun FormHeader(title: String, onBack: () -> Unit, modifier: Modifier = Modifier)
             textAlign = TextAlign.Center,
             modifier = Modifier.weight(1f)
         )
-        // Same width as the back button, so the title is centered on the screen.
-        Spacer(modifier = Modifier.size(48.dp))
+        // An optional icon button on the right; otherwise an empty space of the same width
+        // as the back button, so the title stays centered on the screen.
+        if (action != null) action() else Spacer(modifier = Modifier.size(48.dp))
     }
 }
 

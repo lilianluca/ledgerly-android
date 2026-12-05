@@ -1,7 +1,6 @@
 package com.lilianluca.ledgerly.ui.transactions
 
 import android.content.res.Configuration
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -9,21 +8,15 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.lilianluca.ledgerly.R
 import com.lilianluca.ledgerly.model.Category
 import com.lilianluca.ledgerly.model.Transaction
 import com.lilianluca.ledgerly.model.TransactionType
@@ -40,10 +33,9 @@ fun TransactionItem(
     transaction: Transaction,
     accountName: String?,
     toAccountName: String?,
-    onDelete: () -> Unit,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var isExpanded by rememberSaveable { mutableStateOf(false) }
     val isIncome = transaction.type == TransactionType.INCOME
     val isTransfer = transaction.type == TransactionType.TRANSFER
 
@@ -63,50 +55,39 @@ fun TransactionItem(
     // The date is not here: the list shows it once above each day.
     val meta = listOfNotNull(stringResource(label), accounts).joinToString(separator = " · ")
 
-    Column(
+    Row(
         modifier = modifier
             .fillMaxWidth()
-            .clickable { isExpanded = !isExpanded }
-            .padding(horizontal = 16.dp, vertical = 10.dp)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            IconTileBox(tile = transaction.iconTile)
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = transaction.description,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    style = MaterialTheme.typography.titleMedium
-                )
-                Text(
-                    text = meta,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall
-                )
-            }
+        IconTileBox(tile = transaction.iconTile)
+        Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = amountText,
-                color = if (isIncome) {
-                    MaterialTheme.colorScheme.income
-                } else {
-                    MaterialTheme.colorScheme.onSurface
-                },
+                text = transaction.description,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.titleMedium
             )
+            Text(
+                text = meta,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall
+            )
         }
-        AnimatedVisibility(visible = isExpanded) {
-            OutlinedButton(
-                onClick = onDelete,
-                modifier = Modifier.padding(start = 52.dp, top = 8.dp)
-            ) {
-                Text(text = stringResource(R.string.action_delete))
-            }
-        }
+        Text(
+            text = amountText,
+            color = if (isIncome) {
+                MaterialTheme.colorScheme.income
+            } else {
+                MaterialTheme.colorScheme.onSurface
+            },
+            style = MaterialTheme.typography.titleMedium
+        )
     }
 }
 
@@ -130,7 +111,7 @@ private fun TransactionItemExpensePreview() {
                 ),
                 accountName = "Cash",
                 toAccountName = null,
-                onDelete = {}
+                onClick = {}
             )
         }
     }
@@ -154,7 +135,7 @@ private fun TransactionItemIncomePreview() {
                 ),
                 accountName = "Air Bank",
                 toAccountName = null,
-                onDelete = {}
+                onClick = {}
             )
         }
     }
@@ -179,7 +160,7 @@ private fun TransactionItemTransferPreview() {
                 ),
                 accountName = "Air Bank",
                 toAccountName = "Cash",
-                onDelete = {}
+                onClick = {}
             )
         }
     }

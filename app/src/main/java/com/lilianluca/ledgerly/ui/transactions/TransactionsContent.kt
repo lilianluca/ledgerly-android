@@ -40,7 +40,7 @@ import java.time.LocalDate
 @Composable
 fun TransactionsContent(
     uiState: TransactionsUiState,
-    onDelete: (Long) -> Unit,
+    onTransactionClick: (Long) -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues()
 ) {
@@ -107,7 +107,7 @@ fun TransactionsContent(
                         transaction = transaction,
                         accountName = uiState.accountNames[transaction.accountId],
                         toAccountName = transaction.toAccountId?.let { uiState.accountNames[it] },
-                        onDelete = { onDelete(transaction.id) },
+                        onClick = { onTransactionClick(transaction.id) },
                         modifier = Modifier
                             .screenPadding()
                             .clip(cardItemShape(index, transactions.lastIndex))
@@ -184,7 +184,7 @@ private fun TransactionsContentEmptyPreview() {
         Surface {
             TransactionsContent(
                 uiState = TransactionsUiState(),
-                onDelete = {}
+                onTransactionClick = {}
             )
         }
     }
@@ -237,7 +237,7 @@ private fun TransactionsContentPreview() {
                         )
                     )
                 ),
-                onDelete = {}
+                onTransactionClick = {}
             )
         }
     }

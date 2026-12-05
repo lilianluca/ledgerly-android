@@ -2,6 +2,7 @@ package com.lilianluca.ledgerly.data
 
 import com.lilianluca.ledgerly.data.local.TransactionDao
 import com.lilianluca.ledgerly.data.local.TransactionEntity
+import com.lilianluca.ledgerly.data.local.toEntity
 import com.lilianluca.ledgerly.data.local.toModel
 import com.lilianluca.ledgerly.model.Category
 import com.lilianluca.ledgerly.model.Transaction
@@ -40,6 +41,12 @@ class RoomTransactionRepository(private val dao: TransactionDao) : TransactionRe
             toAccountId = toAccountId
         )
         dao.insert(entity)
+    }
+
+    override suspend fun getById(id: Long): Transaction? = dao.getById(id)?.toModel()
+
+    override suspend fun update(transaction: Transaction) {
+        dao.update(transaction.toEntity())
     }
 
     override suspend fun delete(id: Long): Boolean = dao.deleteById(id) > 0
