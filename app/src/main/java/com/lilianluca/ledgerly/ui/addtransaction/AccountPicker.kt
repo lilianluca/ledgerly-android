@@ -114,7 +114,7 @@ private fun AccountPickerPreview() {
                     ),
                     Account(
                         id = 3,
-                        name = "Spoření",
+                        name = "Savings",
                         type = AccountType.SAVINGS,
                         balance = 12000000
                     )

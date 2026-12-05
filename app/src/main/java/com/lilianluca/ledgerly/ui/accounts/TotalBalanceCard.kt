@@ -64,7 +64,7 @@ fun TotalBalanceCard(totalBalance: Long, accountCount: Int, modifier: Modifier =
                 modifier = Modifier.padding(top = 4.dp)
             )
             Text(
-                // Picks "1 účet" / "2 účty" / "5 účtů" by the rules of the current language.
+                // Picks the plural form (one / few / many / other) by the rules of the current language.
                 text = pluralStringResource(R.plurals.accounts_count, accountCount, accountCount),
                 style = MaterialTheme.typography.labelMedium,
                 modifier = Modifier

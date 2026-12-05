@@ -12,7 +12,7 @@ private val czkFormat = NumberFormat.getCurrencyInstance(Locale.forLanguageTag("
 
 fun Long.toCzk(): String = czkFormat.format(BigDecimal.valueOf(this, 2))
 
-// "Pátek 4. prosince 2026" / "Friday, December 4, 2026"; FULL starts with a lowercase day in Czech.
+// e.g. "Friday, December 4, 2026"; in some languages (Czech) FULL starts with a lowercase day.
 fun LocalDate.toLongDisplayString(): String {
     val locale = Locale.getDefault()
     return format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale))

@@ -75,8 +75,8 @@ fun AmountCard(
                     keyboardType = KeyboardType.Decimal,
                     imeAction = ImeAction.Next
                 ),
-                // As wide as the number (IntrinsicSize.Min), so "Kč" follows it; weight with
-                // fill = false only caps it, so a long number does not push "Kč" off the card.
+                // As wide as the number (IntrinsicSize.Min), so the currency follows it; weight with
+                // fill = false only caps it, so a long number does not push the currency off the card.
                 modifier = Modifier
                     .weight(1f, fill = false)
                     .width(IntrinsicSize.Min)
@@ -157,7 +157,7 @@ private fun AmountCardPreview() {
                 type = TransactionType.EXPENSE,
                 amount = "459,90",
                 onAmountChange = {},
-                description = "Potraviny Tesco",
+                description = "Groceries",
                 onDescriptionChange = {},
                 modifier = Modifier.padding(16.dp)
             )

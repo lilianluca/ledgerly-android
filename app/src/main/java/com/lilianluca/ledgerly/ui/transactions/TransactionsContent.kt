@@ -121,7 +121,7 @@ fun TransactionsContent(
 
 private fun Modifier.screenPadding() = padding(horizontal = 16.dp)
 
-// "Přehled" on the left, the total of all accounts on the right, aligned to the text baseline.
+// The screen title on the left, the total of all accounts on the right, aligned to the text baseline.
 @Composable
 private fun OverviewHeader(totalBalance: Long, showTotal: Boolean, modifier: Modifier = Modifier) {
     Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {

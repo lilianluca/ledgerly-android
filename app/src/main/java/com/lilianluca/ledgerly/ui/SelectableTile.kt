@@ -62,8 +62,8 @@ private fun SelectableTilePreview() {
                 modifier = Modifier.padding(16.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                SelectableTile(IconTile.CASH, "Hotovost", isSelected = true, onClick = {})
-                SelectableTile(IconTile.SAVINGS, "Spořicí účet", isSelected = false, onClick = {})
+                SelectableTile(IconTile.CASH, "Cash", isSelected = true, onClick = {})
+                SelectableTile(IconTile.SAVINGS, "Savings", isSelected = false, onClick = {})
             }
         }
     }

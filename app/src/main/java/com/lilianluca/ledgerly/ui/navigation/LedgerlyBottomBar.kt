@@ -85,7 +85,7 @@ fun LedgerlyBottomBar(
 
 // Icon only, no label. The label is still there for TalkBack (contentDescription).
 // Modifier.selectable sets the click, the selected state and Role.Tab together, so TalkBack
-// reads "Přehled, tab, selected". (IconButton would set its own Button role over it.)
+// reads e.g. "Overview, tab, selected". (IconButton would set its own Button role over it.)
 @Composable
 private fun DestinationItem(
     destination: TopLevelDestination,
