@@ -4,10 +4,10 @@ import android.content.res.Configuration
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -16,23 +16,12 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -83,57 +72,69 @@ fun AddTransactionContent(
             modifier = Modifier.padding(top = 8.dp)
         )
         // White text on the colored card cannot show errors well, so they go under it.
-        listOfNotNull(uiState.amountError, uiState.descriptionError).forEach { error ->
-            Text(
-                text = stringResource(error),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.padding(horizontal = 4.dp)
-            )
-        }
+        FieldError(error = uiState.amountError)
+        FieldError(error = uiState.descriptionError)
         val isTransfer = uiState.type == TransactionType.TRANSFER
         val accountLabel = if (isTransfer) {
             R.string.add_transaction_from_account
         } else {
             R.string.add_transaction_account
         }
-        AccountDropdown(
-            label = stringResource(accountLabel),
+        SectionLabel(text = stringResource(accountLabel))
+        AccountPicker(
             accounts = uiState.accounts,
             selectedAccountId = uiState.selectedAccountId,
-            error = uiState.accountError,
-            onAccountChange = onAccountChange,
-            modifier = Modifier.fillMaxWidth()
+            onAccountChange = onAccountChange
         )
+        FieldError(error = uiState.accountError)
         if (isTransfer) {
-            AccountDropdown(
-                label = stringResource(R.string.add_transaction_to_account),
+            SectionLabel(text = stringResource(R.string.add_transaction_to_account))
+            AccountPicker(
                 accounts = uiState.accounts,
                 selectedAccountId = uiState.selectedToAccountId,
-                error = uiState.toAccountError,
-                onAccountChange = onToAccountChange,
-                modifier = Modifier.fillMaxWidth()
+                onAccountChange = onToAccountChange
             )
+            FieldError(error = uiState.toAccountError)
         }
         if (uiState.type == TransactionType.EXPENSE) {
+            SectionLabel(text = stringResource(R.string.add_transaction_category))
+            CategoryPicker(selected = uiState.category, onCategoryChange = onCategoryChange)
+        }
+        Button(
+            onClick = onSave,
+            enabled = !uiState.isSaving,
+            modifier = Modifier
+                .padding(top = 16.dp, bottom = 16.dp)
+                .fillMaxWidth()
+                .height(56.dp)
+        ) {
             Text(
-                text = stringResource(R.string.add_transaction_category),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                text = stringResource(R.string.action_save),
+                style = MaterialTheme.typography.titleMedium
             )
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Category.entries.forEach { category ->
-                    FilterChip(
-                        selected = category == uiState.category,
-                        onClick = { onCategoryChange(category) },
-                        label = { Text(stringResource(category.labelRes)) }
-                    )
-                }
-            }
         }
-        Button(onClick = onSave, enabled = !uiState.isSaving) {
-            Text(text = stringResource(R.string.action_save))
-        }
+    }
+}
+
+@Composable
+private fun SectionLabel(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier.padding(top = 12.dp, start = 4.dp)
+    )
+}
+
+@Composable
+private fun FieldError(@StringRes error: Int?, modifier: Modifier = Modifier) {
+    if (error != null) {
+        Text(
+            text = stringResource(error),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.error,
+            modifier = modifier.padding(horizontal = 4.dp)
+        )
     }
 }
 
@@ -185,55 +186,6 @@ private fun TransactionTypeChips(
                     style = MaterialTheme.typography.labelLarge,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(vertical = 12.dp)
-                )
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun AccountDropdown(
-    label: String,
-    accounts: List<Account>,
-    selectedAccountId: Long?,
-    @StringRes error: Int?,
-    onAccountChange: (Long) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    var expanded by remember { mutableStateOf(false) }
-    val selectedName = accounts.find { it.id == selectedAccountId }?.name.orEmpty()
-
-    ExposedDropdownMenuBox(
-        expanded = expanded,
-        onExpandedChange = { expanded = it },
-        modifier = modifier
-    ) {
-        OutlinedTextField(
-            value = selectedName,
-            onValueChange = {},
-            readOnly = true,
-            label = { Text(label) },
-            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-            isError = error != null,
-            supportingText = error?.let { { Text(stringResource(it)) } },
-            singleLine = true,
-            modifier = Modifier
-                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
-                .fillMaxWidth()
-        )
-        ExposedDropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false }
-        ) {
-            accounts.forEach { account ->
-                DropdownMenuItem(
-                    text = { Text(account.name) },
-                    onClick = {
-                        onAccountChange(account.id)
-                        expanded = false
-                    },
-                    contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding
                 )
             }
         }
