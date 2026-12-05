@@ -102,4 +102,7 @@
     <string name="statistics_changes_in_percent">Změny v procentech</string>
     <string name="statistics_changes_in_crowns">Změny v korunách</string>
     <string name="statistics_share_below_one" formatted="false">Méně než 1 % výdajů</string>
+    <string name="statistics_last_six_months">Posledních 6 měsíců</string>
+    <string name="statistics_top_expenses">Největší výdaje</string>
+    <string name="statistics_chart_month_description">%1$s: příjmy %2$s, výdaje %3$s</string>
 </resources>

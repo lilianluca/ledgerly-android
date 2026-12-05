@@ -48,6 +48,22 @@ data class StatisticsUiState(
     // The bars are relative to the largest category, so it fills its row.
     val largestCategoryAmount: Long = categories.maxOfOrNull { it.amount } ?: 0
 
+    // Six months ending with the selected one, the oldest first; months without data are zero.
+    val lastSixMonths: List<MonthTotals> = (CHART_MONTHS - 1 downTo 0).map { back ->
+        val month = selectedMonth.minusMonths(back.toLong())
+        MonthTotals(
+            month = month,
+            income = total(month, TransactionType.INCOME),
+            expenses = total(month, TransactionType.EXPENSE)
+        )
+    }
+
+    // The largest expenses of the month; the newer one first when two are equal.
+    val topExpenses: List<Transaction> = transactions
+        .filter { it.type == TransactionType.EXPENSE && YearMonth.from(it.date) == selectedMonth }
+        .sortedWith(compareByDescending<Transaction> { it.amount }.thenByDescending { it.date })
+        .take(TOP_EXPENSES)
+
     // There is nothing to see before the first transaction, nor after this month.
     private val firstMonth: YearMonth =
         transactions.minOfOrNull { YearMonth.from(it.date) }?.coerceAtMost(currentMonth)
@@ -80,3 +96,8 @@ data class CategoryStats(
 
 private fun percentChange(current: Long, previous: Long): Int? =
     if (previous > 0) ((current - previous) * 100.0 / previous).roundToInt() else null
+
+data class MonthTotals(val month: YearMonth, val income: Long, val expenses: Long)
+
+private const val CHART_MONTHS = 6
+private const val TOP_EXPENSES = 5

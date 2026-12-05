@@ -102,4 +102,7 @@
     <string name="statistics_changes_in_percent">Changes in percent</string>
     <string name="statistics_changes_in_crowns">Changes in crowns</string>
     <string name="statistics_share_below_one" formatted="false">Less than 1% of expenses</string>
+    <string name="statistics_last_six_months">Last 6 months</string>
+    <string name="statistics_top_expenses">Largest expenses</string>
+    <string name="statistics_chart_month_description">%1$s: income %2$s, expenses %3$s</string>
 </resources>

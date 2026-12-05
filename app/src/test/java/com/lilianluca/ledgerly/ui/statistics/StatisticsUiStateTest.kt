@@ -158,4 +158,48 @@ class StatisticsUiStateTest {
         assertTrue(state.categories.isEmpty())
         assertEquals(0, state.largestCategoryAmount)
     }
+
+    @Test
+    fun lastSixMonths_endWithSelectedMonthOldestFirst() {
+        val state = state(
+            income(40_000, december.atDay(1)),
+            expense(15_000, december.atDay(2)),
+            expense(20_000, YearMonth.of(2026, 7).atDay(10)),
+            // Seven months back: outside the chart.
+            expense(99_000, YearMonth.of(2026, 5).atDay(10))
+        )
+
+        assertEquals(
+            (7..12).map { YearMonth.of(2026, it) },
+            state.lastSixMonths.map { it.month }
+        )
+        assertEquals(
+            MonthTotals(december, income = 40_000, expenses = 15_000),
+            state.lastSixMonths.last()
+        )
+        assertEquals(20_000, state.lastSixMonths.first().expenses)
+        assertEquals(0, state.lastSixMonths[2].expenses)
+    }
+
+    @Test
+    fun topExpenses_fiveLargestOfSelectedMonth() {
+        val amounts = listOf(300L, 100L, 700L, 500L, 200L, 600L)
+        val state = state(
+            *amounts.mapIndexed { day, amount ->
+                expense(amount, december.atDay(day + 1))
+            }.toTypedArray(),
+            income(10_000, december.atDay(1)),
+            expense(9_000, november.atDay(1))
+        )
+
+        assertEquals(listOf(700L, 600L, 500L, 300L, 200L), state.topExpenses.map { it.amount })
+    }
+
+    @Test
+    fun topExpenses_equalAmountsNewerFirst() {
+        val older = expense(500, december.atDay(1))
+        val newer = expense(500, december.atDay(9))
+
+        assertEquals(listOf(newer, older), state(older, newer).topExpenses)
+    }
 }

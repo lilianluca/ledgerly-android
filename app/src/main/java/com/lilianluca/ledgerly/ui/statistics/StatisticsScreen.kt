@@ -46,7 +46,6 @@ fun StatisticsScreen(
     )
 }
 
-// The six-month chart and the largest expenses come in the next step.
 @Composable
 fun StatisticsContent(
     uiState: StatisticsUiState,
@@ -100,13 +99,7 @@ fun StatisticsContent(
                 previousMonth = uiState.previousMonth
             )
         }
-        item {
-            Text(
-                text = stringResource(R.string.statistics_by_category),
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(top = 8.dp)
-            )
-        }
+        item { SectionTitle(stringResource(R.string.statistics_by_category)) }
         item {
             CategoryBreakdownCard(
                 categories = uiState.categories,
@@ -115,6 +108,10 @@ fun StatisticsContent(
                 previousMonth = uiState.previousMonth
             )
         }
+        item { SectionTitle(stringResource(R.string.statistics_last_six_months)) }
+        item { SixMonthChartCard(months = uiState.lastSixMonths) }
+        item { SectionTitle(stringResource(R.string.statistics_top_expenses)) }
+        item { TopExpensesCard(expenses = uiState.topExpenses) }
     }
 }
 
@@ -175,5 +172,14 @@ private fun ChangeUnitToggle(inCrowns: Boolean, onChange: (Boolean) -> Unit) {
         onSelect = { index -> onChange(index == 1) },
         modifier = Modifier.height(40.dp),
         textStyle = MaterialTheme.typography.titleSmall
+    )
+}
+
+@Composable
+private fun SectionTitle(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.titleMedium,
+        modifier = Modifier.padding(top = 8.dp)
     )
 }

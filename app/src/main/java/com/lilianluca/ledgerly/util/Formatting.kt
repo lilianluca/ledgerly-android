@@ -1,5 +1,6 @@
 package com.lilianluca.ledgerly.util
 
+import android.text.format.DateFormat
 import java.math.BigDecimal
 import java.text.NumberFormat
 import java.time.LocalDate
@@ -33,3 +34,14 @@ fun YearMonth.toDisplayString(): String {
 // Just the month, e.g. "November" ("listopad" in Czech, stand-alone and lowercase as Czech writes it).
 fun YearMonth.toMonthName(): String =
     format(DateTimeFormatter.ofPattern("LLLL", Locale.getDefault()))
+
+// Short month for chart labels, e.g. "Dec" ("pro" in Czech).
+fun YearMonth.toShortMonthName(): String =
+    format(DateTimeFormatter.ofPattern("LLL", Locale.getDefault()))
+
+// Day and month without the year, in the order the language uses, e.g. "Dec 4" or "4. 12.".
+fun LocalDate.toDayMonthString(): String {
+    val locale = Locale.getDefault()
+    val pattern = DateFormat.getBestDateTimePattern(locale, "dMMM")
+    return format(DateTimeFormatter.ofPattern(pattern, locale))
+}
