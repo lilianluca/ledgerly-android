@@ -19,7 +19,11 @@ fun LocalDate.toLongDisplayString(): String {
         .replaceFirstChar { it.titlecase(locale) }
 }
 
-// "Prosinec 2026" / "December 2026"; LLLL is the stand-alone month name (nominative in Czech).
+// e.g. "Dec 3, 2026"; short enough for a button.
+fun LocalDate.toShortDisplayString(): String =
+    format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(Locale.getDefault()))
+
+// e.g. "December 2026"; LLLL is the stand-alone month name (nominative in Czech).
 fun YearMonth.toDisplayString(): String {
     val locale = Locale.getDefault()
     return format(DateTimeFormatter.ofPattern("LLLL yyyy", locale))

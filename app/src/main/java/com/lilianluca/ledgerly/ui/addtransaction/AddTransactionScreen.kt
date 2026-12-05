@@ -29,6 +29,7 @@ fun AddTransactionScreen(
         onCategoryChange = viewModel::onCategoryChange,
         onAccountChange = viewModel::onAccountChange,
         onToAccountChange = viewModel::onToAccountChange,
+        onDateChange = viewModel::onDateChange,
         onSave = viewModel::save,
         modifier = modifier
     )

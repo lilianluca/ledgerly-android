@@ -4,6 +4,7 @@ import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
@@ -32,6 +33,7 @@ import com.lilianluca.ledgerly.ui.FormHeader
 import com.lilianluca.ledgerly.ui.SectionLabel
 import com.lilianluca.ledgerly.ui.labelRes
 import com.lilianluca.ledgerly.ui.theme.LedgerlyTheme
+import java.time.LocalDate
 
 @Composable
 fun AddTransactionContent(
@@ -43,6 +45,7 @@ fun AddTransactionContent(
     onCategoryChange: (Category) -> Unit,
     onAccountChange: (Long) -> Unit,
     onToAccountChange: (Long) -> Unit,
+    onDateChange: (LocalDate) -> Unit,
     onSave: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -96,18 +99,31 @@ fun AddTransactionContent(
             SectionLabel(text = stringResource(R.string.add_transaction_category))
             CategoryPicker(selected = uiState.category, onCategoryChange = onCategoryChange)
         }
-        Button(
-            onClick = onSave,
-            enabled = !uiState.isSaving,
+        // Date and Save share one row, like in the mockup.
+        Row(
             modifier = Modifier
                 .padding(top = 16.dp, bottom = 16.dp)
                 .fillMaxWidth()
-                .height(56.dp)
+                .height(56.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text(
-                text = stringResource(R.string.action_save),
-                style = MaterialTheme.typography.titleMedium
+            DateField(
+                date = uiState.date,
+                onDateChange = onDateChange,
+                modifier = Modifier.fillMaxHeight()
             )
+            Button(
+                onClick = onSave,
+                enabled = !uiState.isSaving,
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+            ) {
+                Text(
+                    text = stringResource(R.string.action_save),
+                    style = MaterialTheme.typography.titleMedium
+                )
+            }
         }
     }
 }
@@ -169,6 +185,7 @@ private fun AddTransactionContentPreview() {
                 onCategoryChange = {},
                 onAccountChange = {},
                 onToAccountChange = {},
+                onDateChange = {},
                 onSave = {}
             )
         }
@@ -196,6 +213,7 @@ private fun AddTransactionContentErrorsPreview() {
                 onCategoryChange = {},
                 onAccountChange = {},
                 onToAccountChange = {},
+                onDateChange = {},
                 onSave = {}
             )
         }
@@ -223,6 +241,7 @@ private fun AddTransactionContentIncomePreview() {
                 onCategoryChange = {},
                 onAccountChange = {},
                 onToAccountChange = {},
+                onDateChange = {},
                 onSave = {}
             )
         }
@@ -251,6 +270,7 @@ private fun AddTransactionContentTransferPreview() {
                 onCategoryChange = {},
                 onAccountChange = {},
                 onToAccountChange = {},
+                onDateChange = {},
                 onSave = {}
             )
         }

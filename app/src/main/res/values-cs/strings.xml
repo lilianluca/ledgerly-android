@@ -3,6 +3,8 @@
     <string name="action_back">Zpět</string>
     <string name="action_save">Uložit</string>
     <string name="action_delete">Smazat</string>
+    <string name="action_ok">OK</string>
+    <string name="action_cancel">Zrušit</string>
 
     <!-- Transactions -->
     <string name="transactions_add">Přidat transakci</string>
@@ -24,6 +26,7 @@
     <string name="add_transaction_from_account">Z účtu</string>
     <string name="add_transaction_to_account">Na účet</string>
     <string name="add_transaction_category">Kategorie</string>
+    <string name="add_transaction_date">Datum</string>
 
     <!-- Accounts -->
     <string name="accounts_add">Přidat účet</string>

@@ -13,6 +13,7 @@ import com.lilianluca.ledgerly.data.UserPreferencesRepository
 import com.lilianluca.ledgerly.model.Category
 import com.lilianluca.ledgerly.model.TransactionType
 import com.lilianluca.ledgerly.util.toCentsOrNull
+import java.time.LocalDate
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -63,6 +64,12 @@ class AddTransactionViewModel(
 
     fun onCategoryChange(value: Category) {
         _uiState.update { it.copy(category = value) }
+    }
+
+    // A transaction cannot happen in the future; the date picker does not offer future days,
+    // and this keeps the rule even if some other caller passes one.
+    fun onDateChange(value: LocalDate) {
+        _uiState.update { it.copy(date = value.coerceAtMost(LocalDate.now())) }
     }
 
     // Picking the account that is already on the other side swaps them, so a transfer
@@ -139,7 +146,8 @@ class AddTransactionViewModel(
                 description = state.description.trim(),
                 category = if (isExpense) state.category else null,
                 accountId = accountId,
-                toAccountId = if (isTransfer) toAccountId else null
+                toAccountId = if (isTransfer) toAccountId else null,
+                date = state.date
             )
             if (isExpense) {
                 preferencesRepository.setLastCategory(category = state.category)
