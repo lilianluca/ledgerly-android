@@ -70,7 +70,7 @@ class AddAccountViewModel(private val repository: AccountRepository) : ViewModel
                 initialBalanceError = initialBalanceError
             )
         }
-        if (initialBalance == null || initialBalanceError != null || nameError != null) return
+        if (initialBalance == null || nameError != null) return
 
         _uiState.update { it.copy(isSaving = true) }
         viewModelScope.launch {
