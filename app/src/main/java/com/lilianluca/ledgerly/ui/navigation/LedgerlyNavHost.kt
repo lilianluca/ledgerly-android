@@ -9,9 +9,12 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -22,12 +25,15 @@ import com.lilianluca.ledgerly.ui.transactions.TransactionsScreen
 
 // One fade for screens and the bottom bar (LedgerlyApp), so they change together.
 // 700 ms is the Navigation default we had so far.
+private const val DELETE_REQUEST_KEY = "delete_transaction_id"
+
 internal val ScreenFadeSpec = tween<Float>(durationMillis = 700)
 
 @Composable
 fun LedgerlyNavHost(
     navController: NavHostController,
     listBottomPadding: Dp,
+    snackbarHostState: SnackbarHostState,
     modifier: Modifier = Modifier
 ) {
     NavHost(
@@ -41,10 +47,18 @@ fun LedgerlyNavHost(
         predictivePopEnterTransition = { fadeIn() },
         predictivePopExitTransition = { fadeOut() }
     ) {
-        composable<TransactionList> {
+        composable<TransactionList> { entry ->
+            // The edit form returns "delete this id" through this entry's SavedStateHandle,
+            // the usual way to pass a result back to the previous screen.
+            val deleteRequest by entry.savedStateHandle
+                .getStateFlow<Long?>(DELETE_REQUEST_KEY, null)
+                .collectAsStateWithLifecycle()
             Screen {
                 TransactionsScreen(
                     onTransactionClick = { id -> navController.navigate(EditTransaction(id)) },
+                    deleteRequest = deleteRequest,
+                    onDeleteRequestHandled = { entry.savedStateHandle[DELETE_REQUEST_KEY] = null },
+                    snackbarHostState = snackbarHostState,
                     contentPadding = PaddingValues(bottom = listBottomPadding)
                 )
             }
@@ -54,6 +68,8 @@ fun LedgerlyNavHost(
                 TransactionFormScreen(
                     onBack = { navController.popBackStack() },
                     onSaved = { navController.popBackStack() },
+                    // A new transaction has nothing to delete; the form shows no delete button.
+                    onDelete = {},
                     modifier = Modifier.navigationBarsPadding()
                 )
             }
@@ -64,6 +80,13 @@ fun LedgerlyNavHost(
                 TransactionFormScreen(
                     onBack = { navController.popBackStack() },
                     onSaved = { navController.popBackStack() },
+                    onDelete = { id ->
+                        navController.previousBackStackEntry?.savedStateHandle?.set(
+                            DELETE_REQUEST_KEY,
+                            id
+                        )
+                        navController.popBackStack()
+                    },
                     modifier = Modifier.navigationBarsPadding()
                 )
             }

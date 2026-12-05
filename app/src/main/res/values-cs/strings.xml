@@ -3,6 +3,7 @@
     <string name="action_back">Zpět</string>
     <string name="action_save">Uložit</string>
     <string name="action_delete">Smazat</string>
+    <string name="action_undo">Zpět</string>
     <string name="action_ok">OK</string>
     <string name="action_cancel">Zrušit</string>
 
@@ -78,4 +79,5 @@
     <string name="account_type_cash">Hotovost</string>
     <string name="account_type_checking">Běžný účet</string>
     <string name="account_type_savings">Spořicí účet</string>
+    <string name="transaction_deleted">Transakce smazána</string>
 </resources>

@@ -6,6 +6,7 @@
     <string name="action_back">Back</string>
     <string name="action_save">Save</string>
     <string name="action_delete">Delete</string>
+    <string name="action_undo">Undo</string>
     <string name="action_ok">OK</string>
     <string name="action_cancel">Cancel</string>
 
@@ -78,4 +79,5 @@
     <string name="account_type_cash">Cash</string>
     <string name="account_type_checking">Checking</string>
     <string name="account_type_savings">Savings</string>
+    <string name="transaction_deleted">Transaction deleted</string>
 </resources>

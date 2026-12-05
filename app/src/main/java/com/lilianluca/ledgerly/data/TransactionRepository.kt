@@ -26,4 +26,7 @@ interface TransactionRepository {
     suspend fun update(transaction: Transaction)
 
     suspend fun delete(id: Long): Boolean
+
+    // Puts a deleted transaction back with its original id (undo after delete).
+    suspend fun restore(transaction: Transaction)
 }

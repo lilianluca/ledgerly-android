@@ -11,6 +11,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 fun TransactionFormScreen(
     onBack: () -> Unit,
     onSaved: () -> Unit,
+    // Edit mode only. The form does not delete by itself: the caller does it, so the screen
+    // underneath can offer "Undo".
+    onDelete: (id: Long) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: TransactionFormViewModel = viewModel(factory = TransactionFormViewModel.Factory)
 ) {
@@ -31,7 +34,7 @@ fun TransactionFormScreen(
         onToAccountChange = viewModel::onToAccountChange,
         onDateChange = viewModel::onDateChange,
         onSave = viewModel::save,
-        onDelete = viewModel::delete,
+        onDelete = { uiState.editingId?.let(onDelete) },
         modifier = modifier
     )
 }

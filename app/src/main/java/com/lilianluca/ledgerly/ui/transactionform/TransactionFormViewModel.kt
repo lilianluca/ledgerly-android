@@ -212,19 +212,6 @@ class TransactionFormViewModel(
         }
     }
 
-    // Only in edit mode. The screen closes the same way as after saving.
-    fun delete() {
-        val id = editingId ?: return
-        val state = _uiState.value
-        if (state.isSaving || state.isSaved) return
-
-        _uiState.update { it.copy(isSaving = true) }
-        viewModelScope.launch {
-            repository.delete(id)
-            _uiState.update { it.copy(isSaving = false, isSaved = true) }
-        }
-    }
-
     companion object {
         val Factory = viewModelFactory {
             initializer {

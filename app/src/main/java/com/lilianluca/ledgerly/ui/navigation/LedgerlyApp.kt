@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.tappableElement
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -48,9 +50,13 @@ fun LedgerlyApp() {
         if (selected != null) lastSelected = selected
     }
 
+    // Owned here, so the snackbar is laid out by the Scaffold above the bottom bar.
+    val snackbarHostState = remember { SnackbarHostState() }
+
     Box(modifier = Modifier.fillMaxSize()) {
         Scaffold(
             modifier = Modifier.fillMaxSize(),
+            snackbarHost = { SnackbarHost(snackbarHostState) },
             bottomBar = {
                 // The same fade as the screens in LedgerlyNavHost, so the bar goes with them.
                 AnimatedVisibility(
@@ -72,6 +78,7 @@ fun LedgerlyApp() {
                 // No bottom padding here: lists scroll under the floating bar and add it inside
                 // themselves, so the card is not cut off by a straight edge above the bar.
                 listBottomPadding = innerPadding.calculateBottomPadding(),
+                snackbarHostState = snackbarHostState,
                 modifier = Modifier
                     .padding(
                         start = innerPadding.calculateStartPadding(layoutDirection),

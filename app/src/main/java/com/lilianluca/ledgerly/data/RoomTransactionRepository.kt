@@ -50,4 +50,9 @@ class RoomTransactionRepository(private val dao: TransactionDao) : TransactionRe
     }
 
     override suspend fun delete(id: Long): Boolean = dao.deleteById(id) > 0
+
+    // Insert with a non-zero id keeps that id, so the row comes back exactly as it was.
+    override suspend fun restore(transaction: Transaction) {
+        dao.insert(transaction.toEntity())
+    }
 }
