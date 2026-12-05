@@ -31,9 +31,10 @@ android {
         applicationId = "com.lilianluca.ledgerly"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        // Matches the git tag of the release (v0.1.0).
-        versionName = "0.1.0"
+        // Must grow with every release: Android refuses to update to a lower versionCode.
+        versionCode = 2
+        // Matches the git tag of the release (v1.0.0).
+        versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -65,6 +66,16 @@ android {
             optimization {
                 enable = true
             }
+        }
+        // The release build under its own id, for trying a release (R8 and all) on the phone
+        // before updating the real app: it never touches the real app's data.
+        // Install it, check it, uninstall it.
+        create("staging") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".staging"
+            versionNameSuffix = "-staging"
+            // Libraries only have debug and release variants; use their release one.
+            matchingFallbacks += "release"
         }
     }
     compileOptions {
