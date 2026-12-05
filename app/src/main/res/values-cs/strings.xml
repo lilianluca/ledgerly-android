@@ -68,11 +68,6 @@
     <string name="error_transfer_same_account">Vyberte jiný účet</string>
 
     <!-- Categories -->
-    <string name="category_food">Jídlo</string>
-    <string name="category_transport">Doprava</string>
-    <string name="category_housing">Bydlení</string>
-    <string name="category_entertainment">Zábava</string>
-    <string name="category_other">Jiné</string>
 
     <!-- Transaction types -->
     <string name="transaction_type_expense">Výdaj</string>
@@ -105,4 +100,23 @@
     <string name="statistics_last_six_months">Posledních 6 měsíců</string>
     <string name="statistics_top_expenses">Největší výdaje</string>
     <string name="statistics_chart_month_description">%1$s: příjmy %2$s, výdaje %3$s</string>
+    <string name="category_groceries">Potraviny</string>
+    <string name="category_restaurants">Restaurace a kavárny</string>
+    <string name="category_housing">Bydlení</string>
+    <string name="category_transport">Doprava</string>
+    <string name="category_household">Domácnost</string>
+    <string name="category_health">Zdraví a drogerie</string>
+    <string name="category_subscriptions">Předplatné</string>
+    <string name="category_education">Škola a studium</string>
+    <string name="category_entertainment">Zábava a kultura</string>
+    <string name="category_gifts">Dárky</string>
+    <string name="category_pets">Mazlíčci</string>
+    <string name="category_other">Ostatní</string>
+    <string name="category_work">Brigáda</string>
+    <string name="category_family">Od rodičů</string>
+    <string name="category_scholarship">Stipendium</string>
+    <string name="category_interest">Úroky</string>
+    <string name="category_cashback">Cashback</string>
+    <string name="category_other_income">Ostatní příjmy</string>
+    <string name="error_category_required">Vyberte kategorii</string>
 </resources>

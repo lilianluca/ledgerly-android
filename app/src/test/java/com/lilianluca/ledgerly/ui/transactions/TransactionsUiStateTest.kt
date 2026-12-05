@@ -2,9 +2,9 @@ package com.lilianluca.ledgerly.ui.transactions
 
 import com.lilianluca.ledgerly.model.Account
 import com.lilianluca.ledgerly.model.AccountType
-import com.lilianluca.ledgerly.model.Category
 import com.lilianluca.ledgerly.model.Transaction
 import com.lilianluca.ledgerly.model.TransactionType
+import com.lilianluca.ledgerly.testing.TestCategories
 import java.time.LocalDate
 import java.time.YearMonth
 import org.junit.Assert.assertEquals
@@ -19,7 +19,7 @@ class TransactionsUiStateTest {
         id = nextId++,
         amount = amount,
         description = "Expense",
-        category = Category.FOOD,
+        category = TestCategories.groceries,
         date = date,
         type = TransactionType.EXPENSE,
         accountId = 1

@@ -3,6 +3,7 @@ package com.lilianluca.ledgerly.ui.statistics
 import com.lilianluca.ledgerly.model.Category
 import com.lilianluca.ledgerly.model.Transaction
 import com.lilianluca.ledgerly.model.TransactionType
+import com.lilianluca.ledgerly.testing.TestCategories
 import java.time.LocalDate
 import java.time.YearMonth
 import org.junit.Assert.assertEquals
@@ -20,15 +21,18 @@ class StatisticsUiStateTest {
         id = nextId++,
         amount = amount,
         description = type.name,
-        category = if (type == TransactionType.EXPENSE) Category.FOOD else null,
+        category = if (type == TransactionType.EXPENSE) TestCategories.groceries else null,
         date = date,
         type = type,
         accountId = 1,
         toAccountId = if (type == TransactionType.TRANSFER) 2 else null
     )
 
-    private fun expense(amount: Long, date: LocalDate, category: Category = Category.FOOD) =
-        transaction(TransactionType.EXPENSE, amount, date).copy(category = category)
+    private fun expense(
+        amount: Long,
+        date: LocalDate,
+        category: Category = TestCategories.groceries
+    ) = transaction(TransactionType.EXPENSE, amount, date).copy(category = category)
 
     private fun income(amount: Long, date: LocalDate) =
         transaction(TransactionType.INCOME, amount, date)
@@ -120,15 +124,20 @@ class StatisticsUiStateTest {
     @Test
     fun categories_largestFirstWithShares() {
         val state = state(
-            expense(2_000, december.atDay(1), Category.FOOD),
-            expense(6_000, december.atDay(2), Category.HOUSING),
-            expense(2_000, december.atDay(3), Category.FOOD),
+            expense(2_000, december.atDay(1), TestCategories.groceries),
+            expense(6_000, december.atDay(2), TestCategories.housing),
+            expense(2_000, december.atDay(3), TestCategories.groceries),
             income(50_000, december.atDay(1)),
             transfer(9_000, december.atDay(1)),
-            expense(7_000, november.atDay(1), Category.TRANSPORT)
+            expense(7_000, november.atDay(1), TestCategories.transport)
         )
 
-        assertEquals(listOf(Category.HOUSING, Category.FOOD), state.categories.map { it.category })
+        assertEquals(
+            listOf(TestCategories.housing, TestCategories.groceries),
+            state.categories.map {
+                it.category
+            }
+        )
         assertEquals(listOf(6_000L, 4_000L), state.categories.map { it.amount })
         assertEquals(listOf(60, 40), state.categories.map { it.sharePercent })
         assertEquals(6_000, state.largestCategoryAmount)
@@ -137,12 +146,12 @@ class StatisticsUiStateTest {
     @Test
     fun categories_changeAgainstPreviousMonth() {
         val state = state(
-            expense(10_800, december.atDay(1), Category.FOOD),
-            expense(10_000, november.atDay(1), Category.FOOD),
-            expense(500, december.atDay(1), Category.ENTERTAINMENT)
+            expense(10_800, december.atDay(1), TestCategories.groceries),
+            expense(10_000, november.atDay(1), TestCategories.groceries),
+            expense(500, december.atDay(1), TestCategories.entertainment)
         )
-        val food = state.categories.first { it.category == Category.FOOD }
-        val entertainment = state.categories.first { it.category == Category.ENTERTAINMENT }
+        val food = state.categories.first { it.category == TestCategories.groceries }
+        val entertainment = state.categories.first { it.category == TestCategories.entertainment }
 
         assertEquals(800, food.change)
         assertEquals(8, food.changePercent)

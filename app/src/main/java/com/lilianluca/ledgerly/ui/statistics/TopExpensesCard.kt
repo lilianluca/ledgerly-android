@@ -25,9 +25,10 @@ import com.lilianluca.ledgerly.model.Category
 import com.lilianluca.ledgerly.model.Transaction
 import com.lilianluca.ledgerly.model.TransactionType
 import com.lilianluca.ledgerly.ui.IconTileBox
-import com.lilianluca.ledgerly.ui.iconTile
-import com.lilianluca.ledgerly.ui.labelRes
+import com.lilianluca.ledgerly.ui.PreviewCategories
+import com.lilianluca.ledgerly.ui.label
 import com.lilianluca.ledgerly.ui.theme.LedgerlyTheme
+import com.lilianluca.ledgerly.ui.tileStyle
 import com.lilianluca.ledgerly.util.toCzk
 import com.lilianluca.ledgerly.util.toDayMonthString
 import java.time.LocalDate
@@ -59,7 +60,7 @@ fun TopExpensesCard(expenses: List<Transaction>, modifier: Modifier = Modifier) 
 
 @Composable
 private fun TopExpenseRow(expense: Transaction) {
-    val category = stringResource((expense.category ?: Category.OTHER).labelRes)
+    val category = expense.category?.label().orEmpty()
     Row(
         modifier = Modifier
             .padding(vertical = 9.dp)
@@ -67,7 +68,7 @@ private fun TopExpenseRow(expense: Transaction) {
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        IconTileBox(tile = expense.iconTile)
+        IconTileBox(style = expense.tileStyle)
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = expense.description,
@@ -104,10 +105,10 @@ private fun TopExpensesCardPreview() {
         Surface {
             TopExpensesCard(
                 expenses = listOf(
-                    expense(1, "Rent", Category.HOUSING, 650000, 1),
-                    expense(2, "Groceries", Category.FOOD, 145990, 4),
-                    expense(3, "Concert", Category.ENTERTAINMENT, 99000, 3),
-                    expense(4, "Fuel", Category.TRANSPORT, 82000, 1)
+                    expense(1, "Rent", PreviewCategories.housing, 650000, 1),
+                    expense(2, "Groceries", PreviewCategories.groceries, 145990, 4),
+                    expense(3, "Concert", PreviewCategories.entertainment, 99000, 3),
+                    expense(4, "Fuel", PreviewCategories.transport, 82000, 1)
                 ),
                 modifier = Modifier.padding(16.dp)
             )

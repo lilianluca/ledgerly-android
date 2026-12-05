@@ -68,11 +68,6 @@
     <string name="error_transfer_same_account">Choose a different account</string>
 
     <!-- Categories -->
-    <string name="category_food">Food</string>
-    <string name="category_transport">Transport</string>
-    <string name="category_housing">Housing</string>
-    <string name="category_entertainment">Entertainment</string>
-    <string name="category_other">Other</string>
 
     <!-- Transaction types -->
     <string name="transaction_type_expense">Expense</string>
@@ -105,4 +100,23 @@
     <string name="statistics_last_six_months">Last 6 months</string>
     <string name="statistics_top_expenses">Largest expenses</string>
     <string name="statistics_chart_month_description">%1$s: income %2$s, expenses %3$s</string>
+    <string name="category_groceries">Groceries</string>
+    <string name="category_restaurants">Restaurants and cafés</string>
+    <string name="category_housing">Housing</string>
+    <string name="category_transport">Transport</string>
+    <string name="category_household">Household</string>
+    <string name="category_health">Health and personal care</string>
+    <string name="category_subscriptions">Subscriptions</string>
+    <string name="category_education">School and studies</string>
+    <string name="category_entertainment">Entertainment and culture</string>
+    <string name="category_gifts">Gifts</string>
+    <string name="category_pets">Pets</string>
+    <string name="category_other">Other</string>
+    <string name="category_work">Work</string>
+    <string name="category_family">From parents</string>
+    <string name="category_scholarship">Scholarship</string>
+    <string name="category_interest">Interest</string>
+    <string name="category_cashback">Cashback</string>
+    <string name="category_other_income">Other income</string>
+    <string name="error_category_required">Choose a category</string>
 </resources>

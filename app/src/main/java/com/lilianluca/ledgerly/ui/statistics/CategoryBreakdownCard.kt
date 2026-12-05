@@ -28,12 +28,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.lilianluca.ledgerly.R
-import com.lilianluca.ledgerly.model.Category
 import com.lilianluca.ledgerly.ui.IconTileBox
-import com.lilianluca.ledgerly.ui.iconTile
-import com.lilianluca.ledgerly.ui.labelRes
+import com.lilianluca.ledgerly.ui.PreviewCategories
+import com.lilianluca.ledgerly.ui.label
 import com.lilianluca.ledgerly.ui.theme.LedgerlyTheme
 import com.lilianluca.ledgerly.ui.theme.isDark
+import com.lilianluca.ledgerly.ui.tileStyle
 import com.lilianluca.ledgerly.util.toCzk
 import java.time.YearMonth
 
@@ -82,7 +82,7 @@ private fun CategoryRow(
     changesInCrowns: Boolean,
     previousMonth: YearMonth
 ) {
-    val tile = stats.category.iconTile
+    val tile = stats.category.tileStyle
     val barColor = if (MaterialTheme.colorScheme.isDark) tile.darkContent else tile.lightContent
     // At least a sliver, so a tiny category still shows its color.
     val fraction = (stats.amount.toFloat() / largestAmount).coerceIn(0.02f, 1f)
@@ -95,11 +95,11 @@ private fun CategoryRow(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        IconTileBox(tile = tile)
+        IconTileBox(style = tile)
         Column(modifier = Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = stringResource(stats.category.labelRes),
+                    text = stats.category.label(),
                     style = MaterialTheme.typography.titleSmall,
                     modifier = Modifier.weight(1f)
                 )
@@ -164,10 +164,10 @@ private fun CategoryBreakdownCardPreview() {
         Surface {
             CategoryBreakdownCard(
                 categories = listOf(
-                    CategoryStats(Category.HOUSING, 650000, 42, 650000),
-                    CategoryStats(Category.FOOD, 483040, 31, 447260),
-                    CategoryStats(Category.TRANSPORT, 192000, 12, 225880),
-                    CategoryStats(Category.ENTERTAINMENT, 145000, 9, 0)
+                    CategoryStats(PreviewCategories.housing, 650000, 42, 650000),
+                    CategoryStats(PreviewCategories.groceries, 483040, 31, 447260),
+                    CategoryStats(PreviewCategories.transport, 192000, 12, 225880),
+                    CategoryStats(PreviewCategories.entertainment, 145000, 9, 0)
                 ),
                 largestAmount = 650000,
                 changesInCrowns = false,

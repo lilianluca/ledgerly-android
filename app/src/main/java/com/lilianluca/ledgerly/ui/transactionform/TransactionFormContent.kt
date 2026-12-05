@@ -26,11 +26,11 @@ import androidx.compose.ui.unit.dp
 import com.lilianluca.ledgerly.R
 import com.lilianluca.ledgerly.model.Account
 import com.lilianluca.ledgerly.model.AccountType
-import com.lilianluca.ledgerly.model.Category
 import com.lilianluca.ledgerly.model.TransactionType
 import com.lilianluca.ledgerly.ui.FieldError
 import com.lilianluca.ledgerly.ui.FormDeleteButton
 import com.lilianluca.ledgerly.ui.FormHeader
+import com.lilianluca.ledgerly.ui.PreviewCategories
 import com.lilianluca.ledgerly.ui.SectionLabel
 import com.lilianluca.ledgerly.ui.labelRes
 import com.lilianluca.ledgerly.ui.theme.LedgerlyTheme
@@ -43,7 +43,7 @@ fun TransactionFormContent(
     onTypeChange: (TransactionType) -> Unit,
     onAmountChange: (String) -> Unit,
     onDescriptionChange: (String) -> Unit,
-    onCategoryChange: (Category) -> Unit,
+    onCategoryChange: (Long) -> Unit,
     onAccountChange: (Long) -> Unit,
     onToAccountChange: (Long) -> Unit,
     onDateChange: (LocalDate) -> Unit,
@@ -111,9 +111,14 @@ fun TransactionFormContent(
             )
             FieldError(error = uiState.toAccountError)
         }
-        if (uiState.type == TransactionType.EXPENSE) {
+        if (uiState.categoryType != null) {
             SectionLabel(text = stringResource(R.string.transaction_form_category))
-            CategoryPicker(selected = uiState.category, onCategoryChange = onCategoryChange)
+            CategoryPicker(
+                categories = uiState.visibleCategories,
+                selectedId = uiState.selectedCategoryId,
+                onCategoryChange = onCategoryChange
+            )
+            FieldError(error = uiState.categoryError)
         }
         // Date and Save share one row, like in the mockup.
         Row(
@@ -191,6 +196,8 @@ private fun TransactionFormContentPreview() {
         Surface {
             TransactionFormContent(
                 uiState = TransactionFormUiState(
+                    categories = PreviewCategories.all,
+                    selectedExpenseCategoryId = PreviewCategories.groceries.id,
                     accounts = previewAccounts,
                     selectedAccountId = 2
                 ),
@@ -251,6 +258,8 @@ private fun TransactionFormContentIncomePreview() {
                     type = TransactionType.INCOME,
                     amount = "45000",
                     description = "Salary",
+                    categories = PreviewCategories.all,
+                    selectedIncomeCategoryId = PreviewCategories.work.id,
                     accounts = previewAccounts,
                     selectedAccountId = 2
                 ),

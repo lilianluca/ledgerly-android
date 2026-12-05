@@ -28,10 +28,10 @@ import androidx.compose.ui.unit.dp
 import com.lilianluca.ledgerly.R
 import com.lilianluca.ledgerly.model.Account
 import com.lilianluca.ledgerly.model.AccountType
-import com.lilianluca.ledgerly.model.Category
 import com.lilianluca.ledgerly.model.Transaction
 import com.lilianluca.ledgerly.model.TransactionType
 import com.lilianluca.ledgerly.ui.AccountCard
+import com.lilianluca.ledgerly.ui.PreviewCategories
 import com.lilianluca.ledgerly.ui.theme.LedgerlyTheme
 import com.lilianluca.ledgerly.util.toCzk
 import com.lilianluca.ledgerly.util.toLongDisplayString
@@ -205,7 +205,7 @@ private fun TransactionsContentPreview() {
                             id = 1,
                             amount = 185813,
                             description = "Food",
-                            category = Category.FOOD,
+                            category = PreviewCategories.groceries,
                             date = LocalDate.now(),
                             type = TransactionType.EXPENSE,
                             accountId = 1
@@ -214,7 +214,7 @@ private fun TransactionsContentPreview() {
                             id = 2,
                             amount = 587151,
                             description = "Present",
-                            category = Category.ENTERTAINMENT,
+                            category = PreviewCategories.entertainment,
                             date = LocalDate.now(),
                             type = TransactionType.EXPENSE,
                             accountId = 1

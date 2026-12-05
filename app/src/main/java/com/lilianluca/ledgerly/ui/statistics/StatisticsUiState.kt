@@ -76,8 +76,11 @@ data class StatisticsUiState(
 
     private fun categoryTotals(month: YearMonth): Map<Category, Long> = transactions
         .filter { it.type == TransactionType.EXPENSE && YearMonth.from(it.date) == month }
-        .groupBy { it.category ?: Category.OTHER }
+        .groupBy { it.category }
         .mapValues { (_, items) -> items.sumOf { it.amount } }
+        // Every expense has a category; the filter only satisfies the non-null type.
+        .mapNotNull { (category, amount) -> category?.let { it to amount } }
+        .toMap()
 
     private fun total(month: YearMonth, type: TransactionType): Long = transactions
         .filter { it.type == type && YearMonth.from(it.date) == month }

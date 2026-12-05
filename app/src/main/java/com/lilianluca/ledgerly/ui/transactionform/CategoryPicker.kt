@@ -11,14 +11,14 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.lilianluca.ledgerly.model.Category
+import com.lilianluca.ledgerly.ui.PreviewCategories
 import com.lilianluca.ledgerly.ui.SelectableTile
-import com.lilianluca.ledgerly.ui.iconTile
-import com.lilianluca.ledgerly.ui.labelRes
+import com.lilianluca.ledgerly.ui.label
 import com.lilianluca.ledgerly.ui.theme.LedgerlyTheme
+import com.lilianluca.ledgerly.ui.tileStyle
 
 private const val COLUMNS = 3
 
@@ -26,25 +26,27 @@ private const val COLUMNS = 3
 // a lazy grid cannot live inside the scrolling form.
 @Composable
 fun CategoryPicker(
-    selected: Category,
-    onCategoryChange: (Category) -> Unit,
+    categories: List<Category>,
+    selectedId: Long?,
+    onCategoryChange: (Long) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
         modifier = modifier.selectableGroup(),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Category.entries.chunked(COLUMNS).forEach { row ->
+        categories.chunked(COLUMNS).forEach { row ->
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 row.forEach { category ->
                     SelectableTile(
-                        tile = category.iconTile,
-                        label = stringResource(category.labelRes),
-                        isSelected = category == selected,
-                        onClick = { onCategoryChange(category) },
+                        style = category.tileStyle,
+                        label = category.label(),
+                        isSelected = category.id == selectedId,
+                        onClick = { onCategoryChange(category.id) },
+                        labelLines = 2,
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -62,7 +64,8 @@ private fun CategoryPickerPreview() {
     LedgerlyTheme {
         Surface {
             CategoryPicker(
-                selected = Category.TRANSPORT,
+                categories = PreviewCategories.expenses,
+                selectedId = PreviewCategories.transport.id,
                 onCategoryChange = {},
                 modifier = Modifier.padding(16.dp)
             )

@@ -40,9 +40,9 @@ import com.lilianluca.ledgerly.ui.SegmentedOption
 import com.lilianluca.ledgerly.ui.SegmentedToggle
 import com.lilianluca.ledgerly.ui.SelectableTile
 import com.lilianluca.ledgerly.ui.colors
-import com.lilianluca.ledgerly.ui.iconTile
 import com.lilianluca.ledgerly.ui.labelRes
 import com.lilianluca.ledgerly.ui.theme.LedgerlyTheme
+import com.lilianluca.ledgerly.ui.tileStyle
 import com.lilianluca.ledgerly.util.toCentsOrNull
 
 @Composable
@@ -205,7 +205,7 @@ private fun AccountTypePicker(
     ) {
         AccountType.entries.forEach { type ->
             SelectableTile(
-                tile = type.iconTile,
+                style = type.tileStyle,
                 label = stringResource(type.labelRes),
                 isSelected = type == selected,
                 onClick = { onTypeChange(type) },

@@ -14,8 +14,17 @@ data class Transaction(
 ) {
     init {
         require(amount > 0) { "Amount must be a positive number" }
-        require(type != TransactionType.EXPENSE || category != null) {
-            "Expense must have a category"
+        when (type) {
+            TransactionType.EXPENSE -> require(category?.type == CategoryType.EXPENSE) {
+                "Expense must have an expense category"
+            }
+            // Optional: income saved before income had categories has none.
+            TransactionType.INCOME -> require(
+                category == null || category.type == CategoryType.INCOME
+            ) {
+                "Income can only have an income category"
+            }
+            TransactionType.TRANSFER -> require(category == null) { "Transfer has no category" }
         }
         if (type == TransactionType.TRANSFER) {
             require(toAccountId != null && toAccountId != accountId) {

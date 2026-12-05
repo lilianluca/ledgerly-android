@@ -6,23 +6,27 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
-import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
-import com.lilianluca.ledgerly.model.Category
+import com.lilianluca.ledgerly.model.CategoryType
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
 
 class DataStoreUserPreferencesRepository(private val context: Context) : UserPreferencesRepository {
-    override val lastCategory: Flow<Category?> = context.dataStore.data.map { preferences ->
-        val name = preferences[LAST_CATEGORY]
-        Category.entries.find { it.name == name }
-    }
+    override val lastExpenseCategoryId: Flow<Long?> =
+        context.dataStore.data.map { preferences -> preferences[LAST_EXPENSE_CATEGORY_ID] }
 
-    override suspend fun setLastCategory(category: Category) {
+    override val lastIncomeCategoryId: Flow<Long?> =
+        context.dataStore.data.map { preferences -> preferences[LAST_INCOME_CATEGORY_ID] }
+
+    override suspend fun setLastCategoryId(type: CategoryType, id: Long) {
         context.dataStore.edit { preferences ->
-            preferences[LAST_CATEGORY] = category.name
+            val key = when (type) {
+                CategoryType.EXPENSE -> LAST_EXPENSE_CATEGORY_ID
+                CategoryType.INCOME -> LAST_INCOME_CATEGORY_ID
+            }
+            preferences[key] = id
         }
     }
 
@@ -48,7 +52,9 @@ class DataStoreUserPreferencesRepository(private val context: Context) : UserPre
     }
 
     private companion object {
-        val LAST_CATEGORY = stringPreferencesKey("last_category")
+        // The old "last_category" (a name of the former enum) is simply no longer read.
+        val LAST_EXPENSE_CATEGORY_ID = longPreferencesKey("last_expense_category_id")
+        val LAST_INCOME_CATEGORY_ID = longPreferencesKey("last_income_category_id")
         val LAST_ACCOUNT_ID = longPreferencesKey("last_account_id")
         val CHANGES_IN_CROWNS = booleanPreferencesKey("changes_in_crowns")
     }

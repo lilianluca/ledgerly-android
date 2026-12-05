@@ -12,4 +12,5 @@ import androidx.room.TypeConverters
 abstract class LedgerlyDatabase : RoomDatabase() {
     abstract fun transactionDao(): TransactionDao
     abstract fun accountDao(): AccountDao
+    abstract fun categoryDao(): CategoryDao
 }

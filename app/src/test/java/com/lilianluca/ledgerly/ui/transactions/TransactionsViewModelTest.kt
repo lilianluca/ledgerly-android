@@ -1,11 +1,11 @@
 package com.lilianluca.ledgerly.ui.transactions
 
-import com.lilianluca.ledgerly.model.Category
 import com.lilianluca.ledgerly.model.Transaction
 import com.lilianluca.ledgerly.model.TransactionType
 import com.lilianluca.ledgerly.testing.FakeAccountRepository
 import com.lilianluca.ledgerly.testing.FakeTransactionRepository
 import com.lilianluca.ledgerly.testing.MainDispatcherRule
+import com.lilianluca.ledgerly.testing.TestCategories
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -21,7 +21,7 @@ class TransactionsViewModelTest {
         id = 3,
         amount = 6_500,
         description = "Coffee",
-        category = Category.FOOD,
+        category = TestCategories.groceries,
         date = LocalDate.of(2026, 12, 1),
         type = TransactionType.EXPENSE,
         accountId = 1

@@ -9,9 +9,11 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.lilianluca.ledgerly.LedgerlyApplication
 import com.lilianluca.ledgerly.R
 import com.lilianluca.ledgerly.data.AccountRepository
+import com.lilianluca.ledgerly.data.CategoryRepository
 import com.lilianluca.ledgerly.data.TransactionRepository
 import com.lilianluca.ledgerly.data.UserPreferencesRepository
 import com.lilianluca.ledgerly.model.Category
+import com.lilianluca.ledgerly.model.CategoryType
 import com.lilianluca.ledgerly.model.Transaction
 import com.lilianluca.ledgerly.model.TransactionType
 import com.lilianluca.ledgerly.util.toAmountInput
@@ -29,6 +31,7 @@ class TransactionFormViewModel(
     private val editingId: Long?,
     private val repository: TransactionRepository,
     private val accountRepository: AccountRepository,
+    private val categoryRepository: CategoryRepository,
     private val preferencesRepository: UserPreferencesRepository
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(
@@ -43,7 +46,9 @@ class TransactionFormViewModel(
 
     private fun loadDefaults() {
         viewModelScope.launch {
-            val category = preferencesRepository.lastCategory.first()
+            val categories = categoryRepository.observeActive().first()
+            val lastExpenseId = preferencesRepository.lastExpenseCategoryId.first()
+            val lastIncomeId = preferencesRepository.lastIncomeCategoryId.first()
             val accounts = accountRepository.observeAll().first()
             val lastAccountId = preferencesRepository.lastAccountId.first()
             val selectedAccount = accounts.find { it.id == lastAccountId } ?: accounts.firstOrNull()
@@ -51,7 +56,15 @@ class TransactionFormViewModel(
             _uiState.update {
                 // One update with everything, so the form appears complete at once.
                 it.copy(
-                    category = category ?: it.category,
+                    categories = categories,
+                    selectedExpenseCategoryId = categories.defaultChoice(
+                        CategoryType.EXPENSE,
+                        lastExpenseId
+                    ),
+                    selectedIncomeCategoryId = categories.defaultChoice(
+                        CategoryType.INCOME,
+                        lastIncomeId
+                    ),
                     accounts = accounts,
                     selectedAccountId = selectedAccount?.id,
                     selectedToAccountId = toAccount?.id,
@@ -72,12 +85,34 @@ class TransactionFormViewModel(
                 return@launch
             }
             val accounts = accountRepository.observeAll().first()
+            val active = categoryRepository.observeActive().first()
+            val saved = transaction.category
+            // An archived category is not offered for new transactions, but the one this
+            // transaction already has stays visible and selected, so saving keeps it.
+            val categories = if (saved == null ||
+                active.any { c -> c.id == saved.id }
+            ) {
+                active
+            } else {
+                active + saved
+            }
             _uiState.update {
                 it.copy(
                     type = transaction.type,
                     amount = transaction.amount.toAmountInput(),
                     description = transaction.description,
-                    category = transaction.category ?: it.category,
+                    categories = categories,
+                    // The other type gets its usual first choice, in case the type is changed.
+                    selectedExpenseCategoryId =
+                    saved?.takeIf { c -> c.type == CategoryType.EXPENSE }?.id
+                        ?: categories.defaultChoice(CategoryType.EXPENSE, lastId = null),
+                    // Income saved before income had categories has none: nothing is selected,
+                    // and saving asks for one.
+                    selectedIncomeCategoryId = when {
+                        saved?.type == CategoryType.INCOME -> saved.id
+                        transaction.type == TransactionType.INCOME -> null
+                        else -> categories.defaultChoice(CategoryType.INCOME, lastId = null)
+                    },
                     accounts = accounts,
                     selectedAccountId = transaction.accountId,
                     // Only a transfer has a target; others get one ready in case the type changes.
@@ -91,7 +126,7 @@ class TransactionFormViewModel(
     }
 
     fun onTypeChange(value: TransactionType) {
-        _uiState.update { it.copy(type = value) }
+        _uiState.update { it.copy(type = value, categoryError = null) }
     }
 
     fun onAmountChange(value: String) {
@@ -102,8 +137,20 @@ class TransactionFormViewModel(
         _uiState.update { it.copy(description = value, descriptionError = null) }
     }
 
-    fun onCategoryChange(value: Category) {
-        _uiState.update { it.copy(category = value) }
+    fun onCategoryChange(id: Long) {
+        _uiState.update { state ->
+            when (state.categoryType) {
+                CategoryType.EXPENSE -> state.copy(
+                    selectedExpenseCategoryId = id,
+                    categoryError = null
+                )
+                CategoryType.INCOME -> state.copy(
+                    selectedIncomeCategoryId = id,
+                    categoryError = null
+                )
+                null -> state
+            }
+        }
     }
 
     // A transaction cannot happen in the future; the date picker does not offer future days,
@@ -164,24 +211,32 @@ class TransactionFormViewModel(
             toAccountId == accountId -> R.string.error_transfer_same_account
             else -> null
         }
+        val category = state.categories.find { it.id == state.selectedCategoryId }
+        val categoryError =
+            if (state.categoryType != null &&
+                category == null
+            ) {
+                R.string.error_category_required
+            } else {
+                null
+            }
 
         _uiState.update {
             it.copy(
                 amountError = amountError,
                 descriptionError = descriptionError,
                 accountError = accountError,
-                toAccountError = toAccountError
+                toAccountError = toAccountError,
+                categoryError = categoryError
             )
         }
         if (amount == null || accountId == null) return
         if (amountError != null || descriptionError != null || toAccountError != null) return
-
-        val isExpense = state.type == TransactionType.EXPENSE
+        if (categoryError != null) return
 
         _uiState.update { it.copy(isSaving = true) }
         viewModelScope.launch {
             val description = state.description.trim()
-            val category = if (isExpense) state.category else null
             val targetId = if (isTransfer) toAccountId else null
             if (editingId != null) {
                 repository.update(
@@ -206,9 +261,7 @@ class TransactionFormViewModel(
                     toAccountId = targetId,
                     date = state.date
                 )
-                if (isExpense) {
-                    preferencesRepository.setLastCategory(category = state.category)
-                }
+                category?.let { preferencesRepository.setLastCategoryId(it.type, it.id) }
                 preferencesRepository.setLastAccountId(id = accountId)
             }
             _uiState.update { it.copy(isSaving = false, isSaved = true) }
@@ -226,9 +279,17 @@ class TransactionFormViewModel(
                     editingId = editingId,
                     repository = app.transactionRepository,
                     accountRepository = app.accountRepository,
+                    categoryRepository = app.categoryRepository,
                     preferencesRepository = app.userPreferencesRepository
                 )
             }
         }
     }
+}
+
+// What a new transaction starts with: the category used last time, if it is still active,
+// otherwise the most used one (the list is sorted by usage).
+private fun List<Category>.defaultChoice(type: CategoryType, lastId: Long?): Long? {
+    val ofType = filter { it.type == type }
+    return ofType.find { it.id == lastId }?.id ?: ofType.firstOrNull()?.id
 }

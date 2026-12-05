@@ -3,8 +3,10 @@ package com.lilianluca.ledgerly
 import android.app.Application
 import androidx.room.Room
 import com.lilianluca.ledgerly.data.AccountRepository
+import com.lilianluca.ledgerly.data.CategoryRepository
 import com.lilianluca.ledgerly.data.DataStoreUserPreferencesRepository
 import com.lilianluca.ledgerly.data.RoomAccountRepository
+import com.lilianluca.ledgerly.data.RoomCategoryRepository
 import com.lilianluca.ledgerly.data.RoomTransactionRepository
 import com.lilianluca.ledgerly.data.TransactionRepository
 import com.lilianluca.ledgerly.data.UserPreferencesRepository
@@ -27,7 +29,11 @@ class LedgerlyApplication : Application() {
     }
 
     val transactionRepository: TransactionRepository by lazy {
-        RoomTransactionRepository(database.transactionDao())
+        RoomTransactionRepository(database.transactionDao(), database.categoryDao())
+    }
+
+    val categoryRepository: CategoryRepository by lazy {
+        RoomCategoryRepository(database.categoryDao())
     }
 
     val accountRepository: AccountRepository by lazy {

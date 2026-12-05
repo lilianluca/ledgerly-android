@@ -20,9 +20,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.lilianluca.ledgerly.R
-import com.lilianluca.ledgerly.model.Category
 import com.lilianluca.ledgerly.model.Transaction
 import com.lilianluca.ledgerly.model.TransactionType
+import com.lilianluca.ledgerly.ui.PreviewCategories
 import com.lilianluca.ledgerly.ui.SegmentedOption
 import com.lilianluca.ledgerly.ui.SegmentedToggle
 import com.lilianluca.ledgerly.ui.theme.LedgerlyTheme
@@ -130,7 +130,7 @@ private fun StatisticsContentPreview() {
         id = id,
         amount = amount,
         description = "Groceries",
-        category = Category.FOOD,
+        category = PreviewCategories.groceries,
         date = month.atDay(5),
         type = TransactionType.EXPENSE,
         accountId = 1

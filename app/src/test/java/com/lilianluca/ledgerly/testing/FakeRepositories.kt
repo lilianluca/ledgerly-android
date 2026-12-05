@@ -2,11 +2,13 @@ package com.lilianluca.ledgerly.testing
 
 import com.lilianluca.ledgerly.data.AccountRemoval
 import com.lilianluca.ledgerly.data.AccountRepository
+import com.lilianluca.ledgerly.data.CategoryRepository
 import com.lilianluca.ledgerly.data.TransactionRepository
 import com.lilianluca.ledgerly.data.UserPreferencesRepository
 import com.lilianluca.ledgerly.model.Account
 import com.lilianluca.ledgerly.model.AccountType
 import com.lilianluca.ledgerly.model.Category
+import com.lilianluca.ledgerly.model.CategoryType
 import com.lilianluca.ledgerly.model.Transaction
 import com.lilianluca.ledgerly.model.TransactionType
 import java.time.LocalDate
@@ -104,14 +106,29 @@ class FakeAccountRepository(initial: List<Account> = emptyList()) : AccountRepos
     }
 }
 
-class FakeUserPreferencesRepository(lastCategory: Category? = null, lastAccountId: Long? = null) :
-    UserPreferencesRepository {
-    override val lastCategory = MutableStateFlow(lastCategory)
+// Gives the categories in the order it got them; tests pass them already "sorted by usage".
+class FakeCategoryRepository(initial: List<Category> = emptyList()) : CategoryRepository {
+    val categories = MutableStateFlow(initial)
+
+    override fun observeActive(): Flow<List<Category>> =
+        categories.map { list -> list.filterNot { it.isArchived } }
+}
+
+class FakeUserPreferencesRepository(
+    lastExpenseCategoryId: Long? = null,
+    lastIncomeCategoryId: Long? = null,
+    lastAccountId: Long? = null
+) : UserPreferencesRepository {
+    override val lastExpenseCategoryId = MutableStateFlow(lastExpenseCategoryId)
+    override val lastIncomeCategoryId = MutableStateFlow(lastIncomeCategoryId)
     override val lastAccountId = MutableStateFlow(lastAccountId)
     override val changesInCrowns = MutableStateFlow(false)
 
-    override suspend fun setLastCategory(category: Category) {
-        lastCategory.value = category
+    override suspend fun setLastCategoryId(type: CategoryType, id: Long) {
+        when (type) {
+            CategoryType.EXPENSE -> lastExpenseCategoryId.value = id
+            CategoryType.INCOME -> lastIncomeCategoryId.value = id
+        }
     }
 
     override suspend fun setLastAccountId(id: Long) {

@@ -13,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -22,11 +23,14 @@ import com.lilianluca.ledgerly.ui.theme.LedgerlyTheme
 // Put it in a Row/Column with Modifier.selectableGroup() so TalkBack reads it as one choice.
 @Composable
 fun SelectableTile(
-    tile: IconTile,
+    style: TileStyle,
     label: String,
     isSelected: Boolean,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    // Category names can be long ("Restaurants and cafés"): they get two lines, and every
+    // tile reserves both so the tiles in a row stay the same height.
+    labelLines: Int = 1
 ) {
     Surface(
         selected = isSelected,
@@ -40,11 +44,13 @@ fun SelectableTile(
             modifier = Modifier.padding(vertical = 12.dp, horizontal = 4.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            IconTileBox(tile = tile)
+            IconTileBox(style = style)
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelLarge,
-                maxLines = 1,
+                textAlign = TextAlign.Center,
+                minLines = labelLines,
+                maxLines = labelLines,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(top = 6.dp)
             )
@@ -62,8 +68,8 @@ private fun SelectableTilePreview() {
                 modifier = Modifier.padding(16.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                SelectableTile(IconTile.CASH, "Cash", isSelected = true, onClick = {})
-                SelectableTile(IconTile.SAVINGS, "Savings", isSelected = false, onClick = {})
+                SelectableTile(IconTile.CASH.style, "Cash", isSelected = true, onClick = {})
+                SelectableTile(IconTile.SAVINGS.style, "Savings", isSelected = false, onClick = {})
             }
         }
     }

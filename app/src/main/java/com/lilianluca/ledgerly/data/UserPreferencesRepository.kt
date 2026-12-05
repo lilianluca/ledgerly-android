@@ -1,12 +1,16 @@
 package com.lilianluca.ledgerly.data
 
-import com.lilianluca.ledgerly.model.Category
+import com.lilianluca.ledgerly.model.CategoryType
 import kotlinx.coroutines.flow.Flow
 
 interface UserPreferencesRepository {
-    val lastCategory: Flow<Category?>
+    // The category of the last new expense and of the last new income (ids), offered first
+    // in the next new transaction of that type.
+    val lastExpenseCategoryId: Flow<Long?>
 
-    suspend fun setLastCategory(category: Category)
+    val lastIncomeCategoryId: Flow<Long?>
+
+    suspend fun setLastCategoryId(type: CategoryType, id: Long)
 
     val lastAccountId: Flow<Long?>
 
