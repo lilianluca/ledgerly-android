@@ -1,6 +1,7 @@
 package com.lilianluca.ledgerly.ui.addexpense
 
 import android.content.res.Configuration
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -11,18 +12,29 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.lilianluca.ledgerly.R
+import com.lilianluca.ledgerly.model.Account
+import com.lilianluca.ledgerly.model.AccountType
 import com.lilianluca.ledgerly.model.Category
 import com.lilianluca.ledgerly.ui.labelRes
 import com.lilianluca.ledgerly.ui.theme.LedgerlyTheme
@@ -34,6 +46,7 @@ fun AddExpenseContent(
     onAmountChange: (String) -> Unit,
     onDescriptionChange: (String) -> Unit,
     onCategoryChange: (Category) -> Unit,
+    onAccountChange: (Long) -> Unit,
     onSave: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -73,6 +86,18 @@ fun AddExpenseContent(
             },
             modifier = Modifier.fillMaxWidth()
         )
+        AccountDropdown(
+            accounts = uiState.accounts,
+            selectedAccountId = uiState.selectedAccountId,
+            error = uiState.accountError,
+            onAccountChange = onAccountChange,
+            modifier = Modifier.fillMaxWidth()
+        )
+        Text(
+            text = stringResource(R.string.add_expense_category),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Category.entries.forEach { category ->
                 FilterChip(
@@ -88,6 +113,59 @@ fun AddExpenseContent(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AccountDropdown(
+    accounts: List<Account>,
+    selectedAccountId: Long?,
+    @StringRes error: Int?,
+    onAccountChange: (Long) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var expanded by remember { mutableStateOf(false) }
+    val selectedName = accounts.find { it.id == selectedAccountId }?.name.orEmpty()
+
+    ExposedDropdownMenuBox(
+        expanded = expanded,
+        onExpandedChange = { expanded = it },
+        modifier = modifier
+    ) {
+        OutlinedTextField(
+            value = selectedName,
+            onValueChange = {},
+            readOnly = true,
+            label = { Text(stringResource(R.string.add_expense_account)) },
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+            isError = error != null,
+            supportingText = error?.let { { Text(stringResource(it)) } },
+            singleLine = true,
+            modifier = Modifier
+                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
+                .fillMaxWidth()
+        )
+        ExposedDropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false }
+        ) {
+            accounts.forEach { account ->
+                DropdownMenuItem(
+                    text = { Text(account.name) },
+                    onClick = {
+                        onAccountChange(account.id)
+                        expanded = false
+                    },
+                    contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding
+                )
+            }
+        }
+    }
+}
+
+private val previewAccounts = listOf(
+    Account(id = 1, name = "Cash", type = AccountType.CASH, balance = 150000),
+    Account(id = 2, name = "Air Bank", type = AccountType.CHECKING, balance = 2500000)
+)
+
 @Preview(showBackground = true)
 @Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
@@ -96,14 +174,14 @@ private fun AddExpenseContentPreview() {
         Surface {
             AddExpenseContent(
                 uiState = AddExpenseUiState(
-                    amount = "abc",
-                    amountError = R.string.error_amount_invalid,
-                    descriptionError = R.string.error_description_empty
+                    accounts = previewAccounts,
+                    selectedAccountId = 2
                 ),
                 onBack = {},
                 onAmountChange = {},
                 onDescriptionChange = {},
                 onCategoryChange = {},
+                onAccountChange = {},
                 onSave = {}
             )
         }
@@ -113,15 +191,22 @@ private fun AddExpenseContentPreview() {
 @Preview(showBackground = true)
 @Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
-private fun AddExpenseContentEmptyPreview() {
+private fun AddExpenseContentErrorsPreview() {
     LedgerlyTheme {
         Surface {
             AddExpenseContent(
-                uiState = AddExpenseUiState(),
+                uiState = AddExpenseUiState(
+                    amount = "abc",
+                    accounts = previewAccounts,
+                    amountError = R.string.error_amount_invalid,
+                    descriptionError = R.string.error_description_empty,
+                    accountError = R.string.error_account_required
+                ),
                 onBack = {},
                 onAmountChange = {},
                 onDescriptionChange = {},
                 onCategoryChange = {},
+                onAccountChange = {},
                 onSave = {}
             )
         }

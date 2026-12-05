@@ -17,6 +17,8 @@
     <string name="add_expense_title">Add expense</string>
     <string name="add_expense_amount">Amount</string>
     <string name="add_expense_description">Description</string>
+    <string name="add_expense_account">Account</string>
+    <string name="add_expense_category">Category</string>
 
     <!-- Accounts -->
     <string name="accounts_add">Add account</string>
@@ -36,6 +38,7 @@
     <string name="error_description_empty">Enter a description</string>
     <string name="error_name_too_long">Maximum %1$d characters</string>
     <string name="error_name_empty">Enter a name</string>
+    <string name="error_account_required">Select an account</string>
 
     <!-- Categories -->
     <string name="category_food">Food</string>

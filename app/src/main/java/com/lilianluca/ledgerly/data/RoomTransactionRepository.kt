@@ -1,6 +1,5 @@
 package com.lilianluca.ledgerly.data
 
-import com.lilianluca.ledgerly.data.local.DEFAULT_ACCOUNT_ID
 import com.lilianluca.ledgerly.data.local.TransactionDao
 import com.lilianluca.ledgerly.data.local.TransactionEntity
 import com.lilianluca.ledgerly.data.local.toModel
@@ -20,6 +19,7 @@ class RoomTransactionRepository(private val dao: TransactionDao) : TransactionRe
         amount: Long,
         description: String,
         category: Category,
+        accountId: Long,
         date: LocalDate
     ) {
         val entity = TransactionEntity(
@@ -28,7 +28,7 @@ class RoomTransactionRepository(private val dao: TransactionDao) : TransactionRe
             category = category,
             date = date,
             type = TransactionType.EXPENSE,
-            accountId = DEFAULT_ACCOUNT_ID
+            accountId = accountId
         )
         dao.insert(entity)
     }

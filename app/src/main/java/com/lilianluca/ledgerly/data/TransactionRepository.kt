@@ -12,6 +12,7 @@ interface TransactionRepository {
         amount: Long,
         description: String,
         category: Category,
+        accountId: Long,
         date: LocalDate = LocalDate.now()
     )
 

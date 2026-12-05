@@ -26,6 +26,7 @@ fun AddExpenseScreen(
         onAmountChange = viewModel::onAmountChange,
         onDescriptionChange = viewModel::onDescriptionChange,
         onCategoryChange = viewModel::onCategoryChange,
+        onAccountChange = viewModel::onAccountChange,
         onSave = viewModel::save,
         modifier = modifier
     )

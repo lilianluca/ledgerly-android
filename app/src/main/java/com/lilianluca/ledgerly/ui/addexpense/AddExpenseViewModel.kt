@@ -7,6 +7,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.lilianluca.ledgerly.LedgerlyApplication
 import com.lilianluca.ledgerly.R
+import com.lilianluca.ledgerly.data.AccountRepository
 import com.lilianluca.ledgerly.data.TransactionRepository
 import com.lilianluca.ledgerly.data.UserPreferencesRepository
 import com.lilianluca.ledgerly.model.Category
@@ -20,6 +21,7 @@ import kotlinx.coroutines.launch
 
 class AddExpenseViewModel(
     private val repository: TransactionRepository,
+    private val accountRepository: AccountRepository,
     private val preferencesRepository: UserPreferencesRepository
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(AddExpenseUiState())
@@ -30,6 +32,13 @@ class AddExpenseViewModel(
             val category = preferencesRepository.lastCategory.first()
             if (category != null) {
                 _uiState.update { it.copy(category = category) }
+            }
+
+            val accounts = accountRepository.observeAll().first()
+            val lastAccountId = preferencesRepository.lastAccountId.first()
+            val selectedAccount = accounts.find { it.id == lastAccountId } ?: accounts.firstOrNull()
+            _uiState.update {
+                it.copy(accounts = accounts, selectedAccountId = selectedAccount?.id)
             }
         }
     }
@@ -46,6 +55,10 @@ class AddExpenseViewModel(
         _uiState.update { it.copy(category = value) }
     }
 
+    fun onAccountChange(id: Long) {
+        _uiState.update { it.copy(selectedAccountId = id, accountError = null) }
+    }
+
     fun save() {
         val state = _uiState.value
 
@@ -60,18 +73,29 @@ class AddExpenseViewModel(
         }
         val descriptionError =
             if (state.description.isBlank()) R.string.error_description_empty else null
+        val accountId = state.selectedAccountId
+        val accountError = if (accountId == null) R.string.error_account_required else null
 
-        _uiState.update { it.copy(amountError = amountError, descriptionError = descriptionError) }
-        if (amount == null || amountError != null || descriptionError != null) return
+        _uiState.update {
+            it.copy(
+                amountError = amountError,
+                descriptionError = descriptionError,
+                accountError = accountError
+            )
+        }
+        if (amount == null || accountId == null) return
+        if (amountError != null || descriptionError != null) return
 
         _uiState.update { it.copy(isSaving = true) }
         viewModelScope.launch {
             repository.add(
                 amount = amount,
                 description = state.description.trim(),
-                category = state.category
+                category = state.category,
+                accountId = accountId
             )
             preferencesRepository.setLastCategory(category = state.category)
+            preferencesRepository.setLastAccountId(id = accountId)
             _uiState.update { it.copy(isSaving = false, isSaved = true) }
         }
     }
@@ -80,7 +104,11 @@ class AddExpenseViewModel(
         val Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as LedgerlyApplication
-                AddExpenseViewModel(app.transactionRepository, app.userPreferencesRepository)
+                AddExpenseViewModel(
+                    repository = app.transactionRepository,
+                    accountRepository = app.accountRepository,
+                    preferencesRepository = app.userPreferencesRepository
+                )
             }
         }
     }

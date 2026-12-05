@@ -7,4 +7,8 @@ interface UserPreferencesRepository {
     val lastCategory: Flow<Category?>
 
     suspend fun setLastCategory(category: Category)
+
+    val lastAccountId: Flow<Long?>
+
+    suspend fun setLastAccountId(id: Long)
 }
