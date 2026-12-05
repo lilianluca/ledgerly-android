@@ -1,7 +1,11 @@
 package com.lilianluca.ledgerly.ui.navigation
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.calculateEndPadding
@@ -15,7 +19,11 @@ import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -33,14 +41,25 @@ fun LedgerlyApp() {
     val selected = TopLevelDestination.entries.find { destination ->
         backStackEntry?.destination?.hasRoute(destination.route::class) == true
     }
+    // While the bar fades out on a form, selected is already null; the bar keeps showing
+    // the last tab, so it does not lose its highlight in the middle of the animation.
+    var lastSelected by remember { mutableStateOf(TopLevelDestination.OVERVIEW) }
+    SideEffect {
+        if (selected != null) lastSelected = selected
+    }
 
     Box(modifier = Modifier.fillMaxSize()) {
         Scaffold(
             modifier = Modifier.fillMaxSize(),
             bottomBar = {
-                if (selected != null) {
+                // The same fade as the screens in LedgerlyNavHost, so the bar goes with them.
+                AnimatedVisibility(
+                    visible = selected != null,
+                    enter = fadeIn(ScreenFadeSpec),
+                    exit = fadeOut(ScreenFadeSpec)
+                ) {
                     LedgerlyBottomBar(
-                        selected = selected,
+                        selected = selected ?: lastSelected,
                         onNavigate = navController::navigateToTopLevel,
                         onAdd = { navController.navigate(AddTransaction) }
                     )
@@ -52,14 +71,22 @@ fun LedgerlyApp() {
                 navController = navController,
                 // No bottom padding here: lists scroll under the floating bar and add it inside
                 // themselves, so the card is not cut off by a straight edge above the bar.
-                bottomPadding = innerPadding.calculateBottomPadding(),
+                listBottomPadding = innerPadding.calculateBottomPadding(),
                 modifier = Modifier
                     .padding(
                         start = innerPadding.calculateStartPadding(layoutDirection),
                         top = innerPadding.calculateTopPadding(),
                         end = innerPadding.calculateEndPadding(layoutDirection)
                     )
-                    .consumeWindowInsets(innerPadding)
+                    // Bottom is not consumed: forms pad themselves by the system bar only
+                    // (navigationBarsPadding), so they do not jump when the fading bar is gone.
+                    .consumeWindowInsets(
+                        PaddingValues(
+                            start = innerPadding.calculateStartPadding(layoutDirection),
+                            top = innerPadding.calculateTopPadding(),
+                            end = innerPadding.calculateEndPadding(layoutDirection)
+                        )
+                    )
             )
         }
         NavigationBarBackground(modifier = Modifier.align(Alignment.BottomCenter))
