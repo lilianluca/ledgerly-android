@@ -10,6 +10,8 @@ val TransactionType.formColor: Color
         TransactionType.EXPENSE -> Color(0xFF4F46E5)
         TransactionType.INCOME -> Color(0xFF15803D)
         TransactionType.TRANSFER -> Color(0xFF475569)
+        // Money comes in, so the same green as income.
+        TransactionType.REFUND -> Color(0xFF15803D)
     }
 
 val OnFormColor = Color.White

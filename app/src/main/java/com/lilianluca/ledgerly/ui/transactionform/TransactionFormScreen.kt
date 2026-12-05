@@ -27,6 +27,7 @@ fun TransactionFormScreen(
         uiState = uiState,
         onBack = onBack,
         onTypeChange = viewModel::onTypeChange,
+        onRefundChange = viewModel::onRefundChange,
         onAmountChange = viewModel::onAmountChange,
         onDescriptionChange = viewModel::onDescriptionChange,
         onCategoryChange = viewModel::onCategoryChange,

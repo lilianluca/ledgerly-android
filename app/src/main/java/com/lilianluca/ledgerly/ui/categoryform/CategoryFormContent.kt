@@ -24,7 +24,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -51,6 +50,7 @@ import com.lilianluca.ledgerly.ui.FormHeader
 import com.lilianluca.ledgerly.ui.FormTextField
 import com.lilianluca.ledgerly.ui.IconTileBox
 import com.lilianluca.ledgerly.ui.SectionLabel
+import com.lilianluca.ledgerly.ui.SwitchCard
 import com.lilianluca.ledgerly.ui.colors
 import com.lilianluca.ledgerly.ui.defaultCategoryLabel
 import com.lilianluca.ledgerly.ui.drawableRes
@@ -341,32 +341,13 @@ private fun EssentialSwitch(
     onEssentialChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val title = stringResource(R.string.category_form_essential)
-    Surface(
-        shape = RoundedCornerShape(18.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        modifier = modifier.fillMaxWidth()
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(text = title, style = MaterialTheme.typography.titleSmall)
-                Text(
-                    text = stringResource(R.string.category_form_essential_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            Switch(
-                checked = isEssential,
-                onCheckedChange = onEssentialChange,
-                modifier = Modifier.semantics { contentDescription = title }
-            )
-        }
-    }
+    SwitchCard(
+        title = stringResource(R.string.category_form_essential),
+        hint = stringResource(R.string.category_form_essential_hint),
+        checked = isEssential,
+        onCheckedChange = onEssentialChange,
+        modifier = modifier
+    )
 }
 
 @Preview(showBackground = true, heightDp = 1000)

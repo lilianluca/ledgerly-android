@@ -25,6 +25,9 @@ data class Transaction(
                 "Income can only have an income category"
             }
             TransactionType.TRANSFER -> require(category == null) { "Transfer has no category" }
+            TransactionType.REFUND -> require(category?.type == CategoryType.EXPENSE) {
+                "Refund must have an expense category"
+            }
         }
         if (type == TransactionType.TRANSFER) {
             require(toAccountId != null && toAccountId != accountId) {

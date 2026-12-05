@@ -32,6 +32,7 @@ import com.lilianluca.ledgerly.ui.FormDeleteButton
 import com.lilianluca.ledgerly.ui.FormHeader
 import com.lilianluca.ledgerly.ui.PreviewCategories
 import com.lilianluca.ledgerly.ui.SectionLabel
+import com.lilianluca.ledgerly.ui.SwitchCard
 import com.lilianluca.ledgerly.ui.labelRes
 import com.lilianluca.ledgerly.ui.theme.LedgerlyTheme
 import java.time.LocalDate
@@ -41,6 +42,7 @@ fun TransactionFormContent(
     uiState: TransactionFormUiState,
     onBack: () -> Unit,
     onTypeChange: (TransactionType) -> Unit,
+    onRefundChange: (Boolean) -> Unit,
     onAmountChange: (String) -> Unit,
     onDescriptionChange: (String) -> Unit,
     onCategoryChange: (Long) -> Unit,
@@ -79,7 +81,7 @@ fun TransactionFormContent(
             modifier = Modifier.fillMaxWidth()
         )
         AmountCard(
-            type = uiState.type,
+            type = uiState.savedType,
             amount = uiState.amount,
             onAmountChange = onAmountChange,
             description = uiState.description,
@@ -89,11 +91,21 @@ fun TransactionFormContent(
         // White text on the colored card cannot show errors well, so they go under it.
         FieldError(error = uiState.amountError)
         FieldError(error = uiState.descriptionError)
+        if (uiState.type == TransactionType.EXPENSE) {
+            SwitchCard(
+                title = stringResource(R.string.transaction_form_refund),
+                hint = stringResource(R.string.transaction_form_refund_hint),
+                checked = uiState.isRefund,
+                onCheckedChange = onRefundChange,
+                modifier = Modifier.padding(top = 4.dp)
+            )
+        }
         val isTransfer = uiState.type == TransactionType.TRANSFER
-        val accountLabel = if (isTransfer) {
-            R.string.transaction_form_from_account
-        } else {
-            R.string.transaction_form_account
+        val accountLabel = when {
+            isTransfer -> R.string.transaction_form_from_account
+            // The money comes back into the account.
+            uiState.isRefundShown -> R.string.transaction_form_to_account
+            else -> R.string.transaction_form_account
         }
         SectionLabel(text = stringResource(accountLabel))
         AccountPicker(
@@ -160,7 +172,12 @@ private fun TransactionTypeChips(
         modifier = modifier.selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        TransactionType.entries.forEach { type ->
+        // Not TransactionType.entries: a refund is not a chip but a switch of the expense.
+        listOf(
+            TransactionType.EXPENSE,
+            TransactionType.INCOME,
+            TransactionType.TRANSFER
+        ).forEach { type ->
             val isSelected = type == selected
             val colorScheme = MaterialTheme.colorScheme
             // This Surface overload is selectable: it has selected + onClick.
@@ -203,6 +220,7 @@ private fun TransactionFormContentPreview() {
                 ),
                 onBack = {},
                 onTypeChange = {},
+                onRefundChange = {},
                 onAmountChange = {},
                 onDescriptionChange = {},
                 onCategoryChange = {},
@@ -232,6 +250,7 @@ private fun TransactionFormContentErrorsPreview() {
                 ),
                 onBack = {},
                 onTypeChange = {},
+                onRefundChange = {},
                 onAmountChange = {},
                 onDescriptionChange = {},
                 onCategoryChange = {},
@@ -265,6 +284,7 @@ private fun TransactionFormContentIncomePreview() {
                 ),
                 onBack = {},
                 onTypeChange = {},
+                onRefundChange = {},
                 onAmountChange = {},
                 onDescriptionChange = {},
                 onCategoryChange = {},
@@ -295,6 +315,7 @@ private fun TransactionFormContentTransferPreview() {
                 ),
                 onBack = {},
                 onTypeChange = {},
+                onRefundChange = {},
                 onAmountChange = {},
                 onDescriptionChange = {},
                 onCategoryChange = {},

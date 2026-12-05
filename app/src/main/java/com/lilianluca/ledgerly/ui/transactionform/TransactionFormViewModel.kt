@@ -98,7 +98,13 @@ class TransactionFormViewModel(
             }
             _uiState.update {
                 it.copy(
-                    type = transaction.type,
+                    // A refund is shown as an expense with the switch on.
+                    type = if (transaction.type == TransactionType.REFUND) {
+                        TransactionType.EXPENSE
+                    } else {
+                        transaction.type
+                    },
+                    isRefund = transaction.type == TransactionType.REFUND,
                     amount = transaction.amount.toAmountInput(),
                     description = transaction.description,
                     categories = categories,
@@ -127,6 +133,10 @@ class TransactionFormViewModel(
 
     fun onTypeChange(value: TransactionType) {
         _uiState.update { it.copy(type = value, categoryError = null) }
+    }
+
+    fun onRefundChange(value: Boolean) {
+        _uiState.update { it.copy(isRefund = value) }
     }
 
     fun onAmountChange(value: String) {
@@ -246,14 +256,14 @@ class TransactionFormViewModel(
                         description = description,
                         category = category,
                         date = state.date,
-                        type = state.type,
+                        type = state.savedType,
                         accountId = accountId,
                         toAccountId = targetId
                     )
                 )
             } else {
                 repository.add(
-                    type = state.type,
+                    type = state.savedType,
                     amount = amount,
                     description = description,
                     category = category,

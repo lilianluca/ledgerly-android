@@ -9,4 +9,5 @@ val TransactionType.labelRes: Int
         TransactionType.EXPENSE -> R.string.transaction_type_expense
         TransactionType.INCOME -> R.string.transaction_type_income
         TransactionType.TRANSFER -> R.string.transaction_type_transfer
+        TransactionType.REFUND -> R.string.transaction_type_refund
     }

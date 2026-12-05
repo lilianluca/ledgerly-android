@@ -3,6 +3,7 @@ package com.lilianluca.ledgerly.ui.statistics
 import com.lilianluca.ledgerly.model.Category
 import com.lilianluca.ledgerly.model.Transaction
 import com.lilianluca.ledgerly.model.TransactionType
+import com.lilianluca.ledgerly.model.netSpendingByCategory
 import java.time.YearMonth
 import kotlin.math.roundToInt
 
@@ -20,20 +21,19 @@ data class StatisticsUiState(
     val previousMonth: YearMonth = selectedMonth.minusMonths(1)
 
     // Transfers are left out everywhere: they only move money between accounts.
-    val expenses: Long = total(selectedMonth, TransactionType.EXPENSE)
+    // Expenses are net of refunds, category by category (see netSpendingByCategory).
+    private val currentSpending: Map<Category, Long> = spending(selectedMonth)
+    val expenses: Long = currentSpending.values.sum()
     val income: Long = total(selectedMonth, TransactionType.INCOME)
 
     // What is left from the income; negative when more was spent than earned.
     val remaining: Long = income - expenses
 
     // Expenses split by the category's "essential" switch (needs vs wants).
-    val essentialExpenses: Long = transactions
-        .filter {
-            it.type == TransactionType.EXPENSE &&
-                YearMonth.from(it.date) == selectedMonth &&
-                it.category?.isEssential == true
-        }
-        .sumOf { it.amount }
+    val essentialExpenses: Long = currentSpending
+        .filterKeys { it.isEssential }
+        .values
+        .sum()
     val discretionaryExpenses: Long = expenses - essentialExpenses
 
     // Part of the income that was left, rounded; negative when more was spent than came in,
@@ -41,7 +41,8 @@ data class StatisticsUiState(
     val savingsRatePercent: Int? =
         if (income > 0) (remaining * 100.0 / income).roundToInt() else null
 
-    val previousExpenses: Long = total(previousMonth, TransactionType.EXPENSE)
+    private val previousSpending: Map<Category, Long> = spending(previousMonth)
+    val previousExpenses: Long = previousSpending.values.sum()
 
     // Change of expenses against the previous month, in hellers and in percent.
     val expenseChange: Long = expenses - previousExpenses
@@ -49,19 +50,16 @@ data class StatisticsUiState(
     // Null when the previous month has no expenses: a change from zero has no percentage.
     val expenseChangePercent: Int? = percentChange(expenses, previousExpenses)
 
-    // Expense categories of the month, the largest first; categories with no spending are left out.
-    val categories: List<CategoryStats> = run {
-        val current = categoryTotals(selectedMonth)
-        val previous = categoryTotals(previousMonth)
-        current.map { (category, amount) ->
-            CategoryStats(
-                category = category,
-                amount = amount,
-                sharePercent = (amount * 100.0 / expenses).roundToInt(),
-                previousAmount = previous[category] ?: 0
-            )
-        }.sortedByDescending { it.amount }
-    }
+    // Expense categories of the month, the largest first; categories with no spending are
+    // left out. One whose refunds covered its expenses stays, with 0 and a 0 % share.
+    val categories: List<CategoryStats> = currentSpending.map { (category, amount) ->
+        CategoryStats(
+            category = category,
+            amount = amount,
+            sharePercent = if (expenses > 0) (amount * 100.0 / expenses).roundToInt() else 0,
+            previousAmount = previousSpending[category] ?: 0
+        )
+    }.sortedByDescending { it.amount }
 
     // The bars are relative to the largest category, so it fills its row.
     val largestCategoryAmount: Long = categories.maxOfOrNull { it.amount } ?: 0
@@ -72,7 +70,7 @@ data class StatisticsUiState(
         MonthTotals(
             month = month,
             income = total(month, TransactionType.INCOME),
-            expenses = total(month, TransactionType.EXPENSE)
+            expenses = spending(month).values.sum()
         )
     }
 
@@ -89,13 +87,9 @@ data class StatisticsUiState(
     val canGoToPrevious: Boolean = selectedMonth > firstMonth
     val canGoToNext: Boolean = selectedMonth < currentMonth
 
-    private fun categoryTotals(month: YearMonth): Map<Category, Long> = transactions
-        .filter { it.type == TransactionType.EXPENSE && YearMonth.from(it.date) == month }
-        .groupBy { it.category }
-        .mapValues { (_, items) -> items.sumOf { it.amount } }
-        // Every expense has a category; the filter only satisfies the non-null type.
-        .mapNotNull { (category, amount) -> category?.let { it to amount } }
-        .toMap()
+    private fun spending(month: YearMonth): Map<Category, Long> = transactions
+        .filter { YearMonth.from(it.date) == month }
+        .netSpendingByCategory()
 
     private fun total(month: YearMonth, type: TransactionType): Long = transactions
         .filter { it.type == type && YearMonth.from(it.date) == month }

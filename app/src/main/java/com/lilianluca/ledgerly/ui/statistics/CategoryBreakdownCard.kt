@@ -84,8 +84,13 @@ private fun CategoryRow(
 ) {
     val tile = stats.category.tileStyle
     val barColor = if (MaterialTheme.colorScheme.isDark) tile.darkContent else tile.lightContent
-    // At least a sliver, so a tiny category still shows its color.
-    val fraction = (stats.amount.toFloat() / largestAmount).coerceIn(0.02f, 1f)
+    // At least a sliver, so a tiny category still shows its color; a category whose refunds
+    // covered its spending (0 Kč) has an empty bar.
+    val fraction = if (stats.amount > 0 && largestAmount > 0) {
+        (stats.amount.toFloat() / largestAmount).coerceIn(0.02f, 1f)
+    } else {
+        0f
+    }
 
     Row(
         modifier = Modifier
@@ -125,7 +130,7 @@ private fun CategoryRow(
             Row(modifier = Modifier.padding(top = 5.dp)) {
                 Text(
                     // A small but real amount would round to "0 %", which looks like nothing.
-                    text = if (stats.sharePercent == 0) {
+                    text = if (stats.sharePercent == 0 && stats.amount > 0) {
                         stringResource(R.string.statistics_share_below_one)
                     } else {
                         stringResource(R.string.statistics_share, stats.sharePercent)

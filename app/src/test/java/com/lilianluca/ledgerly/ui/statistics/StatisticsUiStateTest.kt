@@ -248,4 +248,54 @@ class StatisticsUiStateTest {
     fun savingsRate_nullWithoutIncome() {
         assertNull(state(expense(10_000, december.atDay(1))).savingsRatePercent)
     }
+
+    private fun refund(amount: Long, date: LocalDate, category: Category) =
+        expense(amount, date, category).copy(type = TransactionType.REFUND)
+
+    @Test
+    fun refunds_lowerTheirCategoryAndAllTotals() {
+        val state = state(
+            income(4_500_000, december.atDay(1)),
+            expense(59_999, december.atDay(2), TestCategories.entertainment),
+            refund(58_848, december.atDay(5), TestCategories.entertainment),
+            expense(10_000, december.atDay(3), TestCategories.groceries)
+        )
+
+        assertEquals(11_151, state.expenses)
+        assertEquals(
+            1_151,
+            state.categories.single {
+                it.category == TestCategories.entertainment
+            }.amount
+        )
+        assertEquals(1_151, state.discretionaryExpenses)
+        assertEquals(11_151, state.lastSixMonths.last().expenses)
+        // A refund is not income, and not one of the largest expenses.
+        assertEquals(4_500_000, state.income)
+        assertTrue(state.topExpenses.none { it.type == TransactionType.REFUND })
+    }
+
+    @Test
+    fun refunds_largerThanTheMonthsSpendingCountAsZero() {
+        val state = state(
+            expense(10_000, december.atDay(3), TestCategories.groceries),
+            // Paid in November, refunded in December.
+            expense(58_848, november.atDay(20), TestCategories.entertainment),
+            refund(58_848, december.atDay(5), TestCategories.entertainment)
+        )
+
+        assertEquals(10_000, state.expenses)
+        val refunded = state.categories.single { it.category == TestCategories.entertainment }
+        assertEquals(0, refunded.amount)
+        assertEquals(0, refunded.sharePercent)
+        assertEquals(100, state.categories.first().sharePercent)
+    }
+
+    @Test
+    fun refunds_onlyRefundedMonthHasNoDivisionByZero() {
+        val state = state(refund(5_000, december.atDay(5), TestCategories.entertainment))
+
+        assertEquals(0, state.expenses)
+        assertEquals(0, state.categories.single().sharePercent)
+    }
 }

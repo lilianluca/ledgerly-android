@@ -44,7 +44,10 @@ fun AmountCard(
     onDescriptionChange: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val amountLabel = stringResource(R.string.transaction_form_amount)
+    val isRefund = type == TransactionType.REFUND
+    val amountLabel = stringResource(
+        if (isRefund) R.string.transaction_form_refund_amount else R.string.transaction_form_amount
+    )
     val amountStyle = MaterialTheme.typography.displaySmall.copy(
         color = OnFormColor,
         fontWeight = FontWeight.ExtraBold
@@ -65,6 +68,10 @@ fun AmountCard(
             modifier = Modifier.padding(top = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            // A refund comes into the account, so it shows "+" like income in the list.
+            if (isRefund) {
+                Text(text = "+", style = amountStyle)
+            }
             BasicTextField(
                 value = amount,
                 onValueChange = onAmountChange,

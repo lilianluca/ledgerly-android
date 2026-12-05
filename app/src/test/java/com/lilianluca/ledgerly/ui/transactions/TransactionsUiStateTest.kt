@@ -136,4 +136,16 @@ class TransactionsUiStateTest {
 
         assertEquals(2_400_000L, state.totalBalance)
     }
+
+    @Test
+    fun monthSpent_isNetOfRefunds() {
+        val refund = expense(3_000, december.atDay(4)).copy(type = TransactionType.REFUND)
+        val state = TransactionsUiState(
+            transactions = listOf(expense(10_000, december.atDay(2)), refund),
+            currentMonth = december
+        )
+
+        assertEquals(7_000, state.monthSpent)
+        assertEquals(0, state.monthIncome)
+    }
 }

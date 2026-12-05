@@ -16,6 +16,7 @@ interface AccountDao {
             CASE
                 WHEN transactions.type = 'EXPENSE' THEN -transactions.amount
                 WHEN transactions.type = 'INCOME' THEN transactions.amount
+                WHEN transactions.type = 'REFUND' THEN transactions.amount
                 WHEN transactions.type = 'TRANSFER'
                     AND transactions.account_id = accounts.id THEN -transactions.amount
                 WHEN transactions.type = 'TRANSFER'

@@ -3,6 +3,7 @@ package com.lilianluca.ledgerly.ui.transactions
 import com.lilianluca.ledgerly.model.Account
 import com.lilianluca.ledgerly.model.Transaction
 import com.lilianluca.ledgerly.model.TransactionType
+import com.lilianluca.ledgerly.model.netSpendingByCategory
 import java.time.LocalDate
 import java.time.YearMonth
 
@@ -21,9 +22,8 @@ data class TransactionsUiState(
 
     private val monthTransactions = transactions.filter { YearMonth.from(it.date) == currentMonth }
 
-    val monthSpent = monthTransactions
-        .filter { it.type == TransactionType.EXPENSE }
-        .sumOf { it.amount }
+    // Net of refunds, the same way as in the statistics.
+    val monthSpent = monthTransactions.netSpendingByCategory().values.sum()
 
     val monthIncome = monthTransactions
         .filter { it.type == TransactionType.INCOME }

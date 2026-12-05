@@ -234,4 +234,48 @@ class TransactionFormViewModelTest {
         type = TransactionType.EXPENSE,
         accountId = cash.id
     )
+
+    @Test
+    fun save_expenseWithRefundSwitchIsSavedAsRefund() {
+        val viewModel = viewModel()
+        viewModel.onAmountChange("588,48")
+        viewModel.onDescriptionChange("Google One refund")
+        viewModel.onCategoryChange(groceries.id)
+        viewModel.onRefundChange(true)
+
+        viewModel.save()
+
+        val saved = transactions.transactions.value.single()
+        assertEquals(TransactionType.REFUND, saved.type)
+        assertEquals(58_848, saved.amount)
+        assertEquals(groceries, saved.category)
+    }
+
+    @Test
+    fun refundSwitch_onlyAppliesToExpenses() {
+        val viewModel = viewModel()
+        viewModel.onRefundChange(true)
+        viewModel.onTypeChange(TransactionType.INCOME)
+
+        assertEquals(TransactionType.INCOME, viewModel.uiState.value.savedType)
+        // Back on expense, the switch is still on.
+        viewModel.onTypeChange(TransactionType.EXPENSE)
+        assertEquals(TransactionType.REFUND, viewModel.uiState.value.savedType)
+    }
+
+    @Test
+    fun edit_refundOpensAsExpenseWithSwitchOn() {
+        val existing = expense(category = housing).copy(type = TransactionType.REFUND)
+        transactions.transactions.value = listOf(existing)
+        val viewModel = viewModel(editingId = existing.id)
+
+        val loaded = viewModel.uiState.value
+        assertEquals(TransactionType.EXPENSE, loaded.type)
+        assertTrue(loaded.isRefund)
+        assertEquals(housing.id, loaded.selectedCategoryId)
+
+        viewModel.save()
+
+        assertEquals(listOf(existing), transactions.transactions.value)
+    }
 }
