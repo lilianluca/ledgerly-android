@@ -73,12 +73,18 @@ fun StatisticsContent(
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.weight(1f)
                 )
-                ChangeUnitToggle(
-                    inCrowns = uiState.changesInCrowns,
-                    onChange = onChangesInCrownsChange
-                )
+                // The saved unit is not known yet either, so the toggle waits too.
+                if (!uiState.isLoading) {
+                    ChangeUnitToggle(
+                        inCrowns = uiState.changesInCrowns,
+                        onChange = onChangesInCrownsChange
+                    )
+                }
             }
         }
+        // While loading, only the title: no empty state, no zeros that would blink before the data.
+        if (uiState.isLoading) return@LazyColumn
+
         item {
             MonthSwitcher(
                 month = uiState.selectedMonth,

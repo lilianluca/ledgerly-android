@@ -35,7 +35,7 @@ class TransactionsViewModel(
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = TransactionsUiState()
+            initialValue = TransactionsUiState(isLoading = true)
         )
 
     // The last deleted transaction, kept while the "Undo" snackbar is shown.

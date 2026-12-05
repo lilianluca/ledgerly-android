@@ -23,7 +23,7 @@ class AccountsViewModel(private val repository: AccountRepository) : ViewModel()
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = AccountsUiState()
+            initialValue = AccountsUiState(isLoading = true)
         )
 
     // The last removed account and how it was removed, kept while the "Undo" snackbar is shown.

@@ -59,6 +59,8 @@ fun TransactionsContent(
                 modifier = Modifier.screenPadding()
             )
         }
+        // While loading, only the title: no empty state, no zeros that would blink before the data.
+        if (uiState.isLoading) return@LazyColumn
         if (uiState.accounts.isNotEmpty()) {
             item {
                 LazyRow(

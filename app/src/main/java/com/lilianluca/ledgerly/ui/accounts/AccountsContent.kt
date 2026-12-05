@@ -48,6 +48,8 @@ fun AccountsContent(
                 color = MaterialTheme.colorScheme.primary
             )
         }
+        // While loading, only the title: no empty state, no zeros that would blink before the data.
+        if (uiState.isLoading) return@LazyColumn
         item {
             TotalBalanceCard(
                 totalBalance = uiState.totalBalance,

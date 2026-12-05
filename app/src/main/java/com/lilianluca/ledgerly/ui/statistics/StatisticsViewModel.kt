@@ -43,7 +43,7 @@ class StatisticsViewModel(
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = StatisticsUiState()
+            initialValue = StatisticsUiState(isLoading = true)
         )
 
     fun onPreviousMonth() = shiftMonth(-1)

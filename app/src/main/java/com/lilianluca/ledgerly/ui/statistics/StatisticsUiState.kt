@@ -12,7 +12,10 @@ data class StatisticsUiState(
     // A parameter, not YearMonth.now() inside the properties, so tests can choose "today".
     val currentMonth: YearMonth = YearMonth.now(),
     // The % | Kč toggle: how changes against the previous month are shown.
-    val changesInCrowns: Boolean = false
+    val changesInCrowns: Boolean = false,
+    // True only for the initial value, until the database answers for the first time;
+    // until then an empty list would wrongly read as "you have nothing yet".
+    val isLoading: Boolean = false
 ) {
     val previousMonth: YearMonth = selectedMonth.minusMonths(1)
 
