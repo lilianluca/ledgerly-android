@@ -2,13 +2,11 @@ package com.lilianluca.ledgerly.ui.accounts
 
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.Button
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -20,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import com.lilianluca.ledgerly.R
 import com.lilianluca.ledgerly.model.Account
 import com.lilianluca.ledgerly.model.AccountType
+import com.lilianluca.ledgerly.ui.AccountCard
 import com.lilianluca.ledgerly.ui.theme.LedgerlyTheme
 
 @Composable
@@ -35,25 +34,21 @@ fun AccountsContent(
             start = 16.dp,
             end = 16.dp,
             bottom = contentPadding.calculateBottomPadding() + 16.dp
-        )
+        ),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            Column(
-                modifier = Modifier.padding(bottom = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Text(
-                    text = stringResource(R.string.accounts_title),
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                TotalBalanceCard(totalBalance = uiState.totalBalance)
-                Button(onClick = onNavigateToAdd) {
-                    Text(
-                        text = stringResource(R.string.accounts_add)
-                    )
-                }
-            }
+            Text(
+                text = stringResource(R.string.accounts_title),
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
+        item {
+            TotalBalanceCard(
+                totalBalance = uiState.totalBalance,
+                accountCount = uiState.accounts.size
+            )
         }
         if (uiState.accounts.isEmpty()) {
             item {
@@ -63,15 +58,25 @@ fun AccountsContent(
                 )
             }
         } else {
-            itemsIndexed(
-                uiState.accounts,
-                key = { _, account -> account.id }
-            ) { index, account ->
-                AccountItem(account = account)
-                if (index < uiState.accounts.lastIndex) {
-                    HorizontalDivider()
+            // A grid of two columns. LazyVerticalGrid cannot be nested in a LazyColumn,
+            // so the accounts are split into rows of two.
+            items(
+                uiState.accounts.chunked(2),
+                key = { row -> row.first().id }
+            ) { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    row.forEach { account ->
+                        AccountCard(account = account, modifier = Modifier.weight(1f))
+                    }
+                    // Keeps a lone card in the last row at half width.
+                    if (row.size == 1) {
+                        Spacer(modifier = Modifier.weight(1f))
+                    }
                 }
             }
+        }
+        item {
+            AddAccountButton(onClick = onNavigateToAdd)
         }
     }
 }

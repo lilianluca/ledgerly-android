@@ -29,7 +29,11 @@
     <!-- Accounts -->
     <string name="accounts_add">Add account</string>
     <string name="accounts_title">Accounts</string>
-    <string name="accounts_total">Total</string>
+    <string name="accounts_total">Total across all accounts</string>
+    <plurals name="accounts_count">
+        <item quantity="one">%1$d account</item>
+        <item quantity="other">%1$d accounts</item>
+    </plurals>
     <string name="accounts_empty">No accounts</string>
 
     <!-- Add account -->

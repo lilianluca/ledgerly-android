@@ -5,15 +5,15 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -42,31 +42,31 @@ private val AccountPalette = listOf(
 val Account.colors: AccountColors
     get() = AccountPalette[Math.floorMod(id - 1, AccountPalette.size.toLong()).toInt()]
 
+// Fixed height, width from the caller: a fixed width in a row, half of the screen in a grid.
 @Composable
 fun AccountCard(account: Account, modifier: Modifier = Modifier) {
     val colors = account.colors
     Column(
         modifier = modifier
-            .size(width = 200.dp, height = 120.dp)
+            .height(120.dp)
             .background(color = colors.container, shape = RoundedCornerShape(22.dp))
             .padding(16.dp),
         verticalArrangement = Arrangement.SpaceBetween
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        // The type goes under the name, so a long name has the whole width in a narrow card.
+        Column {
             Text(
                 text = account.name,
                 style = MaterialTheme.typography.titleMedium,
                 color = colors.content,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f)
+                overflow = TextOverflow.Ellipsis
             )
             Text(
                 text = stringResource(account.type.labelRes),
                 style = MaterialTheme.typography.labelMedium,
                 color = colors.content.copy(alpha = 0.8f),
-                maxLines = 1,
-                modifier = Modifier.padding(start = 8.dp)
+                maxLines = 1
             )
         }
         Text(
@@ -93,6 +93,7 @@ private fun AccountCardPreview() {
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 AccountCard(
+                    modifier = Modifier.width(200.dp),
                     account = Account(
                         id = 1,
                         name = "Air Bank",
@@ -101,6 +102,7 @@ private fun AccountCardPreview() {
                     )
                 )
                 AccountCard(
+                    modifier = Modifier.width(200.dp),
                     account = Account(
                         id = 3,
                         name = "Cash",

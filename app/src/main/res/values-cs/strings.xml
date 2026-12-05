@@ -27,7 +27,14 @@
     <!-- Accounts -->
     <string name="accounts_add">Přidat účet</string>
     <string name="accounts_title">Účty</string>
-    <string name="accounts_total">Celkem</string>
+    <string name="accounts_total">Celkem na všech účtech</string>
+    <!-- Czech has one (1), few (2-4), many (decimals) and other (0, 5+) -->
+    <plurals name="accounts_count">
+        <item quantity="one">%1$d účet</item>
+        <item quantity="few">%1$d účty</item>
+        <item quantity="many">%1$d účtu</item>
+        <item quantity="other">%1$d účtů</item>
+    </plurals>
     <string name="accounts_empty">Žádné účty</string>
 
     <!-- Add account -->
