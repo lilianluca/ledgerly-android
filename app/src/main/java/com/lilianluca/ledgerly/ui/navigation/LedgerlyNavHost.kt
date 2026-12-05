@@ -20,6 +20,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.lilianluca.ledgerly.ui.accountform.AccountFormScreen
 import com.lilianluca.ledgerly.ui.accounts.AccountsScreen
+import com.lilianluca.ledgerly.ui.profile.ProfileScreen
+import com.lilianluca.ledgerly.ui.statistics.StatisticsScreen
 import com.lilianluca.ledgerly.ui.transactionform.TransactionFormScreen
 import com.lilianluca.ledgerly.ui.transactions.TransactionsScreen
 
@@ -93,6 +95,16 @@ fun LedgerlyNavHost(
             }
         }
 
+        composable<Statistics> {
+            Screen {
+                StatisticsScreen()
+            }
+        }
+        composable<Profile> {
+            Screen {
+                ProfileScreen()
+            }
+        }
         composable<AccountList> { entry ->
             // The same result passing as for deleted transactions above.
             val removeRequest by entry.savedStateHandle

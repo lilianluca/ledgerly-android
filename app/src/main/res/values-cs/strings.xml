@@ -10,6 +10,9 @@
     <!-- Transactions -->
     <string name="transactions_add">Přidat transakci</string>
     <string name="nav_overview">Přehled</string>
+    <string name="nav_statistics">Statistiky</string>
+    <string name="nav_profile">Profil</string>
+    <string name="screen_empty">Zatím tu nic není</string>
     <string name="transactions_empty">Zatím žádné transakce</string>
     <string name="transactions_month_spent">Utraceno</string>
     <string name="transactions_month_income">Přišlo</string>

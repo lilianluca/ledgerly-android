@@ -13,6 +13,9 @@
     <!-- Transactions -->
     <string name="transactions_add">Add transaction</string>
     <string name="nav_overview">Overview</string>
+    <string name="nav_statistics">Statistics</string>
+    <string name="nav_profile">Profile</string>
+    <string name="screen_empty">Nothing here yet</string>
     <string name="transactions_empty">No transactions yet</string>
     <string name="transactions_month_spent">Spent</string>
     <string name="transactions_month_income">Income</string>

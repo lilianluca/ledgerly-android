@@ -11,5 +11,7 @@ enum class TopLevelDestination(
     @param:DrawableRes val iconRes: Int
 ) {
     OVERVIEW(TransactionList, R.string.nav_overview, R.drawable.ic_home),
-    ACCOUNTS(AccountList, R.string.accounts_title, R.drawable.ic_accounts)
+    STATISTICS(Statistics, R.string.nav_statistics, R.drawable.ic_statistics),
+    ACCOUNTS(AccountList, R.string.accounts_title, R.drawable.ic_accounts),
+    PROFILE(Profile, R.string.nav_profile, R.drawable.ic_profile)
 }

@@ -67,7 +67,9 @@ fun LedgerlyBottomBar(
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically
         ) {
+            // Two tabs on each side of +, like the mockup.
             DestinationItem(TopLevelDestination.OVERVIEW, selected, onNavigate)
+            DestinationItem(TopLevelDestination.STATISTICS, selected, onNavigate)
             FilledIconButton(
                 onClick = onAdd,
                 modifier = Modifier.size(52.dp),
@@ -79,6 +81,7 @@ fun LedgerlyBottomBar(
                 )
             }
             DestinationItem(TopLevelDestination.ACCOUNTS, selected, onNavigate)
+            DestinationItem(TopLevelDestination.PROFILE, selected, onNavigate)
         }
     }
 }
