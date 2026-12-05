@@ -158,15 +158,14 @@ fun CategoriesContent(
         // While loading, only the header and tabs: no empty card that fills in a moment later.
         if (uiState.isLoading) return@Column
         CategoryCard(categories = uiState.active, onCategoryClick = onCategoryClick)
-        if (uiState.archived.isNotEmpty()) {
-            ArchivedToggle(
-                count = uiState.archived.size,
-                isOpen = uiState.showArchived,
-                onClick = { onShowArchivedChange(!uiState.showArchived) }
-            )
-            if (uiState.showArchived) {
-                CategoryCard(categories = uiState.archived, onCategoryClick = onCategoryClick)
-            }
+        // Always shown, as in the mockup (also with 0), so it is clear where archived ones go.
+        ArchivedToggle(
+            count = uiState.archived.size,
+            isOpen = uiState.showArchived,
+            onClick = { onShowArchivedChange(!uiState.showArchived) }
+        )
+        if (uiState.showArchived && uiState.archived.isNotEmpty()) {
+            CategoryCard(categories = uiState.archived, onCategoryClick = onCategoryClick)
         }
     }
 }
@@ -196,7 +195,7 @@ private fun CategoryRow(category: Category, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        IconTileBox(style = category.tileStyle)
+        IconTileBox(style = category.tileStyle, size = 36.dp)
         Text(
             text = category.label(),
             style = MaterialTheme.typography.titleMedium,
@@ -242,6 +241,8 @@ private fun EssentialChip(isEssential: Boolean) {
 
 @Composable
 private fun ArchivedToggle(count: Int, isOpen: Boolean, onClick: () -> Unit) {
+    // With nothing archived there is nothing to open; the row only shows the 0.
+    val isEnabled = count > 0
     val description = stringResource(
         if (isOpen) R.string.categories_archived_hide else R.string.categories_archived_show
     )
@@ -252,7 +253,7 @@ private fun ArchivedToggle(count: Int, isOpen: Boolean, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
-            .clickable(onClick = onClick)
+            .clickable(enabled = isEnabled, onClick = onClick)
             .semantics(mergeDescendants = true) { contentDescription = description }
     ) {
         Row(

@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.lilianluca.ledgerly.R
 import com.lilianluca.ledgerly.model.AccountType
@@ -98,15 +99,17 @@ val Transaction.tileStyle: TileStyle
         else -> IconTile.INCOME.style
     }
 
+// 40 dp is the usual size; the icon and the corners scale with it (half and 30 %), so a
+// bigger or smaller tile keeps the same look.
 @Composable
-fun IconTileBox(style: TileStyle, modifier: Modifier = Modifier) {
+fun IconTileBox(style: TileStyle, modifier: Modifier = Modifier, size: Dp = 40.dp) {
     val isDark = MaterialTheme.colorScheme.isDark
     Box(
         modifier = modifier
-            .size(40.dp)
+            .size(size)
             .background(
                 color = if (isDark) style.darkContainer else style.lightContainer,
-                shape = RoundedCornerShape(12.dp)
+                shape = RoundedCornerShape(size * 0.3f)
             ),
         contentAlignment = Alignment.Center
     ) {
@@ -115,7 +118,7 @@ fun IconTileBox(style: TileStyle, modifier: Modifier = Modifier) {
             // decorative: the category name is written next to it
             contentDescription = null,
             tint = if (isDark) style.darkContent else style.lightContent,
-            modifier = Modifier.size(20.dp)
+            modifier = Modifier.size(size / 2)
         )
     }
 }

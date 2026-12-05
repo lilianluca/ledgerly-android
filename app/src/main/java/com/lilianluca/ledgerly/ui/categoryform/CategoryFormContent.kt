@@ -2,13 +2,13 @@ package com.lilianluca.ledgerly.ui.categoryform
 
 import android.content.res.Configuration
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
@@ -60,7 +60,6 @@ import com.lilianluca.ledgerly.ui.theme.isDark
 import com.lilianluca.ledgerly.ui.tileStyleOf
 
 private const val ICON_COLUMNS = 8
-private const val COLOR_COLUMNS = 5
 
 @Composable
 fun CategoryFormContent(
@@ -75,12 +74,13 @@ fun CategoryFormContent(
     onDelete: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    // As in the mockup, the header stays at the top and Save is pinned to the bottom; only the
+    // fields between them scroll when they do not fit (small screen, open keyboard).
     Column(
         modifier = modifier
+            .fillMaxSize()
             .imePadding()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+            .padding(horizontal = 16.dp)
     ) {
         FormHeader(
             title = stringResource(
@@ -98,43 +98,52 @@ fun CategoryFormContent(
 
         // What the field shows: the user's text, or the translated name of an untouched default.
         val shownName = uiState.name ?: defaultCategoryLabel(uiState.defaultKey)
-        CategoryPreview(
-            uiState = uiState,
-            name = shownName,
-            modifier = Modifier.padding(top = 8.dp)
-        )
-        if (uiState.isArchived) ArchivedNote(onRestore = onRestore)
-
-        SectionLabel(text = stringResource(R.string.category_form_name))
-        FormTextField(
-            value = shownName,
-            onValueChange = onNameChange,
-            label = stringResource(R.string.category_form_name),
-            isError = uiState.nameError != null,
-            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-            modifier = Modifier.fillMaxWidth()
-        )
-        FieldError(uiState.nameError, Modifier, MAX_CATEGORY_NAME_LENGTH)
-
-        SectionLabel(text = stringResource(R.string.category_form_icon))
-        IconPicker(selected = uiState.icon, color = uiState.color, onIconChange = onIconChange)
-
-        SectionLabel(text = stringResource(R.string.category_form_color))
-        ColorPicker(selected = uiState.color, onColorChange = onColorChange)
-
-        if (uiState.type == CategoryType.EXPENSE) {
-            EssentialSwitch(
-                isEssential = uiState.isEssential,
-                onEssentialChange = onEssentialChange,
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            CategoryPreview(
+                uiState = uiState,
+                name = shownName,
                 modifier = Modifier.padding(top = 8.dp)
             )
+            if (uiState.isArchived) ArchivedNote(onRestore = onRestore)
+
+            SectionLabel(text = stringResource(R.string.category_form_name))
+            FormTextField(
+                value = shownName,
+                onValueChange = onNameChange,
+                label = stringResource(R.string.category_form_name),
+                isError = uiState.nameError != null,
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Sentences
+                ),
+                modifier = Modifier.fillMaxWidth()
+            )
+            FieldError(uiState.nameError, Modifier, MAX_CATEGORY_NAME_LENGTH)
+
+            SectionLabel(text = stringResource(R.string.category_form_icon))
+            IconPicker(selected = uiState.icon, color = uiState.color, onIconChange = onIconChange)
+
+            SectionLabel(text = stringResource(R.string.category_form_color))
+            ColorPicker(selected = uiState.color, onColorChange = onColorChange)
+
+            if (uiState.type == CategoryType.EXPENSE) {
+                EssentialSwitch(
+                    isEssential = uiState.isEssential,
+                    onEssentialChange = onEssentialChange,
+                    modifier = Modifier.padding(top = 8.dp)
+                )
+            }
         }
 
         Button(
             onClick = onSave,
             enabled = !uiState.isSaving,
             modifier = Modifier
-                .padding(top = 16.dp, bottom = 16.dp)
+                .padding(top = 12.dp, bottom = 16.dp)
                 .fillMaxWidth()
                 .height(56.dp)
         ) {
@@ -170,7 +179,7 @@ private fun CategoryPreview(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            IconTileBox(style = tileStyleOf(uiState.icon, uiState.color))
+            IconTileBox(style = tileStyleOf(uiState.icon, uiState.color), size = 52.dp)
             Column(modifier = Modifier.weight(1f)) {
                 // Before anything is typed, a muted "New category" instead of an empty line.
                 val isBlank = name.isBlank()
@@ -291,46 +300,37 @@ private fun IconPicker(
     }
 }
 
-// Round swatches in the strong (content) shade; the selected one gets a ring.
+// All ten colors in one row, as in the mockup: round swatches in the strong (content) shade,
+// the selected one with a ring in the text color around it.
 @Composable
 private fun ColorPicker(selected: CategoryColor, onColorChange: (CategoryColor) -> Unit) {
     val isDark = MaterialTheme.colorScheme.isDark
-    Column(
-        modifier = Modifier.selectableGroup(),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        CategoryColor.entries.chunked(COLOR_COLUMNS).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                row.forEach { color ->
-                    val isSelected = color == selected
-                    val swatch = if (isDark) color.colors.darkContent else color.colors.lightContent
-                    val name = stringResource(color.labelRes)
-                    // Each column is a cell; the swatch is a fixed circle centered in it, so it
-                    // stays round whatever the screen width.
-                    Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                        Surface(
-                            selected = isSelected,
-                            onClick = { onColorChange(color) },
-                            shape = CircleShape,
-                            color = Color.Transparent,
-                            border = if (isSelected) {
-                                BorderStroke(3.dp, MaterialTheme.colorScheme.onSurface)
-                            } else {
-                                null
-                            },
-                            modifier = Modifier
-                                .size(48.dp)
-                                .semantics { contentDescription = name }
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .padding(6.dp)
-                                    .background(swatch, CircleShape)
-                            )
-                        }
-                    }
-                }
-            }
+        CategoryColor.entries.forEach { color ->
+            val isSelected = color == selected
+            val swatch = if (isDark) color.colors.darkContent else color.colors.lightContent
+            val name = stringResource(color.labelRes)
+            Surface(
+                selected = isSelected,
+                onClick = { onColorChange(color) },
+                shape = CircleShape,
+                color = swatch,
+                border = if (isSelected) {
+                    BorderStroke(3.dp, MaterialTheme.colorScheme.onSurface)
+                } else {
+                    null
+                },
+                // Equal shares of the width, as tall as wide, so they stay round.
+                modifier = Modifier
+                    .weight(1f)
+                    .aspectRatio(1f)
+                    .semantics { contentDescription = name }
+            ) {}
         }
     }
 }
