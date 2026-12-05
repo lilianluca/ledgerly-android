@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -9,6 +11,14 @@ plugins {
 
 room {
     schemaDirectory("$projectDir/schemas")
+}
+
+// The release signing key is read from keystore.properties in the project root. That file and
+// the key itself stay out of git (see .gitignore): whoever has them can publish updates of the
+// app. Without the file the release build still works, it is just left unsigned.
+val keystoreProperties = Properties().apply {
+    val file = rootProject.file("keystore.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
 }
 
 android {
@@ -28,6 +38,17 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        if (!keystoreProperties.isEmpty) {
+            create("release") {
+                storeFile = file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         // The development build gets its own id, so it installs next to the real app instead of
         // replacing it: separate icon, database and settings. Its name and icon come from
@@ -37,9 +58,12 @@ android {
             versionNameSuffix = "-debug"
         }
         release {
+            signingConfig = signingConfigs.findByName("release")
+            // R8 shrinks and optimizes the whole app. The template limited it to library
+            // packages (packageScope), which made the release crash at start with
+            // IllegalAccessError: an optimized library class became inaccessible to a subclass.
             optimization {
                 enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
             }
         }
     }
