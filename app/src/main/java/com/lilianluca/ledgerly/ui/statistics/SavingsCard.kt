@@ -37,6 +37,7 @@ import com.lilianluca.ledgerly.R
 import com.lilianluca.ledgerly.ui.theme.LedgerlyTheme
 import com.lilianluca.ledgerly.ui.theme.essential
 import com.lilianluca.ledgerly.ui.theme.income
+import com.lilianluca.ledgerly.util.MINUS_SIGN
 import com.lilianluca.ledgerly.util.toCzk
 import kotlin.math.PI
 import kotlin.math.abs
@@ -218,7 +219,8 @@ private fun Donut(parts: List<DonutPart>, base: Long, savingsRatePercent: Int?) 
                 text = when {
                     savingsRatePercent == null -> "—"
                     savingsRatePercent < 0 ->
-                        "−" + stringResource(R.string.statistics_percent, abs(savingsRatePercent))
+                        "$MINUS_SIGN" +
+                            stringResource(R.string.statistics_percent, abs(savingsRatePercent))
                     else -> stringResource(R.string.statistics_percent, savingsRatePercent)
                 },
                 style = MaterialTheme.typography.headlineSmall,

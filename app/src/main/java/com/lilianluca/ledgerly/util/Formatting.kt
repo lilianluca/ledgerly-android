@@ -11,7 +11,11 @@ import java.util.Locale
 
 private val czkFormat = NumberFormat.getCurrencyInstance(Locale.forLanguageTag("cs-CZ"))
 
-fun Long.toCzk(): String = czkFormat.format(BigDecimal.valueOf(this, 2))
+// The typographic minus sign "−" (U+2212), as in the design, instead of the hyphen "-" that
+// NumberFormat puts before negative amounts: it is as wide as "+" and lines up with digits.
+const val MINUS_SIGN = '\u2212'
+
+fun Long.toCzk(): String = czkFormat.format(BigDecimal.valueOf(this, 2)).replace('-', MINUS_SIGN)
 
 // e.g. "Friday, December 4, 2026"; in some languages (Czech) FULL starts with a lowercase day.
 fun LocalDate.toLongDisplayString(): String {
