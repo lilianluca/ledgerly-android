@@ -1,0 +1,15 @@
+package com.lilianluca.ledgerly.ui.addtransaction
+
+import androidx.compose.ui.graphics.Color
+import com.lilianluca.ledgerly.model.TransactionType
+
+// The form is colored by the chosen type. Saturated like the account cards,
+// so one variant with white text works in both themes.
+val TransactionType.formColor: Color
+    get() = when (this) {
+        TransactionType.EXPENSE -> Color(0xFF4F46E5)
+        TransactionType.INCOME -> Color(0xFF15803D)
+        TransactionType.TRANSFER -> Color(0xFF475569)
+    }
+
+val OnFormColor = Color.White

@@ -5,11 +5,15 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenuItem
@@ -18,11 +22,10 @@ import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,9 +33,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.lilianluca.ledgerly.R
@@ -63,40 +68,29 @@ fun AddTransactionContent(
             .padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Text(
-            text = stringResource(R.string.add_transaction_title),
-            style = MaterialTheme.typography.headlineMedium,
-            color = MaterialTheme.colorScheme.primary
-        )
-        Button(onClick = onBack) {
-            Text(text = stringResource(R.string.action_back))
-        }
-        TransactionTypeSelector(
+        FormHeader(onBack = onBack)
+        TransactionTypeChips(
             selected = uiState.type,
             onTypeChange = onTypeChange,
             modifier = Modifier.fillMaxWidth()
         )
-        OutlinedTextField(
-            value = uiState.amount,
-            onValueChange = onAmountChange,
-            label = { Text(stringResource(R.string.add_transaction_amount)) },
-            singleLine = true,
-            isError = uiState.amountError != null,
-            supportingText = uiState.amountError?.let { error -> { Text(stringResource(error)) } },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            modifier = Modifier.fillMaxWidth()
+        AmountCard(
+            type = uiState.type,
+            amount = uiState.amount,
+            onAmountChange = onAmountChange,
+            description = uiState.description,
+            onDescriptionChange = onDescriptionChange,
+            modifier = Modifier.padding(top = 8.dp)
         )
-        OutlinedTextField(
-            value = uiState.description,
-            onValueChange = onDescriptionChange,
-            label = { Text(stringResource(R.string.add_transaction_description)) },
-            singleLine = true,
-            isError = uiState.descriptionError != null,
-            supportingText = uiState.descriptionError?.let { error ->
-                { Text(stringResource(error)) }
-            },
-            modifier = Modifier.fillMaxWidth()
-        )
+        // White text on the colored card cannot show errors well, so they go under it.
+        listOfNotNull(uiState.amountError, uiState.descriptionError).forEach { error ->
+            Text(
+                text = stringResource(error),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(horizontal = 4.dp)
+            )
+        }
         val isTransfer = uiState.type == TransactionType.TRANSFER
         val accountLabel = if (isTransfer) {
             R.string.add_transaction_from_account
@@ -144,22 +138,54 @@ fun AddTransactionContent(
 }
 
 @Composable
-private fun TransactionTypeSelector(
+private fun FormHeader(onBack: () -> Unit, modifier: Modifier = Modifier) {
+    Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        IconButton(onClick = onBack) {
+            Icon(
+                painter = painterResource(R.drawable.ic_arrow_back),
+                contentDescription = stringResource(R.string.action_back)
+            )
+        }
+        Text(
+            text = stringResource(R.string.add_transaction_title),
+            style = MaterialTheme.typography.titleLarge,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.weight(1f)
+        )
+        // Same width as the back button, so the title is centered on the screen.
+        Spacer(modifier = Modifier.size(48.dp))
+    }
+}
+
+@Composable
+private fun TransactionTypeChips(
     selected: TransactionType,
     onTypeChange: (TransactionType) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    SingleChoiceSegmentedButtonRow(modifier = modifier) {
-        TransactionType.entries.forEachIndexed { index, type ->
-            SegmentedButton(
-                selected = type == selected,
+    // selectableGroup tells TalkBack these belong together and only one can be selected.
+    Row(
+        modifier = modifier.selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        TransactionType.entries.forEach { type ->
+            val isSelected = type == selected
+            val colorScheme = MaterialTheme.colorScheme
+            // This Surface overload is selectable: it has selected + onClick.
+            Surface(
+                selected = isSelected,
                 onClick = { onTypeChange(type) },
-                shape = SegmentedButtonDefaults.itemShape(
-                    index = index,
-                    count = TransactionType.entries.size
-                )
+                shape = RoundedCornerShape(50),
+                color = if (isSelected) type.formColor else colorScheme.surfaceContainerHigh,
+                contentColor = if (isSelected) OnFormColor else colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f)
             ) {
-                Text(stringResource(type.labelRes))
+                Text(
+                    text = stringResource(type.labelRes),
+                    style = MaterialTheme.typography.labelLarge,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(vertical = 12.dp)
+                )
             }
         }
     }
