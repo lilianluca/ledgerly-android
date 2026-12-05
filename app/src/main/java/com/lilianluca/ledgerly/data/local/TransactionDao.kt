@@ -6,7 +6,7 @@ import androidx.room.Query
 import kotlinx.coroutines.flow.Flow
 
 @Dao
-interface ExpenseDao {
+interface TransactionDao {
     @Query("SELECT * FROM transactions WHERE type = 'EXPENSE' ORDER BY date DESC, id DESC")
     fun observeAll(): Flow<List<TransactionEntity>>
 

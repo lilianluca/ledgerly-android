@@ -1,9 +1,11 @@
 package com.lilianluca.ledgerly.ui.expenses
 
-import com.lilianluca.ledgerly.model.Expense
+import com.lilianluca.ledgerly.model.Transaction
 
-data class ExpensesUiState(val expenses: List<Expense> = emptyList()) {
-    val sortedExpenses =
-        expenses.sortedWith(compareByDescending<Expense> { it.date }.thenByDescending { it.id })
-    val totalSpent = expenses.sumOf { it.amount }
+data class ExpensesUiState(val transactions: List<Transaction> = emptyList()) {
+    val sortedTransactions =
+        transactions.sortedWith(
+            compareByDescending<Transaction> { it.date }.thenByDescending { it.id }
+        )
+    val totalSpent = transactions.sumOf { it.amount }
 }

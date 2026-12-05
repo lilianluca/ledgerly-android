@@ -20,7 +20,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.lilianluca.ledgerly.R
 import com.lilianluca.ledgerly.model.Category
-import com.lilianluca.ledgerly.model.Expense
+import com.lilianluca.ledgerly.model.Transaction
+import com.lilianluca.ledgerly.model.TransactionType
 import com.lilianluca.ledgerly.ui.theme.LedgerlyTheme
 import java.time.LocalDate
 
@@ -59,7 +60,7 @@ fun ExpensesContent(
                 }
             }
         }
-        if (uiState.sortedExpenses.isEmpty()) {
+        if (uiState.sortedTransactions.isEmpty()) {
             item {
                 Text(
                     text = stringResource(R.string.expenses_empty),
@@ -68,11 +69,11 @@ fun ExpensesContent(
             }
         } else {
             itemsIndexed(
-                uiState.sortedExpenses,
-                key = { _, expense -> expense.id }
-            ) { index, expense ->
-                ExpenseItem(expense = expense, onDelete = { onDelete(expense.id) })
-                if (index < uiState.sortedExpenses.lastIndex) {
+                uiState.sortedTransactions,
+                key = { _, transaction -> transaction.id }
+            ) { index, transaction ->
+                ExpenseItem(transaction = transaction, onDelete = { onDelete(transaction.id) })
+                if (index < uiState.sortedTransactions.lastIndex) {
                     HorizontalDivider()
                 }
             }
@@ -104,20 +105,24 @@ private fun ExpensesContentPreview() {
         Surface {
             ExpensesContent(
                 uiState = ExpensesUiState(
-                    expenses = listOf(
-                        Expense(
+                    transactions = listOf(
+                        Transaction(
                             id = 1,
                             amount = 185813,
                             description = "Food",
                             category = Category.FOOD,
-                            date = LocalDate.of(2026, 12, 2)
+                            date = LocalDate.of(2026, 12, 2),
+                            type = TransactionType.EXPENSE,
+                            accountId = 1
                         ),
-                        Expense(
+                        Transaction(
                             id = 2,
                             amount = 587151,
                             description = "Present",
                             category = Category.ENTERTAINMENT,
-                            date = LocalDate.of(2026, 12, 3)
+                            date = LocalDate.of(2026, 12, 3),
+                            type = TransactionType.EXPENSE,
+                            accountId = 1
                         )
                     )
                 ),

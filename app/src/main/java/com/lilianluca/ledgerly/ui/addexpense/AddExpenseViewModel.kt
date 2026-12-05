@@ -7,7 +7,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.lilianluca.ledgerly.LedgerlyApplication
 import com.lilianluca.ledgerly.R
-import com.lilianluca.ledgerly.data.ExpenseRepository
+import com.lilianluca.ledgerly.data.TransactionRepository
 import com.lilianluca.ledgerly.data.UserPreferencesRepository
 import com.lilianluca.ledgerly.model.Category
 import com.lilianluca.ledgerly.util.toCentsOrNull
@@ -19,7 +19,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class AddExpenseViewModel(
-    private val repository: ExpenseRepository,
+    private val repository: TransactionRepository,
     private val preferencesRepository: UserPreferencesRepository
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(AddExpenseUiState())
@@ -80,7 +80,7 @@ class AddExpenseViewModel(
         val Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as LedgerlyApplication
-                AddExpenseViewModel(app.expenseRepository, app.userPreferencesRepository)
+                AddExpenseViewModel(app.transactionRepository, app.userPreferencesRepository)
             }
         }
     }

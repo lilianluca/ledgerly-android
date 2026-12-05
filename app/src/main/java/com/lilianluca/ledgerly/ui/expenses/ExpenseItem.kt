@@ -25,7 +25,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.lilianluca.ledgerly.R
 import com.lilianluca.ledgerly.model.Category
-import com.lilianluca.ledgerly.model.Expense
+import com.lilianluca.ledgerly.model.Transaction
+import com.lilianluca.ledgerly.model.TransactionType
 import com.lilianluca.ledgerly.ui.labelRes
 import com.lilianluca.ledgerly.ui.theme.LedgerlyTheme
 import com.lilianluca.ledgerly.util.toCzk
@@ -33,7 +34,7 @@ import com.lilianluca.ledgerly.util.toDisplayString
 import java.time.LocalDate
 
 @Composable
-fun ExpenseItem(expense: Expense, onDelete: () -> Unit, modifier: Modifier = Modifier) {
+fun ExpenseItem(transaction: Transaction, onDelete: () -> Unit, modifier: Modifier = Modifier) {
     var isExpanded by rememberSaveable { mutableStateOf(false) }
 
     Column(
@@ -48,7 +49,7 @@ fun ExpenseItem(expense: Expense, onDelete: () -> Unit, modifier: Modifier = Mod
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = expense.description,
+                    text = transaction.description,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.bodyLarge
@@ -56,15 +57,15 @@ fun ExpenseItem(expense: Expense, onDelete: () -> Unit, modifier: Modifier = Mod
                 Text(
                     text = stringResource(
                         R.string.expense_meta,
-                        stringResource(expense.category.labelRes),
-                        expense.date.toDisplayString()
+                        stringResource(transaction.category.labelRes),
+                        transaction.date.toDisplayString()
                     ),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
             Text(
-                text = expense.amount.toCzk(),
+                text = transaction.amount.toCzk(),
                 style = MaterialTheme.typography.titleMedium
             )
         }
@@ -88,12 +89,14 @@ private fun ExpenseItemPreview() {
     LedgerlyTheme {
         Surface {
             ExpenseItem(
-                expense = Expense(
+                transaction = Transaction(
                     id = 1,
                     amount = 225999,
                     description = longDescription,
                     category = Category.FOOD,
-                    date = LocalDate.of(2026, 1, 1)
+                    date = LocalDate.of(2026, 1, 1),
+                    type = TransactionType.EXPENSE,
+                    accountId = 1
                 ),
                 onDelete = {}
             )
