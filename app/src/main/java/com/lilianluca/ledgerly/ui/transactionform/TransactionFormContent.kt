@@ -1,4 +1,4 @@
-package com.lilianluca.ledgerly.ui.addtransaction
+package com.lilianluca.ledgerly.ui.transactionform
 
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
@@ -39,8 +39,8 @@ import com.lilianluca.ledgerly.ui.theme.LedgerlyTheme
 import java.time.LocalDate
 
 @Composable
-fun AddTransactionContent(
-    uiState: AddTransactionUiState,
+fun TransactionFormContent(
+    uiState: TransactionFormUiState,
     onBack: () -> Unit,
     onTypeChange: (TransactionType) -> Unit,
     onAmountChange: (String) -> Unit,
@@ -99,9 +99,9 @@ fun AddTransactionContent(
         FieldError(error = uiState.descriptionError)
         val isTransfer = uiState.type == TransactionType.TRANSFER
         val accountLabel = if (isTransfer) {
-            R.string.add_transaction_from_account
+            R.string.transaction_form_from_account
         } else {
-            R.string.add_transaction_account
+            R.string.transaction_form_account
         }
         SectionLabel(text = stringResource(accountLabel))
         AccountPicker(
@@ -111,7 +111,7 @@ fun AddTransactionContent(
         )
         FieldError(error = uiState.accountError)
         if (isTransfer) {
-            SectionLabel(text = stringResource(R.string.add_transaction_to_account))
+            SectionLabel(text = stringResource(R.string.transaction_form_to_account))
             AccountPicker(
                 accounts = uiState.accounts,
                 selectedAccountId = uiState.selectedToAccountId,
@@ -120,7 +120,7 @@ fun AddTransactionContent(
             FieldError(error = uiState.toAccountError)
         }
         if (uiState.type == TransactionType.EXPENSE) {
-            SectionLabel(text = stringResource(R.string.add_transaction_category))
+            SectionLabel(text = stringResource(R.string.transaction_form_category))
             CategoryPicker(selected = uiState.category, onCategoryChange = onCategoryChange)
         }
         // Date and Save share one row, like in the mockup.
@@ -194,11 +194,11 @@ private val previewAccounts = listOf(
 @Preview(showBackground = true)
 @Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
-private fun AddTransactionContentPreview() {
+private fun TransactionFormContentPreview() {
     LedgerlyTheme {
         Surface {
-            AddTransactionContent(
-                uiState = AddTransactionUiState(
+            TransactionFormContent(
+                uiState = TransactionFormUiState(
                     accounts = previewAccounts,
                     selectedAccountId = 2
                 ),
@@ -220,11 +220,11 @@ private fun AddTransactionContentPreview() {
 @Preview(showBackground = true)
 @Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
-private fun AddTransactionContentErrorsPreview() {
+private fun TransactionFormContentErrorsPreview() {
     LedgerlyTheme {
         Surface {
-            AddTransactionContent(
-                uiState = AddTransactionUiState(
+            TransactionFormContent(
+                uiState = TransactionFormUiState(
                     amount = "abc",
                     accounts = previewAccounts,
                     amountError = R.string.error_amount_invalid,
@@ -249,11 +249,11 @@ private fun AddTransactionContentErrorsPreview() {
 @Preview(showBackground = true)
 @Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
-private fun AddTransactionContentIncomePreview() {
+private fun TransactionFormContentIncomePreview() {
     LedgerlyTheme {
         Surface {
-            AddTransactionContent(
-                uiState = AddTransactionUiState(
+            TransactionFormContent(
+                uiState = TransactionFormUiState(
                     // Edit mode: different title and a delete icon in the header.
                     editingId = 7,
                     type = TransactionType.INCOME,
@@ -280,11 +280,11 @@ private fun AddTransactionContentIncomePreview() {
 @Preview(showBackground = true)
 @Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
-private fun AddTransactionContentTransferPreview() {
+private fun TransactionFormContentTransferPreview() {
     LedgerlyTheme {
         Surface {
-            AddTransactionContent(
-                uiState = AddTransactionUiState(
+            TransactionFormContent(
+                uiState = TransactionFormUiState(
                     type = TransactionType.TRANSFER,
                     amount = "2000",
                     description = "ATM withdrawal",

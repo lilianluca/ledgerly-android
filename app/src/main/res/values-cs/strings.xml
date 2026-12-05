@@ -21,13 +21,13 @@
     <!-- Add transaction -->
     <string name="add_transaction_title">Nová transakce</string>
     <string name="edit_transaction_title">Upravit transakci</string>
-    <string name="add_transaction_amount">Částka</string>
-    <string name="add_transaction_description">Popis</string>
-    <string name="add_transaction_account">Účet</string>
-    <string name="add_transaction_from_account">Z účtu</string>
-    <string name="add_transaction_to_account">Na účet</string>
-    <string name="add_transaction_category">Kategorie</string>
-    <string name="add_transaction_date">Datum</string>
+    <string name="transaction_form_amount">Částka</string>
+    <string name="transaction_form_description">Popis</string>
+    <string name="transaction_form_account">Účet</string>
+    <string name="transaction_form_from_account">Z účtu</string>
+    <string name="transaction_form_to_account">Na účet</string>
+    <string name="transaction_form_category">Kategorie</string>
+    <string name="transaction_form_date">Datum</string>
 
     <!-- Accounts -->
     <string name="accounts_add">Přidat účet</string>

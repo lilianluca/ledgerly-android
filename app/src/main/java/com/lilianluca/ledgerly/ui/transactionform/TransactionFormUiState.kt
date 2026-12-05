@@ -1,4 +1,4 @@
-package com.lilianluca.ledgerly.ui.addtransaction
+package com.lilianluca.ledgerly.ui.transactionform
 
 import androidx.annotation.StringRes
 import com.lilianluca.ledgerly.model.Account
@@ -6,7 +6,7 @@ import com.lilianluca.ledgerly.model.Category
 import com.lilianluca.ledgerly.model.TransactionType
 import java.time.LocalDate
 
-data class AddTransactionUiState(
+data class TransactionFormUiState(
     // Null for a new transaction; the id of the transaction being edited otherwise.
     val editingId: Long? = null,
     val type: TransactionType = TransactionType.EXPENSE,

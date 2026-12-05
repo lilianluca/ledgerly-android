@@ -1,4 +1,4 @@
-package com.lilianluca.ledgerly.ui.addtransaction
+package com.lilianluca.ledgerly.ui.transactionform
 
 import android.content.res.Configuration
 import androidx.compose.foundation.background
@@ -44,7 +44,7 @@ fun AmountCard(
     onDescriptionChange: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val amountLabel = stringResource(R.string.add_transaction_amount)
+    val amountLabel = stringResource(R.string.transaction_form_amount)
     val amountStyle = MaterialTheme.typography.displaySmall.copy(
         color = OnFormColor,
         fontWeight = FontWeight.ExtraBold
@@ -98,7 +98,7 @@ fun AmountCard(
             color = OnFormColor,
             fontWeight = FontWeight.SemiBold
         )
-        val descriptionLabel = stringResource(R.string.add_transaction_description)
+        val descriptionLabel = stringResource(R.string.transaction_form_description)
         BasicTextField(
             value = description,
             onValueChange = onDescriptionChange,

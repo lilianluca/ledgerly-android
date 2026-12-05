@@ -1,4 +1,4 @@
-package com.lilianluca.ledgerly.ui.addtransaction
+package com.lilianluca.ledgerly.ui.transactionform
 
 import androidx.compose.ui.graphics.Color
 import com.lilianluca.ledgerly.model.TransactionType

@@ -17,7 +17,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.lilianluca.ledgerly.ui.accounts.AccountsScreen
 import com.lilianluca.ledgerly.ui.addaccount.AddAccountScreen
-import com.lilianluca.ledgerly.ui.addtransaction.AddTransactionScreen
+import com.lilianluca.ledgerly.ui.transactionform.TransactionFormScreen
 import com.lilianluca.ledgerly.ui.transactions.TransactionsScreen
 
 // One fade for screens and the bottom bar (LedgerlyApp), so they change together.
@@ -51,7 +51,7 @@ fun LedgerlyNavHost(
         }
         composable<AddTransaction> {
             Screen {
-                AddTransactionScreen(
+                TransactionFormScreen(
                     onBack = { navController.popBackStack() },
                     onSaved = { navController.popBackStack() },
                     modifier = Modifier.navigationBarsPadding()
@@ -61,7 +61,7 @@ fun LedgerlyNavHost(
         // The same screen as AddTransaction; its ViewModel reads the id from the route.
         composable<EditTransaction> {
             Screen {
-                AddTransactionScreen(
+                TransactionFormScreen(
                     onBack = { navController.popBackStack() },
                     onSaved = { navController.popBackStack() },
                     modifier = Modifier.navigationBarsPadding()

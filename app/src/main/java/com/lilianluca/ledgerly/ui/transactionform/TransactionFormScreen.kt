@@ -1,4 +1,4 @@
-package com.lilianluca.ledgerly.ui.addtransaction
+package com.lilianluca.ledgerly.ui.transactionform
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -8,11 +8,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
-fun AddTransactionScreen(
+fun TransactionFormScreen(
     onBack: () -> Unit,
     onSaved: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: AddTransactionViewModel = viewModel(factory = AddTransactionViewModel.Factory)
+    viewModel: TransactionFormViewModel = viewModel(factory = TransactionFormViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -20,7 +20,7 @@ fun AddTransactionScreen(
         if (uiState.isSaved) onSaved()
     }
 
-    AddTransactionContent(
+    TransactionFormContent(
         uiState = uiState,
         onBack = onBack,
         onTypeChange = viewModel::onTypeChange,

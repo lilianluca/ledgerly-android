@@ -24,13 +24,13 @@
     <!-- Add transaction -->
     <string name="add_transaction_title">New transaction</string>
     <string name="edit_transaction_title">Edit transaction</string>
-    <string name="add_transaction_amount">Amount</string>
-    <string name="add_transaction_description">Description</string>
-    <string name="add_transaction_account">Account</string>
-    <string name="add_transaction_from_account">From account</string>
-    <string name="add_transaction_to_account">To account</string>
-    <string name="add_transaction_category">Category</string>
-    <string name="add_transaction_date">Date</string>
+    <string name="transaction_form_amount">Amount</string>
+    <string name="transaction_form_description">Description</string>
+    <string name="transaction_form_account">Account</string>
+    <string name="transaction_form_from_account">From account</string>
+    <string name="transaction_form_to_account">To account</string>
+    <string name="transaction_form_category">Category</string>
+    <string name="transaction_form_date">Date</string>
 
     <!-- Accounts -->
     <string name="accounts_add">Add account</string>

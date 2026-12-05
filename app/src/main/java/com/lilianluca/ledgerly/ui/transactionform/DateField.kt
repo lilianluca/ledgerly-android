@@ -1,4 +1,4 @@
-package com.lilianluca.ledgerly.ui.addtransaction
+package com.lilianluca.ledgerly.ui.transactionform
 
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
@@ -47,7 +47,7 @@ fun DateField(date: LocalDate, onDateChange: (LocalDate) -> Unit, modifier: Modi
         today.minusDays(1) -> stringResource(R.string.transactions_yesterday)
         else -> date.toShortDisplayString()
     }
-    val description = stringResource(R.string.add_transaction_date)
+    val description = stringResource(R.string.transaction_form_date)
 
     Surface(
         onClick = { showPicker = true },

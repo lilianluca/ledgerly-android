@@ -1,4 +1,4 @@
-package com.lilianluca.ledgerly.ui.addtransaction
+package com.lilianluca.ledgerly.ui.transactionform
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
@@ -24,15 +24,15 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class AddTransactionViewModel(
+class TransactionFormViewModel(
     // Set when the form edits an existing transaction (the EditTransaction route), null when it adds one.
     private val editingId: Long?,
     private val repository: TransactionRepository,
     private val accountRepository: AccountRepository,
     private val preferencesRepository: UserPreferencesRepository
 ) : ViewModel() {
-    private val _uiState = MutableStateFlow(AddTransactionUiState(editingId = editingId))
-    val uiState: StateFlow<AddTransactionUiState> = _uiState.asStateFlow()
+    private val _uiState = MutableStateFlow(TransactionFormUiState(editingId = editingId))
+    val uiState: StateFlow<TransactionFormUiState> = _uiState.asStateFlow()
 
     init {
         if (editingId == null) loadDefaults() else loadTransaction(editingId)
@@ -232,7 +232,7 @@ class AddTransactionViewModel(
                 // Navigation puts the route's arguments into the SavedStateHandle under their
                 // property names, so EditTransaction(id) is readable as "id"; AddTransaction has none.
                 val editingId = createSavedStateHandle().get<Long>("id")
-                AddTransactionViewModel(
+                TransactionFormViewModel(
                     editingId = editingId,
                     repository = app.transactionRepository,
                     accountRepository = app.accountRepository,
