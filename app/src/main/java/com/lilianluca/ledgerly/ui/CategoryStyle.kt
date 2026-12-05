@@ -1,6 +1,7 @@
 package com.lilianluca.ledgerly.ui
 
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.Color
 import com.lilianluca.ledgerly.R
 import com.lilianluca.ledgerly.model.Category
@@ -9,16 +10,7 @@ import com.lilianluca.ledgerly.model.CategoryIcon
 
 // How a category is drawn: its icon in its color, from the fixed sets in CategoryStyle.kt (model).
 val Category.tileStyle: TileStyle
-    get() {
-        val colors = color.colors
-        return TileStyle(
-            iconRes = icon.drawableRes,
-            lightContainer = colors.lightContainer,
-            lightContent = colors.lightContent,
-            darkContainer = colors.darkContainer,
-            darkContent = colors.darkContent
-        )
-    }
+    get() = tileStyleOf(icon, color)
 
 val CategoryIcon.drawableRes: Int
     @DrawableRes get() = when (this) {
@@ -119,3 +111,30 @@ val CategoryColor.colors: CategoryColors
             Color(0xFFD1D5DB)
         )
     }
+
+// The color's name for TalkBack in the color picker.
+val CategoryColor.labelRes: Int
+    @StringRes get() = when (this) {
+        CategoryColor.ORANGE -> R.string.category_color_orange
+        CategoryColor.AMBER -> R.string.category_color_amber
+        CategoryColor.GREEN -> R.string.category_color_green
+        CategoryColor.TEAL -> R.string.category_color_teal
+        CategoryColor.CYAN -> R.string.category_color_cyan
+        CategoryColor.BLUE -> R.string.category_color_blue
+        CategoryColor.VIOLET -> R.string.category_color_violet
+        CategoryColor.PINK -> R.string.category_color_pink
+        CategoryColor.RED -> R.string.category_color_red
+        CategoryColor.GRAY -> R.string.category_color_gray
+    }
+
+// A style from an icon and a color, for a category that is not saved yet (the form preview).
+fun tileStyleOf(icon: CategoryIcon, color: CategoryColor): TileStyle {
+    val colors = color.colors
+    return TileStyle(
+        iconRes = icon.drawableRes,
+        lightContainer = colors.lightContainer,
+        lightContent = colors.lightContent,
+        darkContainer = colors.darkContainer,
+        darkContent = colors.darkContent
+    )
+}

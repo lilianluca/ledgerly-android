@@ -14,10 +14,15 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.lilianluca.ledgerly.R
+import com.lilianluca.ledgerly.data.CategoryRemoval
 import com.lilianluca.ledgerly.model.Category
 import com.lilianluca.ledgerly.model.CategoryType
 import com.lilianluca.ledgerly.ui.FormHeader
@@ -47,13 +53,49 @@ import com.lilianluca.ledgerly.ui.tileStyle
 @Composable
 fun CategoriesScreen(
     onBack: () -> Unit,
+    onAdd: (CategoryType) -> Unit,
+    onCategoryClick: (Long) -> Unit,
+    // Id of a category the edit form asked to remove, or null.
+    removeRequest: Long?,
+    onRemoveRequestHandled: () -> Unit,
+    snackbarHostState: SnackbarHostState,
     modifier: Modifier = Modifier,
     viewModel: CategoriesViewModel = viewModel(factory = CategoriesViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val recentlyRemoved by viewModel.recentlyRemoved.collectAsStateWithLifecycle()
+
+    // The same flow as removing an account in AccountsScreen.
+    LaunchedEffect(removeRequest) {
+        if (removeRequest != null) {
+            viewModel.removeCategory(removeRequest)
+            onRemoveRequestHandled()
+        }
+    }
+
+    val deleted = stringResource(R.string.category_deleted)
+    val archived = stringResource(R.string.category_archived_message)
+    val undo = stringResource(R.string.action_undo)
+    LaunchedEffect(recentlyRemoved) {
+        val removed = recentlyRemoved ?: return@LaunchedEffect
+        val result = snackbarHostState.showSnackbar(
+            // Archiving is worth saying: the category stays, in the archived section.
+            message = if (removed.removal == CategoryRemoval.ARCHIVED) archived else deleted,
+            actionLabel = undo,
+            duration = SnackbarDuration.Short
+        )
+        if (result == SnackbarResult.ActionPerformed) {
+            viewModel.undoRemove()
+        } else {
+            viewModel.clearRecentlyRemoved()
+        }
+    }
+
     CategoriesContent(
         uiState = uiState,
         onBack = onBack,
+        onAdd = { onAdd(uiState.selectedType) },
+        onCategoryClick = onCategoryClick,
         onTypeChange = viewModel::onTypeChange,
         onShowArchivedChange = viewModel::onShowArchivedChange,
         modifier = modifier
@@ -64,6 +106,8 @@ fun CategoriesScreen(
 fun CategoriesContent(
     uiState: CategoriesUiState,
     onBack: () -> Unit,
+    onAdd: () -> Unit,
+    onCategoryClick: (Long) -> Unit,
     onTypeChange: (CategoryType) -> Unit,
     onShowArchivedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier
@@ -78,7 +122,19 @@ fun CategoriesContent(
             .padding(bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        FormHeader(title = stringResource(R.string.categories_title), onBack = onBack)
+        FormHeader(
+            title = stringResource(R.string.categories_title),
+            onBack = onBack,
+            action = {
+                IconButton(onClick = onAdd) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_add),
+                        contentDescription = stringResource(R.string.categories_add),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+        )
         val types = listOf(CategoryType.EXPENSE, CategoryType.INCOME)
         SegmentedToggle(
             options = listOf(
@@ -101,36 +157,41 @@ fun CategoriesContent(
         )
         // While loading, only the header and tabs: no empty card that fills in a moment later.
         if (uiState.isLoading) return@Column
-        CategoryCard(categories = uiState.active)
+        CategoryCard(categories = uiState.active, onCategoryClick = onCategoryClick)
         if (uiState.archived.isNotEmpty()) {
             ArchivedToggle(
                 count = uiState.archived.size,
                 isOpen = uiState.showArchived,
                 onClick = { onShowArchivedChange(!uiState.showArchived) }
             )
-            if (uiState.showArchived) CategoryCard(categories = uiState.archived)
+            if (uiState.showArchived) {
+                CategoryCard(categories = uiState.archived, onCategoryClick = onCategoryClick)
+            }
         }
     }
 }
 
 @Composable
-private fun CategoryCard(categories: List<Category>) {
+private fun CategoryCard(categories: List<Category>, onCategoryClick: (Long) -> Unit) {
     Surface(
         shape = RoundedCornerShape(22.dp),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(vertical = 4.dp)) {
-            categories.forEach { category -> CategoryRow(category) }
+            categories.forEach { category ->
+                CategoryRow(category = category, onClick = { onCategoryClick(category.id) })
+            }
         }
     }
 }
 
 @Composable
-private fun CategoryRow(category: Category) {
+private fun CategoryRow(category: Category, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -145,6 +206,13 @@ private fun CategoryRow(category: Category) {
         )
         // Only expenses are split into needs and wants; the statistics use it later.
         if (category.type == CategoryType.EXPENSE) EssentialChip(isEssential = category.isEssential)
+        Icon(
+            painter = painterResource(R.drawable.ic_chevron_right),
+            // decorative: the whole row opens the category
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(18.dp)
+        )
     }
 }
 
@@ -227,6 +295,8 @@ private fun CategoriesContentPreview() {
                     showArchived = true
                 ),
                 onBack = {},
+                onAdd = {},
+                onCategoryClick = {},
                 onTypeChange = {},
                 onShowArchivedChange = {}
             )

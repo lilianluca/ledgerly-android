@@ -12,3 +12,14 @@ fun CategoryEntity.toModel(): Category = Category(
     isEssential = isEssential,
     isArchived = isArchived
 )
+
+fun Category.toEntity(): CategoryEntity = CategoryEntity(
+    id = id,
+    type = type,
+    name = name,
+    defaultKey = defaultKey,
+    icon = icon,
+    color = color,
+    isEssential = isEssential,
+    isArchived = isArchived
+)

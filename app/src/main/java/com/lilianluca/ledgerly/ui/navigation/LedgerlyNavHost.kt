@@ -18,9 +18,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import com.lilianluca.ledgerly.model.CategoryType
 import com.lilianluca.ledgerly.ui.accountform.AccountFormScreen
 import com.lilianluca.ledgerly.ui.accounts.AccountsScreen
 import com.lilianluca.ledgerly.ui.categories.CategoriesScreen
+import com.lilianluca.ledgerly.ui.categoryform.CategoryFormScreen
 import com.lilianluca.ledgerly.ui.profile.ProfileScreen
 import com.lilianluca.ledgerly.ui.statistics.StatisticsScreen
 import com.lilianluca.ledgerly.ui.transactionform.TransactionFormScreen
@@ -30,6 +32,7 @@ import com.lilianluca.ledgerly.ui.transactions.TransactionsScreen
 // 700 ms is the Navigation default we had so far.
 private const val DELETE_REQUEST_KEY = "delete_transaction_id"
 private const val DELETE_ACCOUNT_REQUEST_KEY = "delete_account_id"
+private const val DELETE_CATEGORY_REQUEST_KEY = "delete_category_id"
 
 internal val ScreenFadeSpec = tween<Float>(durationMillis = 700)
 
@@ -112,10 +115,49 @@ fun LedgerlyNavHost(
                 )
             }
         }
-        composable<CategoryList> {
+        composable<CategoryList> { entry ->
+            // The same result passing as for deleted transactions and accounts.
+            val removeRequest by entry.savedStateHandle
+                .getStateFlow<Long?>(DELETE_CATEGORY_REQUEST_KEY, null)
+                .collectAsStateWithLifecycle()
             Screen {
                 CategoriesScreen(
                     onBack = { navController.popBackStack() },
+                    onAdd = { type ->
+                        navController.navigate(AddCategory(isIncome = type == CategoryType.INCOME))
+                    },
+                    onCategoryClick = { id -> navController.navigate(EditCategory(id)) },
+                    removeRequest = removeRequest,
+                    onRemoveRequestHandled = {
+                        entry.savedStateHandle[DELETE_CATEGORY_REQUEST_KEY] = null
+                    },
+                    snackbarHostState = snackbarHostState,
+                    modifier = Modifier.navigationBarsPadding()
+                )
+            }
+        }
+        composable<AddCategory> {
+            Screen {
+                CategoryFormScreen(
+                    onBack = { navController.popBackStack() },
+                    onSaved = { navController.popBackStack() },
+                    // A new category has nothing to delete; the form shows no delete button.
+                    onDelete = {},
+                    modifier = Modifier.navigationBarsPadding()
+                )
+            }
+        }
+        // The same screen as AddCategory; its ViewModel reads the id from the route.
+        composable<EditCategory> {
+            Screen {
+                CategoryFormScreen(
+                    onBack = { navController.popBackStack() },
+                    onSaved = { navController.popBackStack() },
+                    onDelete = { id ->
+                        navController.previousBackStackEntry?.savedStateHandle
+                            ?.set(DELETE_CATEGORY_REQUEST_KEY, id)
+                        navController.popBackStack()
+                    },
                     modifier = Modifier.navigationBarsPadding()
                 )
             }

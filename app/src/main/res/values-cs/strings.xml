@@ -143,4 +143,33 @@
         <item quantity="many">%1$d příjmové</item>
         <item quantity="other">%1$d příjmových</item>
     </plurals>
+    <string name="add_category_title">Nová kategorie</string>
+    <string name="edit_category_title">Upravit kategorii</string>
+    <string name="categories_add">Přidat kategorii</string>
+    <string name="category_form_name">Název</string>
+    <string name="category_form_icon">Ikona</string>
+    <string name="category_form_color">Barva</string>
+    <string name="category_form_essential">Nezbytný výdaj</string>
+    <string name="category_form_essential_hint">Vypnuté = zbytný. Statistiky ukážou podíl zbytných výdajů.</string>
+    <string name="category_form_archived">Archivovaná: u nových transakcí se nenabízí.</string>
+    <string name="action_restore">Obnovit</string>
+    <string name="category_icon_option">Ikona %1$d z %2$d</string>
+    <string name="category_deleted">Kategorie smazána</string>
+    <string name="category_archived_message">Kategorie archivována</string>
+    <string name="category_color_orange">Oranžová</string>
+    <string name="category_color_amber">Jantarová</string>
+    <string name="category_color_green">Zelená</string>
+    <string name="category_color_teal">Tyrkysová</string>
+    <string name="category_color_cyan">Azurová</string>
+    <string name="category_color_blue">Modrá</string>
+    <string name="category_color_violet">Fialová</string>
+    <string name="category_color_pink">Růžová</string>
+    <string name="category_color_red">Červená</string>
+    <string name="category_color_gray">Šedá</string>
+    <plurals name="category_transactions">
+        <item quantity="one">%1$d transakce</item>
+        <item quantity="few">%1$d transakce</item>
+        <item quantity="many">%1$d transakce</item>
+        <item quantity="other">%1$d transakcí</item>
+    </plurals>
 </resources>

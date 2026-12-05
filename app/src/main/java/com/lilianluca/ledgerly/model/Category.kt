@@ -1,5 +1,7 @@
 package com.lilianluca.ledgerly.model
 
+const val MAX_CATEGORY_NAME_LENGTH = 30
+
 // A category of expenses or income, stored in the database so the user can add their own.
 data class Category(
     val id: Long,

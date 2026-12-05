@@ -1,5 +1,6 @@
 package com.lilianluca.ledgerly.ui.categories
 
+import com.lilianluca.ledgerly.data.CategoryRemoval
 import com.lilianluca.ledgerly.model.CategoryType
 import com.lilianluca.ledgerly.testing.FakeCategoryRepository
 import com.lilianluca.ledgerly.testing.MainDispatcherRule
@@ -47,5 +48,25 @@ class CategoriesViewModelTest {
         assertEquals(listOf(work, family), income.active)
         assertTrue(income.archived.isEmpty())
         assertTrue(income.showArchived)
+    }
+
+    @Test
+    fun remove_usedCategoryIsArchivedUnusedIsDeletedAndUndoBringsThemBack() = runTest {
+        repository.usage[groceries.id] = 3
+        val viewModel = CategoriesViewModel(repository)
+
+        viewModel.removeCategory(groceries.id)
+        assertEquals(CategoryRemoval.ARCHIVED, viewModel.recentlyRemoved.value?.removal)
+        assertTrue(repository.categories.value.first { it.id == groceries.id }.isArchived)
+
+        viewModel.undoRemove()
+        assertFalse(repository.categories.value.first { it.id == groceries.id }.isArchived)
+
+        viewModel.removeCategory(family.id)
+        assertEquals(CategoryRemoval.DELETED, viewModel.recentlyRemoved.value?.removal)
+        assertTrue(repository.categories.value.none { it.id == family.id })
+
+        viewModel.undoRemove()
+        assertEquals(family, repository.categories.value.first { it.id == family.id })
     }
 }

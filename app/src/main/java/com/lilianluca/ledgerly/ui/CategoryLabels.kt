@@ -7,8 +7,11 @@ import com.lilianluca.ledgerly.model.Category
 
 // The name to show: the user's own for a category they created, the translated one for a default.
 @Composable
-fun Category.label(): String {
-    name?.let { return it }
+fun Category.label(): String = name ?: defaultCategoryLabel(defaultKey)
+
+// The translated name of a default category (by its key from DefaultCategories.kt).
+@Composable
+fun defaultCategoryLabel(defaultKey: String?): String {
     val res = defaultKey?.let { DEFAULT_CATEGORY_LABELS[it] } ?: R.string.category_other
     return stringResource(res)
 }

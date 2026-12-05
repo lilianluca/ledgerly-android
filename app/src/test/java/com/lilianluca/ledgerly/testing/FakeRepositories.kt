@@ -2,12 +2,15 @@ package com.lilianluca.ledgerly.testing
 
 import com.lilianluca.ledgerly.data.AccountRemoval
 import com.lilianluca.ledgerly.data.AccountRepository
+import com.lilianluca.ledgerly.data.CategoryRemoval
 import com.lilianluca.ledgerly.data.CategoryRepository
 import com.lilianluca.ledgerly.data.TransactionRepository
 import com.lilianluca.ledgerly.data.UserPreferencesRepository
 import com.lilianluca.ledgerly.model.Account
 import com.lilianluca.ledgerly.model.AccountType
 import com.lilianluca.ledgerly.model.Category
+import com.lilianluca.ledgerly.model.CategoryColor
+import com.lilianluca.ledgerly.model.CategoryIcon
 import com.lilianluca.ledgerly.model.CategoryType
 import com.lilianluca.ledgerly.model.Transaction
 import com.lilianluca.ledgerly.model.TransactionType
@@ -114,6 +117,42 @@ class FakeCategoryRepository(initial: List<Category> = emptyList()) : CategoryRe
         categories.map { list -> list.filterNot { it.isArchived } }
 
     override fun observeAll(): Flow<List<Category>> = categories
+
+    // How many transactions use each category (by id); tests set it directly.
+    val usage = mutableMapOf<Long, Int>()
+
+    override suspend fun getById(id: Long): Category? = categories.value.find { it.id == id }
+
+    override suspend fun add(
+        type: CategoryType,
+        name: String,
+        icon: CategoryIcon,
+        color: CategoryColor,
+        isEssential: Boolean
+    ) {
+        val id = (categories.value.maxOfOrNull { it.id } ?: 0) + 1
+        categories.update { it + Category(id, type, name, null, icon, color, isEssential) }
+    }
+
+    override suspend fun update(category: Category) {
+        categories.update { list -> list.map { if (it.id == category.id) category else it } }
+    }
+
+    override suspend fun countTransactions(id: Long): Int = usage[id] ?: 0
+
+    override suspend fun remove(id: Long): CategoryRemoval = if (countTransactions(id) > 0) {
+        categories.update { list ->
+            list.map { if (it.id == id) it.copy(isArchived = true) else it }
+        }
+        CategoryRemoval.ARCHIVED
+    } else {
+        categories.update { list -> list.filterNot { it.id == id } }
+        CategoryRemoval.DELETED
+    }
+
+    override suspend fun restore(category: Category, removal: CategoryRemoval) {
+        categories.update { list -> list.filterNot { it.id == category.id } + category }
+    }
 }
 
 class FakeUserPreferencesRepository(
