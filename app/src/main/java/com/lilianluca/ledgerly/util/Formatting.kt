@@ -3,6 +3,7 @@ package com.lilianluca.ledgerly.util
 import java.math.BigDecimal
 import java.text.NumberFormat
 import java.time.LocalDate
+import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
@@ -15,5 +16,12 @@ fun Long.toCzk(): String = czkFormat.format(BigDecimal.valueOf(this, 2))
 fun LocalDate.toLongDisplayString(): String {
     val locale = Locale.getDefault()
     return format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale))
+        .replaceFirstChar { it.titlecase(locale) }
+}
+
+// "Prosinec 2026" / "December 2026"; LLLL is the stand-alone month name (nominative in Czech).
+fun YearMonth.toDisplayString(): String {
+    val locale = Locale.getDefault()
+    return format(DateTimeFormatter.ofPattern("LLLL yyyy", locale))
         .replaceFirstChar { it.titlecase(locale) }
 }

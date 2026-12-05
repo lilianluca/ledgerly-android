@@ -54,7 +54,12 @@ fun TransactionsContent(
                     style = MaterialTheme.typography.headlineMedium,
                     color = MaterialTheme.colorScheme.primary
                 )
-                TotalSpentCard(totalSpent = uiState.totalSpent)
+                MonthSummaryCard(
+                    month = uiState.currentMonth,
+                    spent = uiState.monthSpent,
+                    income = uiState.monthIncome,
+                    spentPercent = uiState.monthSpentPercent
+                )
             }
         }
         if (uiState.transactions.isEmpty()) {

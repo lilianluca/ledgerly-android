@@ -8,7 +8,10 @@
     <string name="transactions_add">Přidat transakci</string>
     <string name="nav_overview">Přehled</string>
     <string name="transactions_empty">Zatím žádné transakce</string>
-    <string name="transactions_total_spent">Celkem utraceno</string>
+    <string name="transactions_month_spent">Utraceno</string>
+    <string name="transactions_month_income">Přišlo</string>
+    <string name="transactions_month_ratio">Výdaje tvoří %1$d %% příjmů</string>
+    <string name="transactions_month_no_income">Tento měsíc zatím žádné příjmy</string>
     <string name="transactions_today">Dnes</string>
     <string name="transactions_yesterday">Včera</string>
 

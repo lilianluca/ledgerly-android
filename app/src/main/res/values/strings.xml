@@ -10,7 +10,10 @@
     <string name="transactions_add">Add transaction</string>
     <string name="nav_overview">Overview</string>
     <string name="transactions_empty">No transactions yet</string>
-    <string name="transactions_total_spent">Total spent</string>
+    <string name="transactions_month_spent">Spent</string>
+    <string name="transactions_month_income">Income</string>
+    <string name="transactions_month_ratio">Spending is %1$d%% of income</string>
+    <string name="transactions_month_no_income">No income this month yet</string>
     <string name="transactions_today">Today</string>
     <string name="transactions_yesterday">Yesterday</string>
 
