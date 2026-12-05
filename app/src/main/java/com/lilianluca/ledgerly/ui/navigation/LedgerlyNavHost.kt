@@ -96,11 +96,22 @@ fun LedgerlyNavHost(
             Screen {
                 AccountsScreen(
                     onNavigateToAdd = { navController.navigate(AddAccount) },
+                    onAccountClick = { id -> navController.navigate(EditAccount(id)) },
                     contentPadding = PaddingValues(bottom = listBottomPadding)
                 )
             }
         }
         composable<AddAccount> {
+            Screen {
+                AccountFormScreen(
+                    onBack = { navController.popBackStack() },
+                    onSaved = { navController.popBackStack() },
+                    modifier = Modifier.navigationBarsPadding()
+                )
+            }
+        }
+        // The same screen as AddAccount; its ViewModel reads the id from the route.
+        composable<EditAccount> {
             Screen {
                 AccountFormScreen(
                     onBack = { navController.popBackStack() },

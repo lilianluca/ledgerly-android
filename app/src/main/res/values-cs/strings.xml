@@ -45,6 +45,7 @@
 
     <!-- Add account -->
     <string name="add_account_title">Přidat účet</string>
+    <string name="edit_account_title">Upravit účet</string>
     <string name="account_form_name">Název</string>
     <string name="account_form_initial_balance">Počáteční zůstatek</string>
     <string name="account_form_initial_balance_hint">Nepovinné, může být záporný</string>

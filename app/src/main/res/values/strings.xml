@@ -45,6 +45,7 @@
 
     <!-- Add account -->
     <string name="add_account_title">Add account</string>
+    <string name="edit_account_title">Edit account</string>
     <string name="account_form_name">Name</string>
     <string name="account_form_initial_balance">Initial balance</string>
     <string name="account_form_initial_balance_hint">Optional, can be negative</string>

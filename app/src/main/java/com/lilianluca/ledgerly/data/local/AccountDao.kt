@@ -3,6 +3,7 @@ package com.lilianluca.ledgerly.data.local
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
+import com.lilianluca.ledgerly.model.AccountType
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -33,4 +34,14 @@ interface AccountDao {
 
     @Insert
     suspend fun insert(account: AccountEntity): Long
+
+    // Only the columns the form edits; is_archived stays as it is.
+    @Query(
+        """
+        UPDATE accounts
+        SET name = :name, type = :type, initial_balance = :initialBalance
+        WHERE id = :id
+    """
+    )
+    suspend fun update(id: Long, name: String, type: AccountType, initialBalance: Long): Int
 }

@@ -2,6 +2,7 @@ package com.lilianluca.ledgerly.ui.accountform
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -10,6 +11,7 @@ import com.lilianluca.ledgerly.R
 import com.lilianluca.ledgerly.data.AccountRepository
 import com.lilianluca.ledgerly.model.AccountType
 import com.lilianluca.ledgerly.model.MAX_ACCOUNT_NAME_LENGTH
+import com.lilianluca.ledgerly.util.toAmountInput
 import com.lilianluca.ledgerly.util.toCentsOrNull
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -17,9 +19,41 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class AccountFormViewModel(private val repository: AccountRepository) : ViewModel() {
-    private val _uiState = MutableStateFlow(AccountFormUiState())
+class AccountFormViewModel(
+    // Set when the form edits an existing account (the EditAccount route), null when it adds one.
+    private val editingId: Long?,
+    private val repository: AccountRepository
+) : ViewModel() {
+    private val _uiState = MutableStateFlow(AccountFormUiState(editingId = editingId))
     val uiState: StateFlow<AccountFormUiState> = _uiState.asStateFlow()
+
+    init {
+        if (editingId != null) loadAccount(editingId)
+    }
+
+    private fun loadAccount(id: Long) {
+        viewModelScope.launch {
+            val account = repository.getById(id)
+            if (account == null) {
+                // Deleted or archived in the meantime; there is nothing to edit.
+                _uiState.update { it.copy(isSaved = true) }
+                return@launch
+            }
+            _uiState.update {
+                it.copy(
+                    name = account.name,
+                    type = account.type,
+                    // The field is optional, so a zero start stays empty like in a new account.
+                    initialBalance = if (account.initialBalance == 0L) {
+                        ""
+                    } else {
+                        account.initialBalance.toAmountInput()
+                    },
+                    transactionsTotal = account.balance - account.initialBalance
+                )
+            }
+        }
+    }
 
     fun onNameChange(value: String) {
         _uiState.update { it.copy(name = value, nameError = null) }
@@ -74,11 +108,20 @@ class AccountFormViewModel(private val repository: AccountRepository) : ViewMode
 
         _uiState.update { it.copy(isSaving = true) }
         viewModelScope.launch {
-            repository.add(
-                name = name,
-                type = state.type,
-                initialBalance = initialBalance
-            )
+            if (editingId != null) {
+                repository.update(
+                    id = editingId,
+                    name = name,
+                    type = state.type,
+                    initialBalance = initialBalance
+                )
+            } else {
+                repository.add(
+                    name = name,
+                    type = state.type,
+                    initialBalance = initialBalance
+                )
+            }
             _uiState.update { it.copy(isSaving = false, isSaved = true) }
         }
     }
@@ -87,7 +130,11 @@ class AccountFormViewModel(private val repository: AccountRepository) : ViewMode
         val Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as LedgerlyApplication
-                AccountFormViewModel(app.accountRepository)
+                // As in TransactionFormViewModel: the EditAccount route's id is in the handle.
+                AccountFormViewModel(
+                    editingId = createSavedStateHandle().get<Long>("id"),
+                    repository = app.accountRepository
+                )
             }
         }
     }

@@ -10,6 +10,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 @Composable
 fun AccountsScreen(
     onNavigateToAdd: () -> Unit,
+    onAccountClick: (Long) -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
     viewModel: AccountsViewModel = viewModel(factory = AccountsViewModel.Factory)
@@ -19,6 +20,7 @@ fun AccountsScreen(
     AccountsContent(
         uiState = uiState,
         onNavigateToAdd = onNavigateToAdd,
+        onAccountClick = onAccountClick,
         modifier = modifier,
         contentPadding = contentPadding
     )

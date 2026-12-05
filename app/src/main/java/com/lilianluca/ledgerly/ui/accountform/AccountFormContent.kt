@@ -44,6 +44,7 @@ import com.lilianluca.ledgerly.ui.FormHeader
 import com.lilianluca.ledgerly.ui.FormTextField
 import com.lilianluca.ledgerly.ui.SectionLabel
 import com.lilianluca.ledgerly.ui.SelectableTile
+import com.lilianluca.ledgerly.ui.colors
 import com.lilianluca.ledgerly.ui.iconTile
 import com.lilianluca.ledgerly.ui.labelRes
 import com.lilianluca.ledgerly.ui.theme.LedgerlyTheme
@@ -70,7 +71,14 @@ fun AccountFormContent(
             .padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        FormHeader(title = stringResource(R.string.add_account_title), onBack = onBack)
+        FormHeader(
+            title = if (uiState.isEditing) {
+                stringResource(R.string.edit_account_title)
+            } else {
+                stringResource(R.string.add_account_title)
+            },
+            onBack = onBack
+        )
         AccountPreview(uiState = uiState, modifier = Modifier.padding(top = 8.dp))
 
         SectionLabel(text = stringResource(R.string.account_form_name))
@@ -145,31 +153,38 @@ fun AccountFormContent(
     }
 }
 
-// The account as it will look in the list. It has no id yet and the color comes from the id,
-// so the preview uses the neutral primary color instead of guessing.
+// The account as it will look in the list. A new account has no id yet and the color comes
+// from the id, so its preview uses the neutral primary color instead of guessing; an edited
+// account already has its own color.
 @Composable
 private fun AccountPreview(uiState: AccountFormUiState, modifier: Modifier = Modifier) {
     val account = Account(
-        id = 0,
+        id = uiState.editingId ?: 0,
         name = uiState.name.ifBlank { stringResource(R.string.account_form_preview_name) },
         type = uiState.type,
-        balance = uiState.initialBalance.toCentsOrNull() ?: 0
+        balance = (uiState.initialBalance.toCentsOrNull() ?: 0) + uiState.transactionsTotal
     )
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         AccountCard(
             account = account,
-            colors = AccountColors(
-                container = MaterialTheme.colorScheme.primary,
-                content = MaterialTheme.colorScheme.onPrimary
-            ),
+            colors = if (uiState.isEditing) {
+                account.colors
+            } else {
+                AccountColors(
+                    container = MaterialTheme.colorScheme.primary,
+                    content = MaterialTheme.colorScheme.onPrimary
+                )
+            },
             modifier = Modifier.fillMaxWidth()
         )
-        Text(
-            text = stringResource(R.string.account_form_preview_hint),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 4.dp)
-        )
+        if (!uiState.isEditing) {
+            Text(
+                text = stringResource(R.string.account_form_preview_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 4.dp)
+            )
+        }
     }
 }
 
@@ -241,7 +256,7 @@ private fun SignToggle(isNegative: Boolean, onToggle: () -> Unit, modifier: Modi
 @Preview(showBackground = true)
 @Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
-private fun AddAccountNameTooLongPreview() {
+private fun AccountFormNameTooLongPreview() {
     LedgerlyTheme {
         Surface {
             AccountFormContent(
@@ -264,11 +279,37 @@ private fun AddAccountNameTooLongPreview() {
 @Preview(showBackground = true)
 @Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
-private fun AddAccountEmptyPreview() {
+private fun AccountFormEmptyPreview() {
     LedgerlyTheme {
         Surface {
             AccountFormContent(
                 uiState = AccountFormUiState(),
+                onBack = {},
+                onNameChange = {},
+                onAccountTypeChange = {},
+                onInitialBalanceChange = {},
+                onToggleInitialBalanceSign = {},
+                onSave = {}
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun AccountFormEditPreview() {
+    LedgerlyTheme {
+        Surface {
+            AccountFormContent(
+                uiState = AccountFormUiState(
+                    // Edit mode: different title, the account's own color, no color hint.
+                    editingId = 2,
+                    name = "Savings",
+                    type = AccountType.SAVINGS,
+                    initialBalance = "15000",
+                    transactionsTotal = 250000
+                ),
                 onBack = {},
                 onNameChange = {},
                 onAccountTypeChange = {},
