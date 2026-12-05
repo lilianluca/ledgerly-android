@@ -1,5 +1,6 @@
 package com.lilianluca.ledgerly.ui.accounts
 
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -10,6 +11,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 fun AccountsScreen(
     onNavigateToAdd: () -> Unit,
     modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(),
     viewModel: AccountsViewModel = viewModel(factory = AccountsViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -17,6 +19,7 @@ fun AccountsScreen(
     AccountsContent(
         uiState = uiState,
         onNavigateToAdd = onNavigateToAdd,
-        modifier = modifier
+        modifier = modifier,
+        contentPadding = contentPadding
     )
 }

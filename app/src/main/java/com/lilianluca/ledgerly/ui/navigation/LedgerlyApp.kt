@@ -1,5 +1,7 @@
 package com.lilianluca.ledgerly.ui.navigation
 
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -7,6 +9,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -34,10 +37,18 @@ fun LedgerlyApp() {
             }
         }
     ) { innerPadding ->
+        val layoutDirection = LocalLayoutDirection.current
         LedgerlyNavHost(
             navController = navController,
+            // No bottom padding here: lists scroll under the floating bar and add it inside
+            // themselves, so the card is not cut off by a straight edge above the bar.
+            bottomPadding = innerPadding.calculateBottomPadding(),
             modifier = Modifier
-                .padding(innerPadding)
+                .padding(
+                    start = innerPadding.calculateStartPadding(layoutDirection),
+                    top = innerPadding.calculateTopPadding(),
+                    end = innerPadding.calculateEndPadding(layoutDirection)
+                )
                 .consumeWindowInsets(innerPadding)
         )
     }

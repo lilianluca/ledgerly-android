@@ -30,11 +30,16 @@ import java.time.LocalDate
 fun TransactionsContent(
     uiState: TransactionsUiState,
     onDelete: (Long) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues()
 ) {
     LazyColumn(
         modifier = modifier,
-        contentPadding = PaddingValues(horizontal = 16.dp)
+        contentPadding = PaddingValues(
+            start = 16.dp,
+            end = 16.dp,
+            bottom = contentPadding.calculateBottomPadding() + 16.dp
+        )
     ) {
         item {
             Column(

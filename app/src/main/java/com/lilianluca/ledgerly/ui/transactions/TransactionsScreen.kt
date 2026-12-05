@@ -1,5 +1,6 @@
 package com.lilianluca.ledgerly.ui.transactions
 
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -9,6 +10,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 @Composable
 fun TransactionsScreen(
     modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(),
     viewModel: TransactionsViewModel = viewModel(factory = TransactionsViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -16,6 +18,7 @@ fun TransactionsScreen(
     TransactionsContent(
         uiState = uiState,
         onDelete = viewModel::deleteTransaction,
-        modifier = modifier
+        modifier = modifier,
+        contentPadding = contentPadding
     )
 }
