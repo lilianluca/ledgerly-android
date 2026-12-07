@@ -20,6 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -101,8 +102,10 @@ fun TransactionFormContent(
             )
         }
         val isTransfer = uiState.type == TransactionType.TRANSFER
+        val isInvestment = uiState.type == TransactionType.INVESTMENT
         val accountLabel = when {
-            isTransfer -> R.string.transaction_form_from_account
+            // The money leaves the account.
+            isTransfer || isInvestment -> R.string.transaction_form_from_account
             // The money comes back into the account.
             uiState.isRefundShown -> R.string.transaction_form_to_account
             else -> R.string.transaction_form_account
@@ -131,6 +134,15 @@ fun TransactionFormContent(
                 onCategoryChange = onCategoryChange
             )
             FieldError(error = uiState.categoryError)
+        }
+        if (isInvestment) {
+            Text(
+                text = stringResource(R.string.transaction_form_investment_hint),
+                style = MaterialTheme.typography.bodySmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 14.dp)
+            )
         }
         // Date and Save share one row, like in the mockup.
         Row(
@@ -170,13 +182,15 @@ private fun TransactionTypeChips(
     // selectableGroup tells TalkBack these belong together and only one can be selected.
     Row(
         modifier = modifier.selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        // 6 dp, not 8: four chips have to fit "Investice" on one line.
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         // Not TransactionType.entries: a refund is not a chip but a switch of the expense.
         listOf(
             TransactionType.EXPENSE,
             TransactionType.INCOME,
-            TransactionType.TRANSFER
+            TransactionType.TRANSFER,
+            TransactionType.INVESTMENT
         ).forEach { type ->
             val isSelected = type == selected
             val colorScheme = MaterialTheme.colorScheme
@@ -193,6 +207,8 @@ private fun TransactionTypeChips(
                     text = stringResource(type.labelRes),
                     style = MaterialTheme.typography.labelLarge,
                     textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    softWrap = false,
                     modifier = Modifier.padding(vertical = 12.dp)
                 )
             }

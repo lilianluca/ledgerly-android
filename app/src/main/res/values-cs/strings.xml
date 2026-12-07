@@ -176,12 +176,13 @@
     <string name="statistics_savings_left">zůstalo</string>
     <string name="statistics_savings_overspent">přečerpáno</string>
     <string name="statistics_savings_no_income">bez příjmů</string>
-    <string name="statistics_no_income">Tento měsíc nepřišly žádné příjmy</string>
-    <string name="statistics_overspent">Utraceno o %1$s víc, než přišlo</string>
-    <string name="statistics_savings_description">Z příjmů zůstalo %1$d %%, nezbytné výdaje %2$d %%, zbytné %3$d %%</string>
-    <string name="statistics_spending_description">Výdaje: nezbytné %1$d %%, zbytné %2$d %%</string>
     <string name="transaction_type_refund">Vratka</string>
     <string name="transaction_form_refund">Vratka</string>
     <string name="transaction_form_refund_hint">Peníze se vrátily na účet. Sníží výdaje vybrané kategorie.</string>
     <string name="transaction_form_refund_amount">Vrácená částka</string>
+    <string name="statistics_savings_description">Z příjmů zůstalo %1$d %%, investováno %2$d %%, nezbytné výdaje %3$d %%, zbytné %4$d %%</string>
+    <string name="statistics_spending_description">Odešlo z účtů: investováno %1$d %%, nezbytné výdaje %2$d %%, zbytné %3$d %%</string>
+    <string name="statistics_invested">Investováno</string>
+    <string name="transaction_type_investment">Investice</string>
+    <string name="transaction_form_investment_hint">Investice nemá kategorii. Peníze odejdou z účtu, ale nepočítají se do výdajů.</string>
 </resources>

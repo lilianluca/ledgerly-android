@@ -252,6 +252,22 @@ class TransactionFormViewModelTest {
     }
 
     @Test
+    fun save_investmentHasNoCategory() {
+        val viewModel = viewModel()
+        viewModel.onTypeChange(TransactionType.INVESTMENT)
+        viewModel.onAmountChange("750")
+        viewModel.onDescriptionChange("ETF")
+
+        viewModel.save()
+
+        val saved = transactions.transactions.value.single()
+        assertEquals(TransactionType.INVESTMENT, saved.type)
+        assertEquals(75_000, saved.amount)
+        assertEquals(null, saved.category)
+        assertEquals(null, saved.toAccountId)
+    }
+
+    @Test
     fun refundSwitch_onlyAppliesToExpenses() {
         val viewModel = viewModel()
         viewModel.onRefundChange(true)

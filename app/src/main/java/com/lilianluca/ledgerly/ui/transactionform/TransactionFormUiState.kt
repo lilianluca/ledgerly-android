@@ -10,7 +10,7 @@ import java.time.LocalDate
 data class TransactionFormUiState(
     // Null for a new transaction; the id of the transaction being edited otherwise.
     val editingId: Long? = null,
-    // Only EXPENSE, INCOME or TRANSFER (the three chips); a refund is an expense with
+    // Only EXPENSE, INCOME, TRANSFER or INVESTMENT (the four chips); a refund is an expense with
     // isRefund on, and is saved as REFUND (see savedType).
     val type: TransactionType = TransactionType.EXPENSE,
     val isRefund: Boolean = false,
@@ -45,12 +45,12 @@ data class TransactionFormUiState(
     val savedType: TransactionType
         get() = if (isRefundShown) TransactionType.REFUND else type
 
-    // The categories and the choice for the current type; a transfer has none.
+    // The categories and the choice for the current type; a transfer or investment has none.
     val categoryType: CategoryType?
         get() = when (type) {
             TransactionType.EXPENSE, TransactionType.REFUND -> CategoryType.EXPENSE
             TransactionType.INCOME -> CategoryType.INCOME
-            TransactionType.TRANSFER -> null
+            TransactionType.TRANSFER, TransactionType.INVESTMENT -> null
         }
 
     val visibleCategories: List<Category>

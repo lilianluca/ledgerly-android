@@ -36,8 +36,8 @@ data class TileStyle(
     val darkContent: Color
 )
 
-// Fixed tiles for things that are not user categories: income or transfer without a category,
-// and the account types.
+// Fixed tiles for things that are not user categories: income, transfer or investment without
+// a category, and the account types.
 enum class IconTile(
     @param:DrawableRes val iconRes: Int,
     val lightContainer: Color,
@@ -58,6 +58,13 @@ enum class IconTile(
         Color(0xFF374151),
         Color(0xFF2A2A33),
         Color(0xFFD1D5DB)
+    ),
+    INVESTMENT(
+        R.drawable.ic_invest,
+        Color(0xFFFEF3C7),
+        Color(0xFFB45309),
+        Color(0xFF3A2E0F),
+        Color(0xFFFCD34D)
     ),
     CASH(
         R.drawable.ic_account_cash,
@@ -96,6 +103,7 @@ val AccountType.tileStyle: TileStyle
 val Transaction.tileStyle: TileStyle
     get() = category?.tileStyle ?: when (type) {
         TransactionType.TRANSFER -> IconTile.TRANSFER.style
+        TransactionType.INVESTMENT -> IconTile.INVESTMENT.style
         else -> IconTile.INCOME.style
     }
 

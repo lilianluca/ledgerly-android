@@ -54,6 +54,8 @@ private val IncomeLight = Color(0xFF15803D)
 private val IncomeDark = Color(0xFF4ADE80)
 private val EssentialLight = Color(0xFFB3AFCB)
 private val EssentialDark = Color(0xFF5A5675)
+private val InvestmentLight = Color(0xFFB45309)
+private val InvestmentDark = Color(0xFFFCD34D)
 
 // Our colors that Material has no role for pick their light or dark variant by this.
 val ColorScheme.isDark: Boolean
@@ -67,3 +69,7 @@ val ColorScheme.income: Color
 // (in primary) is the one that stands out.
 val ColorScheme.essential: Color
     get() = if (isDark) EssentialDark else EssentialLight
+
+// Investments in the savings donut: the amber of the investment chip and tile.
+val ColorScheme.investment: Color
+    get() = if (isDark) InvestmentDark else InvestmentLight

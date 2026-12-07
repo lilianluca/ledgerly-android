@@ -173,12 +173,13 @@
     <string name="statistics_savings_left">left</string>
     <string name="statistics_savings_overspent">overspent</string>
     <string name="statistics_savings_no_income">no income</string>
-    <string name="statistics_no_income">No income this month</string>
-    <string name="statistics_overspent">Spent %1$s more than came in</string>
-    <string name="statistics_savings_description">%1$d %% of the income left, essential spending %2$d %%, discretionary %3$d %%</string>
-    <string name="statistics_spending_description">Spending: essential %1$d %%, discretionary %2$d %%</string>
     <string name="transaction_type_refund">Refund</string>
     <string name="transaction_form_refund">Refund</string>
     <string name="transaction_form_refund_hint">The money came back to the account. Lowers the spending of the chosen category.</string>
     <string name="transaction_form_refund_amount">Refunded amount</string>
+    <string name="statistics_savings_description">%1$d %% of the income left, invested %2$d %%, essential spending %3$d %%, discretionary %4$d %%</string>
+    <string name="statistics_spending_description">Left the accounts: invested %1$d %%, essential spending %2$d %%, discretionary %3$d %%</string>
+    <string name="statistics_invested">Invested</string>
+    <string name="transaction_type_investment">Investment</string>
+    <string name="transaction_form_investment_hint">An investment has no category. The money leaves the account, but it does not count as spending.</string>
 </resources>

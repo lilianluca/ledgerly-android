@@ -249,6 +249,39 @@ class StatisticsUiStateTest {
         assertNull(state(expense(10_000, december.atDay(1))).savingsRatePercent)
     }
 
+    private fun investment(amount: Long, date: LocalDate) =
+        transaction(TransactionType.INVESTMENT, amount, date)
+
+    @Test
+    fun investments_areNotExpensesButLowerWhatIsLeft() {
+        val state = state(
+            income(4_500_000, december.atDay(1)),
+            expense(1_537_190, december.atDay(2)),
+            investment(171_934, december.atDay(3)),
+            investment(50_000, november.atDay(3))
+        )
+
+        assertEquals(1_537_190, state.expenses)
+        assertEquals(171_934, state.invested)
+        assertEquals(2_790_876, state.remaining)
+        // Invested money is not counted as saved: 27 908,76 of 45 000 is 62 %.
+        assertEquals(62, state.savingsRatePercent)
+        assertEquals(listOf(1_537_190L), state.categories.map { it.amount })
+        assertEquals(1_537_190, state.lastSixMonths.last().expenses)
+    }
+
+    @Test
+    fun investments_overTheIncomeMakeTheMonthOverspent() {
+        val state = state(
+            income(4_500_000, december.atDay(1)),
+            expense(3_830_000, december.atDay(2)),
+            investment(1_000_000, december.atDay(3))
+        )
+
+        assertEquals(-330_000, state.remaining)
+        assertEquals(-7, state.savingsRatePercent)
+    }
+
     private fun refund(amount: Long, date: LocalDate, category: Category) =
         expense(amount, date, category).copy(type = TransactionType.REFUND)
 

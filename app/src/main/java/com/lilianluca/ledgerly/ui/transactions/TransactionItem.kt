@@ -47,12 +47,13 @@ fun TransactionItem(
     val isRefund = transaction.type == TransactionType.REFUND
     val isTransfer = transaction.type == TransactionType.TRANSFER
 
-    // An expense shows its category; an income has none, so it shows its type instead.
+    // An expense shows its category; an income, transfer or investment without one shows its type.
     val label = transaction.category?.label() ?: stringResource(transaction.type.labelRes)
     // A transfer only moves money between accounts, so it has no sign: the total stays the same.
     val amountText = when (transaction.type) {
         TransactionType.INCOME, TransactionType.REFUND -> "+${transaction.amount.toCzk()}"
-        TransactionType.EXPENSE -> (-transaction.amount).toCzk()
+        // An investment leaves the account too, so it has a minus like an expense.
+        TransactionType.EXPENSE, TransactionType.INVESTMENT -> (-transaction.amount).toCzk()
         TransactionType.TRANSFER -> transaction.amount.toCzk()
     }
     val accounts = if (isTransfer) {
@@ -161,6 +162,30 @@ private fun TransactionItemIncomePreview() {
                     category = null,
                     date = LocalDate.of(2026, 12, 1),
                     type = TransactionType.INCOME,
+                    accountId = 2
+                ),
+                accountName = "Air Bank",
+                toAccountName = null,
+                onClick = {}
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun TransactionItemInvestmentPreview() {
+    LedgerlyTheme {
+        Surface {
+            TransactionItem(
+                transaction = Transaction(
+                    id = 4,
+                    amount = 75000,
+                    description = "ETF",
+                    category = null,
+                    date = LocalDate.of(2026, 12, 7),
+                    type = TransactionType.INVESTMENT,
                     accountId = 2
                 ),
                 accountName = "Air Bank",

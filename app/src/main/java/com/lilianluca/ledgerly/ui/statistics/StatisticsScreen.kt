@@ -109,6 +109,7 @@ fun StatisticsContent(
         item {
             SavingsCard(
                 income = uiState.income,
+                invested = uiState.invested,
                 essential = uiState.essentialExpenses,
                 discretionary = uiState.discretionaryExpenses,
                 savingsRatePercent = uiState.savingsRatePercent

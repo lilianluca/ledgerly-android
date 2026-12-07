@@ -26,8 +26,12 @@ data class StatisticsUiState(
     val expenses: Long = currentSpending.values.sum()
     val income: Long = total(selectedMonth, TransactionType.INCOME)
 
-    // What is left from the income; negative when more was spent than earned.
-    val remaining: Long = income - expenses
+    // Money put into investments: not spending, so it is in no category and not in expenses.
+    val invested: Long = total(selectedMonth, TransactionType.INVESTMENT)
+
+    // What is really left from the income, after expenses and investments; negative when more
+    // went out than came in. Investments are not counted as saved: they can lose value.
+    val remaining: Long = income - expenses - invested
 
     // Expenses split by the category's "essential" switch (needs vs wants).
     val essentialExpenses: Long = currentSpending

@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -37,6 +36,7 @@ import com.lilianluca.ledgerly.R
 import com.lilianluca.ledgerly.ui.theme.LedgerlyTheme
 import com.lilianluca.ledgerly.ui.theme.essential
 import com.lilianluca.ledgerly.ui.theme.income
+import com.lilianluca.ledgerly.ui.theme.investment
 import com.lilianluca.ledgerly.util.MINUS_SIGN
 import com.lilianluca.ledgerly.util.toCzk
 import kotlin.math.PI
@@ -58,24 +58,37 @@ private data class DonutPart(
     val note: String? = null
 )
 
-// Where the month's income went, as one ring: what was left, essential and discretionary
-// spending. When the income does not cover the expenses (or there is none), the ring shows
-// only the expenses and a line under it says what happened.
+// Where the month's income went, as one ring: investments, what was left, essential and
+// discretionary spending. When the income does not cover all that (or there is none), the ring
+// shows only what left the accounts; the red center and the summary's "Zůstalo" say the rest.
+// The investment part is shown only in a month with investments.
 @Composable
 fun SavingsCard(
     income: Long,
+    invested: Long,
     essential: Long,
     discretionary: Long,
     savingsRatePercent: Int?,
     modifier: Modifier = Modifier
 ) {
     val expenses = essential + discretionary
-    val remaining = income - expenses
-    val incomeCoversExpenses = income > 0 && remaining >= 0
-    // All shares are of this whole: the income, or the expenses when it cannot hold them.
-    val base = if (incomeCoversExpenses) income else expenses
+    val outflow = expenses + invested
+    val remaining = income - outflow
+    val incomeCoversOutflow = income > 0 && remaining >= 0
+    // All shares are of this whole: the income, or what went out when it cannot hold it.
+    val base = if (incomeCoversOutflow) income else outflow
     fun share(amount: Long): Int = if (base > 0) (amount * 100.0 / base).roundToInt() else 0
 
+    val investedPart = DonutPart(
+        label = stringResource(R.string.statistics_invested),
+        amount = invested,
+        color = MaterialTheme.colorScheme.investment
+    ).takeIf { invested > 0 }
+    val remainingPart = DonutPart(
+        label = stringResource(R.string.statistics_remaining),
+        amount = remaining,
+        color = MaterialTheme.colorScheme.income
+    ).takeIf { incomeCoversOutflow }
     val essentialPart = DonutPart(
         label = stringResource(R.string.category_essential),
         amount = essential,
@@ -87,7 +100,7 @@ fun SavingsCard(
         color = MaterialTheme.colorScheme.primary,
         // Of the income the discretionary part looks small; its share of the spending says
         // how much of what was spent were "wants".
-        note = if (incomeCoversExpenses && expenses > 0) {
+        note = if (incomeCoversOutflow && expenses > 0) {
             stringResource(
                 R.string.statistics_share,
                 (discretionary * 100.0 / expenses).roundToInt()
@@ -96,43 +109,24 @@ fun SavingsCard(
             null
         }
     )
-    val parts = if (incomeCoversExpenses) {
-        listOf(
-            DonutPart(
-                label = stringResource(R.string.statistics_remaining),
-                amount = remaining,
-                color = MaterialTheme.colorScheme.income
-            ),
-            essentialPart,
-            discretionaryPart
-        )
-    } else {
-        listOf(essentialPart, discretionaryPart)
-    }
+    val parts = listOfNotNull(investedPart, remainingPart, essentialPart, discretionaryPart)
 
-    val message = when {
-        savingsRatePercent == null -> stringResource(R.string.statistics_no_income)
-        savingsRatePercent < 0 -> stringResource(
-            R.string.statistics_overspent,
-            (-remaining).toCzk()
-        )
-        else -> null
-    }
-    val description = if (incomeCoversExpenses) {
+    val description = if (incomeCoversOutflow) {
         stringResource(
             R.string.statistics_savings_description,
             share(remaining),
+            share(invested),
             share(essential),
             share(discretionary)
         )
     } else {
         stringResource(
             R.string.statistics_spending_description,
+            share(invested),
             share(essential),
             share(discretionary)
         )
     }
-    val fullDescription = listOfNotNull(description, message).joinToString(separator = ". ")
 
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -141,41 +135,21 @@ fun SavingsCard(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow
         )
     ) {
-        Column(
+        Row(
             modifier = Modifier
                 .padding(horizontal = 18.dp, vertical = 16.dp)
-                .clearAndSetSemantics { contentDescription = fullDescription }
+                .clearAndSetSemantics { contentDescription = description },
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(18.dp)
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(18.dp)
+            Donut(parts = parts, base = base, savingsRatePercent = savingsRatePercent)
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Donut(parts = parts, base = base, savingsRatePercent = savingsRatePercent)
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    parts.forEach { part ->
-                        LegendRow(part = part, sharePercent = share(part.amount))
-                    }
+                parts.forEach { part ->
+                    LegendRow(part = part, sharePercent = share(part.amount))
                 }
-            }
-            if (message != null) {
-                HorizontalDivider(
-                    modifier = Modifier.padding(top = 12.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh
-                )
-                Text(
-                    text = message,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = if (savingsRatePercent == null) {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    } else {
-                        MaterialTheme.colorScheme.error
-                    },
-                    modifier = Modifier.padding(top = 12.dp)
-                )
             }
         }
     }
@@ -298,20 +272,23 @@ private fun SavingsCardPreview() {
             ) {
                 SavingsCard(
                     income = 4500000,
+                    invested = 171934,
                     essential = 1325040,
                     discretionary = 212150,
-                    savingsRatePercent = 66
+                    savingsRatePercent = 62
                 )
                 SavingsCard(
                     income = 4500000,
-                    essential = 4020000,
-                    discretionary = 1210000,
-                    savingsRatePercent = -16
+                    invested = 1000000,
+                    essential = 3020000,
+                    discretionary = 810000,
+                    savingsRatePercent = -7
                 )
                 SavingsCard(
                     income = 0,
-                    essential = 4020000,
-                    discretionary = 1210000,
+                    invested = 100000,
+                    essential = 1300000,
+                    discretionary = 0,
                     savingsRatePercent = null
                 )
             }
